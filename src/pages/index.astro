@@ -39,13 +39,12 @@ const services = [
 ];
 
 // ── Projects live in src/data/projects.ts (shared with /proyectos) ──
-// `home` on each entry decides whether it lands in the cinema, the
-// compact grid, or only on the full portfolio page.
+// `home` on each entry decides whether it lands in the cinema or only
+// on the full portfolio page.
 type FeaturedProject = Project & { img: string; url: string; year: string; metric: string };
 // Proyectos entregados: derivado del portafolio — sube solo al añadir a projects.ts.
 const projectCount = projects.length;
 const featured     = projects.filter(p => p.home === 'featured') as FeaturedProject[];
-const moreProjects = projects.filter(p => p.home === 'grid');
 
 // Names only — every one of these appears in the work above.
 const clients = [
@@ -58,7 +57,6 @@ const clients = [
   "Ohana Transfers",
   "Brickell News",
   "México Me Necesita",
-  "Maskanieves",
 ];
 
 const metrics = [
@@ -787,62 +785,9 @@ const navItems = [
       </p>
     </div>
 
-    <!-- More projects -->
-    <div class="max-w-7xl mx-auto px-6 pt-20 lg:pt-24 pb-24 lg:pb-32">
-      <h3 class="text-sm font-mono tracking-widest uppercase text-fg-muted mb-8">
-        También hemos construido
-      </h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {moreProjects.map(p => {
-          const Tag = p.url ? 'a' : 'div';
-          return (
-            <Tag
-              {...(p.url ? { href: p.url, target: '_blank', rel: 'noopener noreferrer' } : {})}
-              class="grid-card group card-spotlight rounded-2xl p-5 flex flex-col gap-3 transition-all duration-300 hover:-translate-y-1"
-              style="background: linear-gradient(135deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.012) 100%);
-                     border: 1px solid rgba(255,255,255,0.07);
-                     box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 4px 24px rgba(0,0,0,0.3);"
-            >
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-2 h-2 rounded-full flex-shrink-0" style={`background: ${p.accent};`}></span>
-                  <h4 class="text-sm font-semibold text-fg leading-tight">{p.name}</h4>
-                </div>
-                {p.url && (
-                  <svg class="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-fg-muted"
-                    xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                    <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-                  </svg>
-                )}
-              </div>
-
-              <p class="text-xs text-fg-muted leading-relaxed flex-1">{p.description}</p>
-
-              {p.note && (
-                <span class="inline-flex w-fit items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono text-fg-muted"
-                  style="border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  {p.note}
-                </span>
-              )}
-
-              <div class="flex flex-wrap gap-1.5">
-                {p.stack.map(tech => (
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono"
-                    style={`color: ${p.accent}cc; border: 1px solid ${p.accent}22; background: ${p.accent}08;`}>
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </Tag>
-          );
-        })}
-      </div>
-      <div class="mt-10 flex justify-center">
+    <!-- Full portfolio -->
+    <div class="max-w-7xl mx-auto px-6 pt-16 lg:pt-20 pb-24 lg:pb-32">
+      <div class="flex justify-center">
         <a href="/proyectos"
           class="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-medium text-fg transition-all duration-200 hover:bg-white/[0.05]"
           style="box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09);">
@@ -1343,7 +1288,6 @@ const navItems = [
     };
 
     reveal('#servicios .card-spotlight',                 { opacity: 0, y: 56, rotateX: desktop ? -12 : 0, transformPerspective: 1000 });
-    reveal('#proyectos .grid-card',                      { opacity: 0, y: 44, scale: 0.97 }, 0.06);
     reveal('#nosotros .card-spotlight:not(#bento-main)', { opacity: 0, y: 44, rotateY: desktop ? 5 : 0 });
     reveal('#bento-main',                                { opacity: 0, y: 40, scale: 0.94 });
     reveal('#stack .grid > div',                         { opacity: 0, y: 28, scale: 0.9 }, 0.05);

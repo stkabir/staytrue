@@ -3,7 +3,6 @@
 //
 // `home` decides where a project shows up on the home page:
 //   'featured' → pinned horizontal "cinema" (needs `img` + `metric`)
-//   'grid'     → compact text grid under the cinema
 //   false      → only listed on /proyectos
 //
 // /proyectos shows every project that has an `img` (screenshot + name
@@ -41,7 +40,7 @@ export type Project = {
   stack: string[];
   note?: string | null;
   accent: string;
-  home: 'featured' | 'grid' | false;
+  home: 'featured' | false;
 };
 
 // Array order = display order, on both pages.
@@ -140,19 +139,6 @@ export const projects: Project[] = [
     home: 'featured',
   },
   {
-    name: "Catálogo Digital",
-    kind: "Catálogo de servicios · Abogados",
-    year: "2026",
-    img: "/img/projects/catalogo-digital.webp",
-    url: "https://catalogo-digital.staytruemx.com",
-    description:
-      "Catálogo digital de servicios pensado para despachos de abogados: consultas, divorcios, testamentos, constitución de empresas y más, con perfiles del equipo, testimonios, preguntas frecuentes y solicitud de consulta por WhatsApp. El concepto se adapta a cualquier giro que venda servicios.",
-    metric: "Adaptable a cualquier giro",
-    stack: ["Astro.js", "TypeScript", "Tailwind CSS"], // TODO: confirmar
-    accent: "#c9a45c",
-    home: 'featured',
-  },
-  {
     name: "Brickell News",
     kind: "Portal editorial",
     year: "2024",
@@ -178,6 +164,49 @@ export const projects: Project[] = [
     accent: "#34d399",
     home: 'featured',
   },
+
+  {
+    name: "El Buscador",
+    kind: "App de escritorio · Windows",
+    year: "2026",
+    img: "/img/projects/el-buscador.webp",
+    url: "https://el-buscador.staytruemx.com",
+    description:
+      "Analizador de disco para Windows, gratis y open source. Escanea el disco, muestra lo que más pesa en un mapa visual y explica qué se puede borrar con seguridad, con interfaz en español e inglés.",
+    metric: "Open source · Windows 10/11",
+    stack: ["Go", "Wails", "Astro.js"], // TODO: confirmar
+    accent: "#34d399",
+    home: 'featured',
+  },
+  {
+    name: "Veeet",
+    kind: "App de escritorio · Windows",
+    year: "2026",
+    img: "/img/projects/veeet.webp",
+    url: "https://veeet.staytruemx.com",
+    description:
+      "Visualizador de audio para Windows hecho en Rust. Sigue lo que suena en el PC, de Spotify a YouTube, y lo dibuja con ocho escenas que recuerdan a Windows Media Player. Un solo .exe que abre al instante.",
+    metric: "Un solo .exe de 18 MB",
+    stack: ["Rust", "WASAPI", "Astro.js"],
+    accent: "#22d3ee",
+    home: 'featured',
+  },
+
+
+  // ── Only on /proyectos ──────────────────────────────────────
+  {
+    name: "Catálogo Digital",
+    kind: "Catálogo de servicios · Abogados",
+    year: "2026",
+    img: "/img/projects/catalogo-digital.webp",
+    url: "https://catalogo-digital.staytruemx.com",
+    description:
+      "Catálogo digital de servicios pensado para despachos de abogados: consultas, divorcios, testamentos, constitución de empresas y más, con perfiles del equipo, testimonios, preguntas frecuentes y solicitud de consulta por WhatsApp. El concepto se adapta a cualquier giro que venda servicios.",
+    metric: "Adaptable a cualquier giro",
+    stack: ["Astro.js", "TypeScript", "Tailwind CSS"], // TODO: confirmar
+    accent: "#c9a45c",
+    home: false,
+  },
   {
     name: "Maskanieves",
     kind: "Marca local · Cancún",
@@ -189,10 +218,8 @@ export const projects: Project[] = [
     metric: "Pedidos directos por WhatsApp",
     stack: ["Astro.js", "Tailwind CSS", "TypeScript"],
     accent: "#6ee7b7",
-    home: 'featured',
+    home: false,
   },
-
-  // ── Home: compact grid ──────────────────────────────────────
   {
     name: "Creditaria",
     kind: "Herramienta financiera",
@@ -203,9 +230,8 @@ export const projects: Project[] = [
     stack: ["Astro.js", "React"],
     note: null,
     accent: "#b794f4",
-    home: 'grid',
+    home: false,
   },
-  // ── Only on /proyectos ──────────────────────────────────────
   {
     name: "Stay Color",
     kind: "Juego web",
