@@ -21,7 +21,7 @@
 //     url: "https://…",
 //     description: "…",
 //     stack: ["Astro.js"],
-//     accent: "#22c55e",
+//     accent: "#10b981",
 //     home: false,
 //   },
 
@@ -83,7 +83,7 @@ export const projects: Project[] = [
       "Tienda en línea para mezcal artesanal de Oaxaca. Catálogo por variedad de agave, carrito propio, cálculo de envío por código postal y contenido editorial sobre el proceso de producción.",
     metric: "Carrito y envíos a la medida",
     stack: ["Astro.js", "TypeScript", "E-commerce"],
-    accent: "#22c55e",
+    accent: "#10b981",
     home: 'featured',
   },
   {
@@ -162,7 +162,7 @@ export const projects: Project[] = [
       "Portal de noticias con gestor de contenidos propio, portadas dinámicas por sección y SEO técnico a fondo. Está hecho para publicar decenas de notas al día.",
     metric: "CMS propio + SEO técnico",
     stack: ["Laravel", "Astro.js"],
-    accent: "#4ade80",
+    accent: "#b794f4",
     home: 'featured',
   },
   {
@@ -175,7 +175,7 @@ export const projects: Project[] = [
       "Sitio bilingüe (ES/EN) para desarrolladora inmobiliaria de lujo con proyectos en México y Miami. Portafolio de obras, galerías a pantalla completa y contacto directo por WhatsApp.",
     metric: "Bilingüe ES / EN",
     stack: ["Astro.js", "TypeScript", "SEO"],
-    accent: "#84cc16",
+    accent: "#34d399",
     home: 'featured',
   },
   {
@@ -202,7 +202,7 @@ export const projects: Project[] = [
     description: "Simulador financiero que calcula mensualidades en tiempo real, con una interfaz pensada para que más visitantes terminen solicitando.",
     stack: ["Astro.js", "React"],
     note: null,
-    accent: "#4ade80",
+    accent: "#b794f4",
     home: 'grid',
   },
   // ── Only on /proyectos ──────────────────────────────────────

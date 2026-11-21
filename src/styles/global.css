@@ -4,23 +4,28 @@
 html { scroll-padding-top: 80px; }
 
 @theme {
-  --font-sans: "Inter", system-ui, sans-serif;
+  /* Tipografía: las dos voces del logo + Inter para lectura.
+     Serif (DM Serif Display) = estructura, títulos.
+     Script (Yellowtail)       = lo personal, una palabra de acento por bloque. */
+  --font-sans:   "Inter", system-ui, sans-serif;
+  --font-serif:  "DM Serif Display", Georgia, "Times New Roman", serif;
+  --font-script: "Yellowtail", "Brush Script MT", cursive;
 
-  /* Backgrounds */
-  --color-canvas:       #030704;
-  --color-canvas-deep:  #010402;
-  --color-canvas-raised:#07100a;
+  /* Fondos: tinta neutra con un toque violáceo (el uva del logo) */
+  --color-canvas:       #0a090d;
+  --color-canvas-deep:  #060509;
+  --color-canvas-raised:#121018;
 
-  /* Text */
-  --color-fg:           #e8efe9;
-  --color-fg-muted:     #7a9082;
+  /* Texto: hueso del logo + gris cálido */
+  --color-fg:           #f4f1de;
+  --color-fg-muted:     #9a9585;
 
-  /* Accent palette — 4 greens */
-  --color-accent:        #22c55e; /* spring green  — primary CTAs */
-  --color-accent-bright: #4ade80; /* mint green    — hover state  */
-  --color-accent-lime:   #84cc16; /* lime          — logo-adjacent */
-  --color-accent-emerald:#10b981; /* emerald       — deep tones   */
-  --color-accent-mint:   #6ee7b7; /* soft mint     — glow / subtle */
+  /* Acentos del kit de marca (brand/README.md) */
+  --color-accent:        #10b981; /* esmeralda (texto del logo) — CTAs */
+  --color-accent-bright: #34d399; /* hover */
+  --color-accent-deep:   #05946b; /* esmeralda tabla derecha */
+  --color-uva:           #5a0b99; /* uva tabla izquierda — rellenos, brillos */
+  --color-uva-soft:      #b794f4; /* uva legible sobre oscuro — texto de acento */
 }
 
 /* ─── Keyframes ─────────────────────────────────────────────── */
@@ -29,10 +34,6 @@ html { scroll-padding-top: 80px; }
   50%       { transform: translateY(-20px) rotate(0.5deg); }
 }
 
-@keyframes shimmer {
-  from { background-position: 200% center; }
-  to   { background-position: -200% center; }
-}
 
 @keyframes pulse-glow {
   0%, 100% { opacity: 0.5; }
@@ -45,21 +46,15 @@ html { scroll-padding-top: 80px; }
 .animate-float-slower { animation: float 16s ease-in-out infinite 4s; }
 .animate-pulse-glow   { animation: pulse-glow 3s ease-in-out infinite; }
 
-/* ─── Shimmer gradient text ─────────────────────────────────── */
-.shimmer-text {
-  background: linear-gradient(
-    90deg,
-    #22c55e 0%,
-    #4ade80 25%,
-    #84cc16 50%,
-    #4ade80 75%,
-    #22c55e 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 5s linear infinite;
+/* ─── Palabra de acento en cursiva (la voz "True" del logo) ──── */
+.script-accent {
+  font-family: var(--font-script);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-accent);
+  font-size: 1.12em;
+  line-height: 1.1;
+  padding-inline-end: 0.12em; /* el remate de la cursiva no se recorta */
 }
 
 /* ─── Card spotlight (mouse-track radial glow) ──────────────── */
@@ -84,7 +79,8 @@ html { scroll-padding-top: 80px; }
   border-radius: inherit;
   background: radial-gradient(
     280px circle at var(--mouse-x) var(--mouse-y),
-    rgba(34, 197, 94, 0.07),
+    rgba(16, 185, 129, 0.07),
+    rgba(90, 11, 153, 0.05) 45%,
     transparent 70%
   );
   opacity: 0;
@@ -97,7 +93,11 @@ html { scroll-padding-top: 80px; }
 
 /* ─── Gradient headline helper ──────────────────────────────── */
 .grad-heading {
-  background: linear-gradient(180deg, #e8efe9 0%, rgba(232,239,233,0.95) 55%, rgba(232,239,233,0.6) 100%);
+  /* Unlayered: gana a font-semibold / tracking-tight de los utilities. */
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  background: linear-gradient(180deg, #f4f1de 0%, rgba(244,241,222,0.95) 55%, rgba(244,241,222,0.62) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -106,13 +106,8 @@ html { scroll-padding-top: 80px; }
 /* ─── Reduced-motion overrides ──────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .animate-float, .animate-float-slow, .animate-float-slower,
-  .animate-pulse-glow, .shimmer-text {
+  .animate-pulse-glow {
     animation: none;
-  }
-  .shimmer-text {
-    background: #4ade80;
-    -webkit-background-clip: text;
-    background-clip: text;
   }
 }
 
@@ -125,9 +120,61 @@ html { scroll-padding-top: 80px; }
   height: 2px;
   transform-origin: 0 0;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #10b981, #22c55e, #84cc16);
+  /* Corte duro uva | esmeralda, como las dos tablas del símbolo */
+  background: linear-gradient(90deg, #5a0b99 0 50%, #05946b 50% 100%);
   z-index: 9999;
   pointer-events: none;
+}
+
+/* ─── Eyebrow: etiqueta de sección con la llave de mariposa ──── */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--color-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.eyebrow::before,
+.bowtie {
+  content: '';
+  display: inline-block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 12px;
+  /* La llave: dos tablas que se juntan en una cuña al centro */
+  clip-path: polygon(0 0, 50% 26%, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  background: linear-gradient(90deg, var(--color-uva-soft) 0 50%, var(--color-accent) 50% 100%);
+}
+
+/* ─── Costura de dos tonos (uva | esmeralda) ───────────────── */
+.seam-y::before,
+.seam-y::after,
+.seam-top::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(183,148,244,0.45) 25%,
+    rgba(183,148,244,0.45) 50%,
+    rgba(16,185,129,0.55) 50%,
+    rgba(16,185,129,0.55) 75%,
+    transparent 100%);
+}
+.seam-y::before { top: 0; }
+.seam-y::after,
+.seam-top::after { bottom: auto; top: 0; }
+.seam-y::after { top: auto; bottom: 0; }
+.seam-strong::after {
+  height: 2px;
+  z-index: 2;
+  background: linear-gradient(90deg, #5a0b99 0 50%, #05946b 50% 100%);
 }
 
 /* ─── Navbar scrolled state ───────────────────────────────── */
@@ -236,3 +283,93 @@ html { scroll-padding-top: 80px; }
   .shot { transition: none; }
 }
 
+
+/* ─── Project ring (/proyectos) ───────────────────────────────
+   Cilindro CSS 3D. JS fija --w (ancho de carta), --r (radio) y
+   la rotación; sin JS las cartas quedan apiladas al frente. */
+.ring-viewport {
+  --w: min(440px, 68vw);
+  --h: calc(var(--w) * 0.69);
+  position: relative;
+  height: calc(var(--h) * 1.75);
+  perspective: 2200px;
+  perspective-origin: 50% 30%;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ring-viewport.is-dragging { cursor: grabbing; }
+/* El anillo es un punto (0×0): con caja propia, Chrome pinta su
+   contorno vacío en 3D como un trazo blanco en el centro. */
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.ring-item {
+  position: absolute;
+  width: var(--w);
+  height: var(--h);
+  left: calc(var(--w) / -2);
+  top: calc(var(--h) / -2);
+  display: block;
+  transform-style: preserve-3d;
+  -webkit-user-drag: none;
+}
+.ring-face,
+.ring-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.ring-face {
+  background: #0d0b11;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+.ring-item.is-active .ring-face {
+  border-color: rgba(16,185,129,0.55);
+  box-shadow: 0 0 0 1px rgba(16,185,129,0.25), 0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(90,11,153,0.25);
+}
+.ring-face img { pointer-events: none; }
+.ring-shade {
+  position: absolute;
+  inset: 0;
+  background: #0a090d;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Reverso: la llave en grande, con el número del proyecto */
+.ring-back {
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(90deg, rgba(90,11,153,0.28) 0 50%, rgba(5,148,107,0.22) 50% 100%),
+    #0a090d;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.ring-back span {
+  font-family: var(--font-serif);
+  font-size: calc(var(--w) * 0.32);
+  line-height: 1;
+  color: rgba(244,241,222,0.5);
+}
+.ring-info[hidden] { display: none; }
+.ring-index button[aria-current="true"] { color: var(--color-fg); }
+.ring-index button[aria-current="true"] .ring-index-num { color: var(--color-accent); }
+
+@media (max-width: 640px) {
+  .ring-viewport { perspective: 1300px; height: calc(var(--h) * 1.75); }
+}

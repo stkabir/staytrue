@@ -30,7 +30,8 @@ En los archivos, **light** es la versión para fondos claros y **dark** la versi
 | Cotizaciones | Ya está integrado en `.cotizaciones/plantilla/plantilla.html` |
 | Firma de correo | `png/email-signature@2x.png`, insertado a **300 px de ancho**. Gmail y Outlook no muestran SVG |
 | Sitio web | `public/img/logo.svg` (horizontal oscuro), con favicons en `public/` |
-| Redes / avatar | `png/staytrue-symbol-1024.png` o `png/staytrue-stacked-*-1200.png` |
+| Foto de perfil en redes (IG, FB, LinkedIn, X, WhatsApp) | `png/staytrue-avatar-1080.png`, o `-400.png` para tamaños pequeños. Símbolo con wordmark sobre fondo oscuro, dentro del área segura circular. Fuente editable: `avatar/avatar.html` |
+| Redes / otros formatos | `png/staytrue-symbol-1024.png` o `png/staytrue-stacked-*-1200.png` |
 | Impresión grande | Los SVG. Escalan sin perder calidad |
 
 ## Colores

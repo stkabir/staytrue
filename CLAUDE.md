@@ -57,22 +57,28 @@ tsconfig.json         # extends astro/tsconfigs/strict
 
 ### Colors (CSS custom properties in global.css)
 
-```css
---canvas-1: #030704      /* primary bg */
---canvas-2: #010402      /* secondary bg */
---text-primary: #e8efe9  /* main text */
---text-muted: #7a9082    /* muted text */
+Derived from the logo kit in `brand/` (see `brand/README.md`). Tailwind v4 `@theme` tokens:
 
-/* Green accent palette */
---accent-spring: ...     /* spring green */
---accent-mint: ...       /* mint */
---accent-lime: ...       /* lime */
---accent-emerald: ...    /* emerald */
+```css
+--color-canvas: #0a090d        /* bg (tinta, slightly violet) */
+--color-canvas-deep: #060509
+--color-canvas-raised: #121018
+--color-fg: #f4f1de            /* hueso */
+--color-fg-muted: #9a9585      /* warm gray */
+--color-accent: #10b981        /* esmeralda — CTAs */
+--color-accent-bright: #34d399 /* hover */
+--color-accent-deep: #05946b
+--color-uva: #5a0b99           /* fills / glows only (low contrast on dark) */
+--color-uva-soft: #b794f4      /* purple accent text */
+--font-serif: DM Serif Display /* headings (.grad-heading applies it) */
+--font-script: Yellowtail      /* one accent word: .script-accent */
 ```
 
+Brand utilities in global.css: `.eyebrow` (section label with bowtie mark), `.bowtie`, `.seam-y` / `.seam-top` / `.seam-strong` (two-tone uva|esmeralda lines). No lime or neon greens.
+
 ### Theme
-- Dark background (#030704)
-- Green accent system (4 shades)
+- Dark background (#0a090d)
+- Two-tone accent: esmeralda + uva, hueso text, serif headings
 - Glassmorphism (backdrop-blur + transparency)
 - Card-based layouts + bento grid
 - Responsive: mobile-first, `md:` breakpoint

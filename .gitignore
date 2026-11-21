@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # cotizaciones (no publicas)
 .cotizaciones/
+
+# contratos (no publicos)
+.contratos/
