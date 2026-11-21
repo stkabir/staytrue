@@ -93,7 +93,7 @@ export const projects: Project[] = [
     img: "/img/projects/pierusa.webp",
     url: "https://pierusa.com.mx",
     description:
-      "Sitio bilingüe para importadora de equipo industrial fundada en 1987. Directorio de fabricantes por línea — bombas, válvulas, instrumentación —, Line Card descargable y solicitud de cotización.",
+      "Sitio bilingüe para importadora de equipo industrial fundada en 1987. Directorio de fabricantes por línea (bombas, válvulas, instrumentación), Line Card descargable y solicitud de cotización.",
     metric: "Bilingüe ES / EN + catálogo de marcas",
     stack: ["Astro.js", "TypeScript", "SEO"], // TODO: confirmar
     accent: "#60a5fa",
@@ -159,7 +159,7 @@ export const projects: Project[] = [
     img: "/img/projects/brickell-news.webp",
     url: "https://brickell.news",
     description:
-      "Portal de noticias con gestor de contenidos propio, portadas dinámicas por sección y SEO técnico avanzado. Arquitectura pensada para publicar decenas de notas al día.",
+      "Portal de noticias con gestor de contenidos propio, portadas dinámicas por sección y SEO técnico a fondo. Está hecho para publicar decenas de notas al día.",
     metric: "CMS propio + SEO técnico",
     stack: ["Laravel", "Astro.js"],
     accent: "#4ade80",
@@ -185,7 +185,7 @@ export const projects: Project[] = [
     img: "/img/projects/maskanieves.webp",
     url: "https://maskanieves.com",
     description:
-      "Sitio de identidad fuerte para heladería artesanal de Cancún. Catálogo de sabores por categoría, menú con precios y pedidos directos por WhatsApp para domicilio y eventos.",
+      "Sitio con identidad propia para heladería artesanal de Cancún. Catálogo de sabores por categoría, menú con precios y pedidos directos por WhatsApp para domicilio y eventos.",
     metric: "Pedidos directos por WhatsApp",
     stack: ["Astro.js", "Tailwind CSS", "TypeScript"],
     accent: "#6ee7b7",
@@ -199,7 +199,7 @@ export const projects: Project[] = [
     img: "/img/projects/cotizador-credito.webp",
     url: "https://simulador-credito-ulises.netlify.app/cotizador/",
     displayUrl: "simulador-cotizador.com",
-    description: "Simulador financiero interactivo con cálculo de mensualidades en tiempo real y UX optimizada para conversión.",
+    description: "Simulador financiero que calcula mensualidades en tiempo real, con una interfaz pensada para que más visitantes terminen solicitando.",
     stack: ["Astro.js", "React"],
     note: null,
     accent: "#4ade80",

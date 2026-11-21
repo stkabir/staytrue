@@ -128,7 +128,7 @@ const URL   = "https://staytruemx.com/aviso-privacidad";
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="mask-icon" href="/favicon-mono.svg" color="#22c55e" />
+  <link rel="mask-icon" href="/favicon-mono.svg" color="#047857" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="msapplication-TileColor" content="#030704" />
   <meta name="msapplication-TileImage" content="/apple-touch-icon.png" />
@@ -182,6 +182,7 @@ const URL   = "https://staytruemx.com/aviso-privacidad";
   <meta name="twitter:title" content={TITLE} />
   <meta name="twitter:description" content={DESC} />
   <meta name="twitter:image" content="https://staytruemx.com/og-image.jpg?v=2" />
+  <meta name="twitter:image:alt" content="Stay True — Aviso de privacidad" />
 
   <!-- ── Performance ──────────────────────────────────────────── -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -199,7 +200,7 @@ const URL   = "https://staytruemx.com/aviso-privacidad";
     "name": TITLE,
     "description": DESC,
     "inLanguage": "es-MX",
-    "isPartOf": { "@type": "WebSite", "url": "https://staytruemx.com/", "name": "Stay True Digital Studio" },
+    "isPartOf": { "@type": "WebSite", "@id": "https://staytruemx.com/#website", "url": "https://staytruemx.com/", "name": "Stay True Digital Studio" },
     "about": { "@id": "https://staytruemx.com/#studio" },
     "breadcrumb": {
       "@type": "BreadcrumbList",
@@ -222,7 +223,7 @@ const URL   = "https://staytruemx.com/aviso-privacidad";
     <div class="absolute inset-0 bg-canvas/80 backdrop-blur-xl"></div>
     <div class="relative max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
       <a href="/" class="flex items-center gap-3" aria-label="Stay True — inicio">
-        <img src="/img/logo.svg" alt="Stay True logo" class="h-8 w-8" width="32" height="32" />
+        <img src="/img/logo.svg" alt="Stay True" class="h-8 w-auto" width="138" height="32" />
       </a>
       <div class="flex items-center gap-5">
         <a href="/proyectos" class="hidden sm:inline text-sm text-fg-muted hover:text-fg transition-colors duration-200">
