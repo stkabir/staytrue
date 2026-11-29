@@ -47,16 +47,16 @@ export type Project = {
 export const projects: Project[] = [
   // ── Home: cinema ────────────────────────────────────────────
   {
-    name: "Umbral Inmobiliaria",
-    kind: "Demo · Bienes raíces",
+    name: "Novara",
+    kind: "Plataforma inmobiliaria · CRM",
     year: "2026",
-    img: "/img/projects/demo-inmobiliaria.webp",
-    url: "https://demo-inmobiliaria.staytruemx.com",
+    img: "/img/projects/novara.webp",
+    url: "https://novara.staytruemx.com",
     description:
-      "Plataforma demo para inmobiliaria con propiedades en cinco ciudades de México. Catálogo de casas, departamentos, terrenos y desarrollos con filtros por operación, tipo y ciudad, y Lía, asistente virtual que califica al cliente, agenda visitas y pasa la conversación a WhatsApp.",
-    metric: "Asistente virtual con pase a WhatsApp",
-    stack: ["Astro.js", "TypeScript", "IA"], // TODO: confirmar
-    accent: "#d6b98c",
+      "Plataforma para inmobiliarias con dos piezas conectadas: sitio de catálogo con la marca de cada agencia y un CRM que recibe cada lead, lo reparte por asesor y da seguimiento por etapas hasta el cierre. Un solo inventario alimenta al sitio y al CRM.",
+    metric: "Catálogo y CRM sobre un solo inventario",
+    stack: ["Astro.js", "TypeScript", "Three.js"],
+    accent: "#ff7a59",
     home: 'featured',
   },
   {
@@ -194,6 +194,19 @@ export const projects: Project[] = [
 
 
   // ── Only on /proyectos ──────────────────────────────────────
+  {
+    name: "Umbral Inmobiliaria",
+    kind: "Demo · Bienes raíces",
+    year: "2026",
+    img: "/img/projects/demo-inmobiliaria.webp",
+    url: "https://demo-inmobiliaria.staytruemx.com",
+    description:
+      "Plataforma demo para inmobiliaria con propiedades en cinco ciudades de México. Catálogo de casas, departamentos, terrenos y desarrollos con filtros por operación, tipo y ciudad, y Lía, asistente virtual que califica al cliente, agenda visitas y pasa la conversación a WhatsApp.",
+    metric: "Asistente virtual con pase a WhatsApp",
+    stack: ["Astro.js", "TypeScript", "IA"], // TODO: confirmar
+    accent: "#d6b98c",
+    home: false,
+  },
   {
     name: "Catálogo Digital",
     kind: "Catálogo de servicios · Abogados",
