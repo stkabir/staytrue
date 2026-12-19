@@ -191,6 +191,19 @@ export const projects: Project[] = [
     accent: "#22d3ee",
     home: 'featured',
   },
+  {
+    name: "Zenin",
+    kind: "Gestión comercial · Facturación CFDI",
+    year: "2026",
+    img: "/img/projects/zenin.webp",
+    url: "https://zenin.staytruemx.com",
+    description:
+      "Sistema de gestión comercial que lleva el negocio de la cotización al cobro en un solo lugar: cotizaciones que se vuelven factura con un clic, CFDI 4.0 timbrado con PAC autorizado, complementos de pago, cancelaciones, cobranza y avisos por WhatsApp. La landing es un recorrido 3D por una oficina-maqueta.",
+    metric: "CFDI 4.0 con implementación acompañada",
+    stack: ["Laravel", "Astro.js", "Three.js"], // TODO: confirmar
+    accent: "#d9606e",
+    home: 'featured',
+  },
 
 
   // ── Only on /proyectos ──────────────────────────────────────
