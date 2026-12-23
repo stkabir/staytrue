@@ -449,7 +449,16 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
         </div>
         <div id="f-colores" class="mt-2"></div>
       </div>
-      <button type="submit" class="min-h-[50px] rounded-lg text-[16px] font-semibold text-canvas bg-accent hover:bg-accent-bright transition-colors duration-200 active:scale-[0.98]">Enviar por WhatsApp</button>
+      <button id="f-make" type="submit" class="min-h-[50px] rounded-lg text-[16px] font-semibold text-canvas bg-accent hover:bg-accent-bright transition-colors duration-200 active:scale-[0.98]">Crear enlace</button>
+      <div id="f-share" hidden class="flex flex-col gap-3">
+        <p class="font-semibold">Listo. Compártela:</p>
+        <div class="grid grid-cols-3 gap-2">
+          <a id="s-wa" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center min-h-[48px] rounded-lg border border-fg/25 text-[15px] font-semibold hover:border-fg transition-colors duration-200 bg-accent text-canvas border-accent hover:border-accent-bright">WhatsApp</a>
+          <a id="s-fb" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center min-h-[48px] rounded-lg border border-fg/25 text-[15px] font-semibold hover:border-fg transition-colors duration-200">Facebook</a>
+          <button id="s-copy" type="button" class="flex items-center justify-center min-h-[48px] rounded-lg border border-fg/25 text-[15px] font-semibold hover:border-fg transition-colors duration-200">Copiar link</button>
+        </div>
+        <p id="s-ok" class="min-h-[20px] text-[14px] text-fg/70" aria-live="polite"></p>
+      </div>
       <div class="flex justify-between text-[15px]">
         <button id="f-preview" type="button" class="min-h-[44px] underline underline-offset-4 decoration-fg/35 hover:decoration-fg">Ver cómo queda</button>
         <button id="f-close" type="button" class="min-h-[44px] underline underline-offset-4 decoration-fg/35 hover:decoration-fg">Cerrar</button>
@@ -679,9 +688,32 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       if (c.msg !== DEFAULT_MSG) link.searchParams.set('msg', c.msg);
       if (boxCode(c.box) !== boxCode(PLAIN)) link.searchParams.set('caja', boxCode(c.box));
       const href = link.href.replace(/\.$/, '%2E'); // WhatsApp deja fuera de la liga un punto final
-      const url = `https://wa.me/?text=${encodeURIComponent(`${c.to}, esto es para ti. ¡Felices fiestas! ${href}`)}`;
+      // Instagram no tiene enlace para compartir en la web: ahí solo se copia el link
+      $<HTMLAnchorElement>('#s-wa').href = `https://wa.me/?text=${encodeURIComponent(`${c.to}, esto es para ti. ¡Felices fiestas! ${href}`)}`;
+      $<HTMLAnchorElement>('#s-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(href)}`;
+      $<HTMLButtonElement>('#s-copy').dataset.link = href;
+      $('#s-ok').textContent = '';
+      $('#f-make').hidden = true;
+      $('#f-share').hidden = false;
       count('nueva');
-      if (!window.open(url, '_blank')) location.href = url;
+    });
+    // Si cambian algo después de crear el enlace, hay que volver a crearlo
+    form.addEventListener('input', () => {
+      $('#f-make').hidden = false;
+      $('#f-share').hidden = true;
+    });
+    $('#s-copy').addEventListener('click', async () => {
+      const link = $<HTMLButtonElement>('#s-copy').dataset.link!;
+      let ok = false;
+      try { await navigator.clipboard.writeText(link); ok = true; } catch {
+        const t = document.createElement('textarea');
+        t.value = link;
+        document.body.append(t);
+        t.select();
+        ok = document.execCommand('copy');
+        t.remove();
+      }
+      $('#s-ok').textContent = ok ? 'Link copiado.' : 'No se pudo copiar; cópialo a mano desde la barra del navegador.';
     });
   }
 
