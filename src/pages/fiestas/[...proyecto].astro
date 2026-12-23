@@ -1,0 +1,3076 @@
+---
+import '../../styles/global.css';
+import { WHATSAPP } from '../../data/projects';
+
+// ── Tarjeta de fiestas ────────────────────────────────────────
+// Una página por cliente, con su mensaje, y una genérica que también usan
+// las tarjetas que ellos crean para alguien más:
+//
+//   /fiestas/tierra-mistica/?para=Ana      de Stay True para Ana
+//   /fiestas/?para=Ana                     igual, sin empresa
+//   /fiestas/?para=Ana&de=Luis&msg=Hola    la que un cliente le regala a alguien
+//   …&caja=corazon-rojo-dorado-hueso       forma, tabla izquierda, tabla derecha y cuña
+//
+// El nombre de la persona va en el enlace y no aquí: el repo es público.
+// Al agregar un cliente, pinta su cuadro y genera su vista previa:
+//   node scripts/fiestas-cuadros.mjs   y luego   node scripts/fiestas-vistas.mjs
+// Su logo va en public/fiestas/logo-<slug>.webp, en blanco sobre negro y recortado
+// al ras. Sale en hoja dorada sobre la tapa y grabado en la placa del cuadro; si
+// no hay archivo, la caja va sin logo. Las tarjetas que regalan no lo llevan.
+interface Props { name?: string; lead?: string; body?: string }
+
+export function getStaticPaths() {
+  // `lead` va después del nombre: "Ana, …"
+  const cards: Record<string, Props> = {
+    'tierra-mistica': {
+      name: 'Mezcal Tierra Mística',
+      lead: 'tú fuiste el primero.',
+      body: 'Cuando apenas empezábamos, nos confiaste Mezcal Tierra Mística sin que hubiera nadie antes que tú. Eso no se nos olvida. Estas fiestas sírvete uno de la casa y brinda con los tuyos, que acá brindamos por ti.',
+    },
+    'pierusa': {
+      name: 'Pierusa',
+      lead: 'con nadie hemos trabajado tanto como contigo.',
+      body: 'Sabemos que buscas gente de confianza y que no le abres la puerta a cualquiera. Que nos hayas escogido para Pierusa nos da mucho orgullo. Ahora sí, apaga la compu, descansa y disfruta a tu gente.',
+    },
+    'maxxum': {
+      name: 'Grupo Maxxum',
+      lead: 'qué buen equipo hacemos.',
+      body: 'En Grupo Maxxum se la pasan buscándole casa a medio Querétaro, así que estas fiestas les toca disfrutar la suya. Gracias por contar con nosotros. Ojalá sean muchos años y nos toque brindar juntos en varios.',
+    },
+    'iscytec': {
+      name: 'ISCYTEC',
+      lead: 'qué bonito que sigamos en contacto.',
+      body: 'El sitio de ISCYTEC ya está entregado y aun así seguimos platicando, y eso nos da mucho gusto. Todo el año estuvieron al pendiente de sus alumnos; ahora les toca a ustedes. Descansen, y saluden de nuestra parte a todo el equipo.',
+    },
+    'cumbre-norte': {
+      name: 'Cumbre Norte',
+      lead: 'gracias por creer en nosotros.',
+      body: 'Le confiaron Cumbre Norte a un equipo que todavía está creciendo, y eso dice mucho de ustedes. Lo estamos cuidando como si fuera nuestro. Disfruten a su familia; en enero seguimos, y ojalá vengan más proyectos juntos.',
+    },
+  };
+  return [
+    { params: { proyecto: undefined }, props: {} },
+    ...Object.entries(cards).map(([proyecto, props]) => ({ params: { proyecto }, props })),
+  ];
+}
+
+// Es una felicitación: aquí no se ofrece ni se pide trabajo.
+const {
+  name,
+  lead = 'qué gusto coincidir contigo.',
+  body = 'Gracias por este año. Que descanses, que la pases rico con tu gente y que en 2027 se te cumpla lo que pidas.',
+} = Astro.props;
+const { proyecto } = Astro.params;
+
+const CUADRO = `/fiestas/cuadro-${proyecto ?? 'nochebuena'}.webp`;
+const TITLE = name ? `Un regalo para ${name}` : 'Un regalo para ti';
+const DESC  = 'Jala el moño para abrirlo.';
+const URL   = `https://staytruemx.com/fiestas/${proyecto ? `${proyecto}/` : ''}`;
+const IMAGE = `https://staytruemx.com/fiestas/vista${proyecto ? `-${proyecto}` : ''}.jpg`;
+
+const wa = (text: string) => `${WHATSAPP.split('?')[0]}?text=${encodeURIComponent(text)}`;
+const hug = wa('¡Felices fiestas, Andrea! Un abrazo de vuelta.');
+
+const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+  <title>{TITLE}</title>
+  <meta name="description" content={DESC} />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0a090d" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Stay True" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:url" content={URL} />
+  <meta property="og:title" content={TITLE} />
+  <meta property="og:description" content={DESC} />
+  <meta property="og:image" content={IMAGE} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preload" as="font" type="font/woff2" href="/fiestas/dm-serif.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="/fiestas/yellowtail.woff2" crossorigin />
+  <link rel="preload" as="image" href={CUADRO} />
+
+  <!-- La versión plana (cuadro, mensaje y respuestas) es la que trae el HTML.
+       Si hay JS y no piden movimiento reducido, arranca la caja 3D. -->
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      document.documentElement.classList.add('is-3d');
+    // Si el código de la caja no alcanza a bajar, queda la versión plana.
+    addEventListener('error', e => {
+      if (e.target.type !== 'module') return;
+      document.documentElement.classList.remove('is-3d');
+      document.getElementById('links').hidden = true;
+    }, true);
+    if (new URLSearchParams(location.search).has('caja'))
+      document.documentElement.classList.add('is-custom');
+    if (new URLSearchParams(location.search).has('vista'))
+      document.documentElement.classList.add('is-shot');
+  </script>
+
+  <style is:global>
+    @font-face { font-family: "DM Serif Display"; font-weight: 400; font-display: swap; src: url(/fiestas/dm-serif.woff2) format("woff2"); }
+    @font-face { font-family: "Yellowtail"; font-weight: 400; font-display: swap; src: url(/fiestas/yellowtail.woff2) format("woff2"); }
+    @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url(/fiestas/inter-400.woff2) format("woff2"); }
+    @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url(/fiestas/inter-600.woff2) format("woff2"); }
+
+    :focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 3px; }
+    h1:focus { outline: none; }
+
+    /* ── Versión plana ── */
+    #scene, #symbol, #hint, #sound { display: none; }
+    #final {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px max(28px, env(safe-area-inset-bottom));
+    }
+    #flat { width: min(100%, 460px); margin-bottom: 28px; }
+
+    /* ── Mensaje ──  --k encoge los textos largos: ver fitPanel() */
+    #to {
+      display: block;
+      width: fit-content;
+      margin-inline: auto;
+      font: 400 calc(clamp(42px, 12.5vmin, 78px) * var(--k, 1))/1.22 var(--font-script);
+      color: var(--der, var(--color-accent));
+      padding-inline: 0.12em;
+      white-space: nowrap;
+    }
+    #lead {
+      display: block;
+      font: 400 calc(clamp(23px, 6.3vmin, 38px) * var(--k, 1))/1.16 var(--font-serif);
+      max-width: 17em;
+      margin-inline: auto;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    #lead.is-long { font-size: calc(clamp(19px, 5.1vmin, 30px) * var(--k, 1)); line-height: 1.24; }
+    #body {
+      font-size: clamp(14.5px, 3.9vmin, 17px);
+      line-height: 1.5;
+      max-width: 34em;
+      margin-top: 10px;
+      color: rgba(244, 241, 222, 0.78);
+      text-wrap: balance;
+    }
+    #from { margin-top: 12px; font-size: 15px; color: rgba(244, 241, 222, 0.7); }
+    #from b {
+      display: block;
+      width: fit-content;
+      margin-inline: auto;
+      font: 400 calc(clamp(36px, 10vmin, 60px) * var(--k, 1))/1.15 var(--font-script);
+      color: var(--izq, var(--color-uva-soft));
+      padding-inline: 0.12em;
+      white-space: nowrap;
+    }
+    #to[hidden], #body[hidden], #replies[hidden] { display: none; }
+    html:not(.is-3d) #again { display: none; }
+    /* En las que se regalan, "Crea una para alguien" toma el lugar del abrazo */
+    #links.is-gift { margin-top: 18px; gap: 4px 8px; }
+    #links.is-gift #make {
+      padding-inline: 20px;
+      min-height: 48px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 1px solid rgba(244, 241, 222, 0.35);
+    }
+    #links.is-gift #make:hover { border-color: var(--color-fg); }
+
+    /* ── El botón y los dos enlaces ──
+       Se mueven al tocarlos (.is-live, ver más abajo), con el cursor encima y,
+       por turnos, solos: en el celular no hay cursor que avise que responden. */
+    #hug svg { flex: none; overflow: visible; }
+    #heart { transform-origin: 10px 11px; fill: url(#dos-tablas); fill-opacity: 0; transition: fill-opacity 0.2s, stroke 0.2s; }
+    #hug.is-live { border-color: var(--color-fg); }
+    #hug.is-live #heart { fill-opacity: 1; stroke: transparent; animation: latido 0.475s ease-in-out 2; }
+
+    #make, #again { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding-inline: 10px; }
+    :is(#make, #again) svg { flex: none; overflow: visible; }
+    :is(#make, #again) span {
+      padding-block: 3px;
+      background:
+        linear-gradient(90deg, var(--izq, var(--color-uva-soft)), var(--der, var(--color-accent-bright))) 0 100% / 0 1.5px no-repeat,
+        linear-gradient(rgba(244, 241, 222, 0.35) 0 0) 0 100% / 100% 1px no-repeat;
+      transition: background-size 0.4s cubic-bezier(0.3, 0.9, 0.4, 1);
+    }
+    :is(#make, #again).is-live span { background-size: 100% 1.5px, 100% 1px; }
+    #make .lid { transform-origin: 18px 9.5px; }
+    #make.is-live .lid { animation: tapa 0.7s ease-out; }
+    #again.is-live svg { animation: vuelta 0.7s cubic-bezier(0.4, 0.1, 0.3, 1.2); }
+    @media (hover: hover) {
+      #hug:hover #heart { animation: latido 0.6s ease-in-out; }
+      :is(#make, #again):hover span { background-size: 100% 1.5px, 100% 1px; }
+      #make:hover .lid { animation: tapa 0.7s ease-out; }
+      #again:hover svg { animation: vuelta 0.7s cubic-bezier(0.4, 0.1, 0.3, 1.2); }
+    }
+    .is-3d[data-state="final"] {
+      #hug:not(.is-live, :hover) #heart { animation: latido-solo 9s 3s ease-in-out infinite; }
+      #make:not(.is-live, :hover) .lid { animation: tapa-sola 9s 6s ease-in-out infinite; }
+      #again:not(.is-live, :hover) svg { animation: vuelta-sola 9s 9s ease-in-out infinite; }
+    }
+    @keyframes latido { 35% { transform: scale(1.3); } 60% { transform: scale(0.94); } }
+    @keyframes latido-solo { 0%, 9%, 100% { transform: none; } 2.5%, 6.5% { transform: scale(1.22); } 4.5% { transform: scale(0.97); } }
+    @keyframes tapa { 30% { transform: translateY(-4px) rotate(16deg); } 62% { transform: translateY(0) rotate(0); } 78% { transform: translateY(-1.2px) rotate(3deg); } }
+    @keyframes tapa-sola { 0%, 8%, 100% { transform: none; } 3% { transform: translateY(-3.5px) rotate(14deg); } }
+    @keyframes vuelta { to { transform: rotate(-360deg); } }
+    @keyframes vuelta-sola { 0% { transform: none; } 9%, 100% { transform: rotate(-360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      :is(#hug, #make, #again), :is(#hug, #make, #again) * { animation: none !important; transition: none !important; }
+    }
+
+    /* ── Caja 3D ── */
+    .is-3d, .is-3d body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    .is-3d body { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+    .is-3d #flat { display: none; }
+    .is-3d #scene {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .is-3d[data-state] #scene { opacity: 1; }
+    /* De este rectángulo sale el encuadre de la caja cerrada */
+    .is-3d #symbol {
+      --side: min(70vw, 50svh);
+      display: block;
+      position: fixed;
+      width: var(--side);
+      height: var(--side);
+      left: calc(50vw - var(--side) / 2);
+      top: calc(42svh - var(--side) / 2);
+      pointer-events: none;
+      transition: opacity 0.2s 0.5s;
+    }
+    .is-3d[data-state] #symbol { opacity: 0; }
+    .is-custom #symbol { visibility: hidden; } /* hasta que se dibuja con su forma y colores */
+    .is-3d #hint {
+      display: block;
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 3svh);
+      transform: translateX(-50%);
+      min-height: 48px;
+      padding: 0 20px;
+      font-weight: 600;
+      font-size: 17px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+    .is-3d #hint.is-on { opacity: 1; pointer-events: auto; }
+    .is-3d #sound {
+      display: grid;
+      place-items: center;
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: 10px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(10, 9, 13, 0.42);
+      color: rgba(244, 241, 222, 0.8);
+      transition: color 0.2s;
+    }
+    .is-3d #sound:hover { color: var(--color-fg); }
+    #sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
+
+    .is-3d #final {
+      position: fixed;
+      inset: auto 0 0;
+      min-height: 0;
+      padding: 0 20px max(14px, env(safe-area-inset-bottom));
+      visibility: hidden;
+      pointer-events: none; /* tocar entre los textos también lanza fuegos */
+    }
+    .is-3d #final :is(a, button) { pointer-events: auto; }
+    .is-3d[data-state="final"] #final { visibility: visible; }
+    @media (min-aspect-ratio: 1/1) {
+      .is-3d #final {
+        inset: 0 0 0 54%;
+        align-items: flex-start;
+        text-align: left;
+        padding: 16px clamp(20px, 5vw, 88px) 16px 0;
+      }
+      .is-3d #links { justify-content: flex-start; }
+      .is-3d :is(#to, #lead, #from b) { padding-inline-start: 0; margin-inline: 0; }
+      .is-3d #links:not(.is-gift) { margin-inline-start: -12px; }
+    }
+    @media (max-height: 600px) {
+      .is-3d #replies { margin-top: 10px; }
+      .is-3d #body { margin-top: 6px; line-height: 1.42; }
+    }
+
+    /* ── Guiños por romper muchas piñatas: ver encore() ── */
+    .is-bug :is(#to, #from b, #hug, #make) { animation: salto 0.34s steps(1) infinite; }
+    .is-bug :is(#to, #from b) { text-shadow: 0.045em 0 rgba(255, 60, 90, 0.75), -0.045em 0 rgba(60, 220, 255, 0.75); }
+    @keyframes salto { 0% { transform: translate(-2px, 1px) skewX(-7deg); } 30% { transform: translate(3px, 0) skewX(4deg); } 55% { transform: none; } 80% { transform: translate(-1px, -2px) skewX(9deg); } }
+    #term { display: none; }
+    .is-3d #term:not([hidden]) {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      padding: max(28px, env(safe-area-inset-top)) 20px 20px;
+      background: var(--color-canvas-deep);
+      cursor: pointer;
+    }
+    #term pre {
+      max-width: 620px;
+      margin-inline: auto;
+      font: 400 clamp(13px, 3.6vw, 16px)/1.75 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+      color: rgba(244, 241, 222, 0.72);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    #term .cmd { color: var(--color-fg); }
+    #term .bad { color: #ff8a90; }
+    #term .good { color: var(--color-accent-bright); }
+    #term pre::after { content: ""; display: inline-block; width: 0.6em; height: 1.1em; vertical-align: -0.2em; background: var(--color-accent-bright); animation: cursor 1.1s steps(1) infinite; }
+    @keyframes cursor { 50% { opacity: 0; } }
+
+    /* Captura para la vista previa de WhatsApp (?vista) */
+    .is-shot #hint, .is-shot #sound { display: none !important; }
+    .is-shot #scene, .is-shot #symbol { transition: none !important; }
+    .is-shot #symbol { --side: 424px !important; top: calc(44svh - var(--side) / 2) !important; }
+
+    /* ── Formulario: forma y colores de la caja ── */
+    #f-caja label { display: grid; place-items: center; flex: 1; min-width: 0; height: 44px; cursor: pointer; }
+    #f-caja input { position: absolute; opacity: 0; pointer-events: none; }
+    #f-caja i { display: block; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(244, 241, 222, 0.28); transition: scale 0.18s, box-shadow 0.18s; }
+    #f-caja input:checked + i { scale: 0.8; box-shadow: 0 0 0 3px var(--color-canvas-raised), 0 0 0 5.5px var(--color-fg); }
+    #f-caja label svg { width: 34px; height: 30px; overflow: visible; fill: none; stroke: rgba(244, 241, 222, 0.5); stroke-width: 9; transition: stroke 0.18s, fill 0.18s; }
+    #f-caja input:checked + svg { stroke: var(--color-fg); fill: rgba(244, 241, 222, 0.22); }
+    #f-caja input:focus-visible + * { outline: 2px solid var(--color-accent-bright); outline-offset: 5px; }
+    #f-box path, #f-box polygon { transition: fill 0.25s; }
+
+    dialog::backdrop { background: rgba(6, 5, 9, 0.76); }
+  </style>
+  <noscript><style is:inline>#links { display: none; }</style></noscript>
+</head>
+
+<body class="bg-canvas text-fg font-sans antialiased">
+  <main id="card" data-slug={proyecto} data-name={name} data-cuadro={CUADRO} data-logo={proyecto && `/fiestas/logo-${proyecto}.webp`}>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <!-- El símbolo se ve al instante; la caja 3D aparece encima, alineada a él. -->
+    <svg id="symbol" viewBox="0 0 176 176" aria-hidden="true">
+      <rect width="176" height="176" fill="#5a0b99" />
+      <polygon fill="#05946b" points="88,0 176,0 176,176 88,176 88,104 132,120 132,56 88,72" />
+      <polygon fill="#f4f1de" points="44,56 88,72 132,56 132,120 88,104 44,120" />
+    </svg>
+
+    <button id="hint" type="button">Jala el moño</button>
+
+    <button id="sound" type="button" aria-pressed="true" aria-label="Sonido">
+      <svg class="on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>
+      <svg class="off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></svg>
+    </button>
+
+    <section id="final">
+      <div id="flat">
+        <img src={CUADRO} alt="" width="768" height="512" class="w-full h-auto border-[10px] border-[#a9803f]" />
+      </div>
+
+      <h1 tabindex="-1">
+        <span id="to" hidden></span>
+        <span id="lead" data-studio={lead}>{upper(lead)}</span>
+      </h1>
+      <p id="body">{body}</p>
+      <p id="from"><span>Un abrazo de</span> <b>Andrea y Stay True</b></p>
+
+      <div id="replies" class="mt-4">
+        <a href={hug} target="_blank" rel="noopener noreferrer"
+          id="hug" class="inline-flex items-center gap-2.5 min-h-[48px] px-6 rounded-lg text-[15px] font-semibold whitespace-nowrap border border-fg/35 hover:border-fg transition-[border-color,scale] duration-200 active:scale-[0.97]">
+          <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+            <defs><linearGradient id="dos-tablas"><stop offset="0.5" style="stop-color: var(--izq, #b794f4)" /><stop offset="0.5" style="stop-color: var(--der, #34d399)" /></linearGradient></defs>
+            <path id="heart" d="M10 17S2.5 12.6 2.5 7.4A4 4 0 0 1 10 5.4a4 4 0 0 1 7.5 2C17.5 12.6 10 17 10 17Z" />
+          </svg>
+          <span>Regresar el abrazo</span>
+        </a>
+      </div>
+
+      <div id="links" class="mt-1.5 flex flex-wrap justify-center text-[14px]">
+        <button id="make" type="button">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5v8h13v-8M10 9.5v8" /><g class="lid"><path d="M2 6.5h16v3H2zM10 6.5 5.8 2.8v3.7M10 6.5l4.2-3.7v3.7" /></g></svg>
+          <span>Crea una para alguien</span>
+        </button>
+        <button id="again" type="button">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 10a6.8 6.8 0 1 0 2.2-5M5.6 1.8v3.4H9" /></svg>
+          <span>Ver otra vez</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="term" aria-hidden="true" hidden><pre></pre></div>
+  </main>
+
+  <dialog id="sheet" aria-labelledby="sheet-title"
+    class="m-auto mb-0 sm:mb-auto w-full max-w-[460px] max-h-[100dvh] overflow-auto rounded-t-2xl sm:rounded-2xl bg-canvas-raised text-fg px-6 pt-7 pb-[calc(24px+env(safe-area-inset-bottom))]">
+    <form id="sheet-form" method="dialog" class="flex flex-col gap-4">
+      <h2 id="sheet-title" tabindex="-1" class="outline-none font-serif text-[28px] leading-tight">Regala estas luces</h2>
+      <div class="grid grid-cols-2 gap-3">
+      <label class="text-[15px] font-semibold">De
+        <input id="f-from" maxlength="24" autocomplete="off" required class="mt-1.5 block w-full rounded-lg bg-canvas border border-fg/25 px-3.5 py-3 text-[17px] font-normal" />
+      </label>
+      <label class="text-[15px] font-semibold">Para
+        <input id="f-to" maxlength="24" autocomplete="off" required class="mt-1.5 block w-full rounded-lg bg-canvas border border-fg/25 px-3.5 py-3 text-[17px] font-normal" />
+      </label>
+      </div>
+      <label class="text-[15px] font-semibold">Tu mensaje <small id="f-count" class="float-right text-[14px] font-normal text-fg/70"></small>
+        <textarea id="f-msg" maxlength="160" required class="mt-1.5 block w-full h-[92px] resize-none rounded-lg bg-canvas border border-fg/25 px-3.5 py-3 text-[17px] leading-snug font-normal"></textarea>
+      </label>
+      <div id="f-caja" class="text-[15px]">
+        <p class="font-semibold">Tu caja</p>
+        <div class="mt-1 flex items-center gap-4">
+          <svg id="f-box" viewBox="-112 -100 224 200" class="w-[112px] h-[100px] flex-none overflow-visible" aria-hidden="true"></svg>
+          <div id="f-forma" role="radiogroup" aria-label="Forma" class="flex flex-1 flex-wrap"></div>
+        </div>
+        <div id="f-colores" class="mt-2"></div>
+      </div>
+      <button type="submit" class="min-h-[50px] rounded-lg text-[16px] font-semibold text-canvas bg-accent hover:bg-accent-bright transition-colors duration-200 active:scale-[0.98]">Enviar por WhatsApp</button>
+      <div class="flex justify-between text-[15px]">
+        <button id="f-preview" type="button" class="min-h-[44px] underline underline-offset-4 decoration-fg/35 hover:decoration-fg">Ver cómo queda</button>
+        <button id="f-close" type="button" class="min-h-[44px] underline underline-offset-4 decoration-fg/35 hover:decoration-fg">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+
+<script>
+  import { gsap } from 'gsap';
+  import * as THREE from 'three';
+  import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+  import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as T;
+  const html  = document.documentElement;
+  const card  = $('#card');
+  const query = new URLSearchParams(location.search);
+
+  // ── Datos del enlace ───────────────────────────────────────
+  // Cualquiera puede armar un enlace con nuestro dominio: se quitan <>,
+  // caracteres de control y ligas, para que no lleve a otro lado.
+  const LINKS = /\S*(?:https?:|www\.|\/\/|\.(?:com|net|org|mx|io|me|ly|app|xyz|info)\b)\S*/gi;
+  const clean = (s: string | null, max: number) =>
+    Array.from((s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(LINKS, '').replace(/\s+/g, ' ').trim())
+      .slice(0, max).join('').trim();
+
+  const DEFAULT_MSG = 'Te deseo unas felices fiestas decembrinas, llenas de luz y de buenos momentos con tu gente.';
+
+  // ── La caja se puede armar: 4 formas y 6 colores ───────────
+  // En el enlace va como caja=<forma>-<izquierda>-<derecha>-<cuña>. El listón
+  // toma el color de la cuña, un poco más claro.
+  //   base laca · wall pared de adentro · vivid papel y brillo · lit chispas
+  //   bulb foco · text letras sobre el fondo oscuro · ink tinta de la etiqueta
+  const COLORS = {
+    ciruela:   { name: 'Ciruela',    base: '#5a0b99', wall: '#4a1178', vivid: '#8b45f0', lit: ['#a86ef5', '#c9a3ff'], bulb: '#bd93ff', text: '#b794f4', ink: '#3b0764' },
+    esmeralda: { name: 'Esmeralda',  base: '#05946b', wall: '#06775a', vivid: '#10b981', lit: ['#10b981', '#78f0c3'], bulb: '#4be3ab', text: '#10b981', ink: '#047857' },
+    hueso:     { name: 'Hueso',      base: '#e6dfc6', wall: '#8f8768', vivid: '#efe6c4', lit: ['#fff3d6', '#e9dfba'], bulb: '#fff0cf', text: '#f4f1de', ink: '#5b4a2a' },
+    rojo:      { name: 'Rojo',       base: '#b0152c', wall: '#7d1024', vivid: '#f0384c', lit: ['#ff5f6b', '#ffa8a4'], bulb: '#ff7b7b', text: '#ff8a90', ink: '#9b1226' },
+    dorado:    { name: 'Dorado',     base: '#c98512', wall: '#8a5a0c', vivid: '#ffb63d', lit: ['#ffb63d', '#ffe09a'], bulb: '#ffd35c', text: '#ffc65c', ink: '#8a5600' },
+    noche:     { name: 'Azul noche', base: '#12409c', wall: '#0f2f73', vivid: '#3f83ff', lit: ['#5b9bff', '#a9cbff'], bulb: '#7fb0ff', text: '#8db8ff', ink: '#12357f' },
+  };
+  type Color = keyof typeof COLORS;
+  type Pt = [number, number];
+  // Mitad derecha del contorno, de arriba a abajo; la izquierda es su espejo.
+  // `nail` y `hook`: de dónde cuelgan las luces y la cuña. `art`: clavo y tamaño del cuadro.
+  const arc = (n: number, at: (t: number) => Pt) => Array.from({ length: n + 1 }, (_, i) => at(i / n));
+  const bezier = (a: Pt, b: Pt, c: Pt, d: Pt) => arc(16, t => {
+    const u = 1 - t, k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+    return [0, 1].map(i => a[i] * k[0] + b[i] * k[1] + c[i] * k[2] + d[i] * k[3]) as Pt;
+  });
+  const SHAPES = {
+    cuadrada:    { name: 'Cuadrada', half: [[0, 1], [1, 1], [1, -1], [0, -1]] as Pt[], hinge: 1.95, nail: [0.76, 0.89], hook: 0.79, tail: 1.4, slack: 1.435, art: [0.38, 1], foil: [-0.5, 0.68, 0.7, 0.38] },
+    rectangular: { name: 'Rectangular', half: [[0, 0.84], [1.22, 0.84], [1.22, -0.84], [0, -0.84]] as Pt[], hinge: 1.63, nail: [0.96, 0.73], hook: 0.64, tail: 1.2, slack: 1.24, art: [0.33, 0.84], foil: [-0.68, 0.6, 0.72, 0.29] },
+    circular:    { name: 'Circular', half: arc(40, t => [1.04 * Math.sin(t * Math.PI), 1.04 * Math.cos(t * Math.PI)]), hinge: 0.4, nail: [0.66, 0.66], hook: 0.82, tail: 1.08, slack: 1.36, art: [0.36, 0.88], foil: [-0.4, 0.64, 0.44, 0.27] },
+    corazon:     { name: 'Corazón', half: [...bezier([0, 0.56], [0.13, 0.86], [0.38, 1], [0.62, 1]), ...bezier([0.62, 1], [0.96, 1], [1.18, 0.74], [1.18, 0.42]).slice(1), ...bezier([1.18, 0.42], [1.18, -0.16], [0.58, -0.6], [0, -1.1]).slice(1)], hinge: 0.36, nail: [0.74, 0.74], hook: 0.29, tail: 0.86, slack: 1.2, art: [0.15, 0.68], foil: [-0.62, 0.66, 0.54, 0.34] },
+  };
+  type Form = keyof typeof SHAPES;
+  type Box = { form: Form; left: Color; right: Color; key: Color };
+  const PLAIN: Box = { form: 'cuadrada', left: 'ciruela', right: 'esmeralda', key: 'hueso' };
+  const readBox = (v: string | null): Box => {
+    const [form, left, right, key] = (v ?? '').split('-');
+    const known = (c: string) => Object.hasOwn(COLORS, c);
+    return Object.hasOwn(SHAPES, form) && known(left) && known(right) && known(key) ? { form, left, right, key } as Box : { ...PLAIN };
+  };
+  const boxCode = (b: Box) => [b.form, b.left, b.right, b.key].join('-');
+  const KEY: Pt[] = [[-0.5, 0.3636], [0, 0.1818], [0.5, 0.3636], [0.5, -0.3636], [0, -0.1818], [-0.5, -0.3636]];
+  // La caja en SVG; `at` lleva las unidades al dibujo.
+  const drawBox = (b: Box, at: (x: number, y: number) => string) => {
+    const side = (f: number) => SHAPES[b.form].half.map(([x, y]) => at(x * f, y)).join(' ');
+    const poly = (points: string, c: Color) => `<polygon points="${points}" fill="${COLORS[c].base}" />`;
+    return poly(side(-1), b.left) + poly(side(1), b.right) + poly(KEY.map(([x, y]) => at(x, y)).join(' '), b.key);
+  };
+
+  type Card = { to: string; from: string; msg: string; box: Box; preview?: boolean };
+  // `msg` solo cuenta si alguien firma: una tarjeta de Stay True nunca muestra texto ajeno.
+  const data: Card = { to: clean(query.get('para'), 24), from: clean(query.get('de'), 24), msg: clean(query.get('msg'), 160) || DEFAULT_MSG, box: readBox(query.get('caja')), preview: query.has('previa') };
+  const project = card.dataset.name;
+  if (boxCode(data.box) !== boxCode(PLAIN)) {
+    html.style.setProperty('--izq', COLORS[data.box.left].text);
+    html.style.setProperty('--der', COLORS[data.box.right].text);
+    $('#symbol').innerHTML = drawBox(data.box, (x, y) => `${88 + x * 88},${88 - y * 88}`);
+    $('#symbol').setAttribute('overflow', 'visible');
+  }
+  html.classList.remove('is-custom');
+
+  // ── Cuántas veces se usa ───────────────────────────────────
+  // Avisa a Bibi Forms qué tarjeta y qué paso, una vez por visita y sin nombres
+  // ni mensajes. Los totales salen en forms.staytruemx.com/admin. No cuenta en
+  // local ni con ?prueba en el enlace.
+  const COUNTER = 'https://forms.staytruemx.com/tarjetas/uso';
+  type Step = 'visita' | 'caja' | 'final' | 'abrazo' | 'nueva';
+  const counted = new Set<Step>();
+  function count(step: Step) {
+    if (!location.hostname.endsWith('staytruemx.com') || counted.has(step) || query.has('prueba') || query.has('vista') || (data.preview && step !== 'nueva')) return;
+    counted.add(step);
+    navigator.sendBeacon(COUNTER, new URLSearchParams({ tarjeta: data.from ? 'regalada' : card.dataset.slug ?? 'general', paso: step }));
+  }
+  count('visita');
+  $('#replies a').addEventListener('click', () => count('abrazo'));
+
+  function writeTexts() {
+    const { to, from, msg } = data;
+    const lead = $('#lead');
+    const studio = lead.dataset.studio!;
+    $('#to').textContent = `${to},`;
+    $('#to').hidden = !to;
+    lead.textContent = from ? msg : to ? studio : studio[0].toUpperCase() + studio.slice(1);
+    lead.classList.toggle('is-long', !!from && msg.length > 70);
+    $('#body').hidden = $('#replies').hidden = !!from;
+    if (from) {
+      $('#from span').textContent = 'De parte de';
+      $('#from b').textContent = from;
+    }
+    $('#make span').textContent = data.preview ? 'Editar o enviar' : 'Crea una para alguien';
+    $('#links').classList.toggle('is-gift', !!from);
+    fitPanel();
+  }
+  // Los nombres van en un renglón y, sobre la caja, el bloque deja ver el regalo.
+  function fitPanel() {
+    const panel = $('#final'), css = getComputedStyle(panel);
+    const wide = panel.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    const tall = !html.classList.contains('is-3d') ? Infinity : innerWidth >= innerHeight ? innerHeight - 24 : innerHeight * 0.68;
+    for (let k = 1; k > 0.55; k -= 0.05) {
+      panel.style.setProperty('--k', k.toFixed(2));
+      const rows = [...panel.children].map(e => e.getBoundingClientRect()).filter(r => r.height);
+      const height = Math.max(...rows.map(r => r.bottom)) - Math.min(...rows.map(r => r.top));
+      if (height <= tall && $('#to').offsetWidth <= wide && $('#from b').offsetWidth <= wide) break;
+    }
+  }
+  writeTexts();
+  void document.fonts.ready.then(fitPanel);
+  addEventListener('resize', fitPanel); // antes que el de la escena, que encuadra con esta medida
+
+  // El abrazo se ve completo y luego se abre WhatsApp. Safari solo deja abrir
+  // otra pestaña hasta un segundo después del toque; si la bloquea, se abre aquí.
+  const HUG_MS = 950;
+  let hugging = 0;
+  $('#hug').addEventListener('click', e => {
+    if (!html.classList.contains('is-3d') || e.ctrlKey || e.metaKey || e.shiftKey) return; // sin animación, es un enlace normal
+    e.preventDefault();
+    if (hugging) return;
+    const { href } = $<HTMLAnchorElement>('#hug');
+    $('#hug').classList.add('is-live');
+    document.dispatchEvent(new Event('card:hug'));
+    hugging = window.setTimeout(() => {
+      hugging = 0;
+      $('#hug').classList.remove('is-live');
+      const tab = window.open(href, '_blank');
+      if (tab) tab.opener = null;
+      else location.href = href;
+    }, HUG_MS);
+  });
+  // Los enlaces responden desde que baja el dedo, no hasta que se levanta.
+  for (const el of [$('#make'), $('#again')]) {
+    let off = 0;
+    el.addEventListener('pointerdown', () => {
+      clearTimeout(off);
+      el.classList.remove('is-live');
+      void el.offsetWidth; // reinicia la animación si tocan dos veces
+      el.classList.add('is-live');
+      off = window.setTimeout(() => el.classList.remove('is-live'), 750);
+    });
+  }
+
+  // ── Formulario: una tarjeta para alguien más ───────────────
+  {
+    const sheet = $<HTMLDialogElement>('#sheet');
+    const form  = $<HTMLFormElement>('#sheet-form');
+    const to = $<HTMLInputElement>('#f-to'), from = $<HTMLInputElement>('#f-from'), msg = $<HTMLTextAreaElement>('#f-msg');
+    const letters = () => { $('#f-count').textContent = `${msg.value.length} de 160`; };
+    // Forma y colores
+    let box = { ...data.box };
+    const radios = (name: keyof Box, options: [string, string, string][]) => options.map(([value, label, face]) =>
+      `<label title="${label}"><input type="radio" name="caja-${name}" value="${value}" aria-label="${label}"${box[name] === value ? ' checked' : ''} />${face}</label>`).join('');
+    const mini = (form: string) => { // el puro contorno
+      const half = SHAPES[form as Form].half, pts = [...half, ...half.map(([x, y]) => [-x, y]).reverse()];
+      return `<svg viewBox="-125 -112 250 224"><polygon points="${pts.map(([x, y]) => `${(x * 100).toFixed()},${(-y * 100).toFixed()}`).join(' ')}" /></svg>`;
+    };
+    $('#f-forma').innerHTML = radios('form', Object.entries(SHAPES).map(([id, f]) => [id, f.name, mini(id)]));
+    $('#f-colores').innerHTML = ([['left', 'Izquierda'], ['right', 'Derecha'], ['key', 'Cuña y moño']] as const).map(([part, label]) =>
+      `<div role="radiogroup" aria-label="${label}" class="flex items-center"><span class="w-[92px] flex-none text-[14px] text-fg/75">${label}</span>${
+        radios(part, Object.entries(COLORS).map(([id, c]) => [id, c.name, `<i style="background:${c.base}"></i>`]))}</div>`).join('');
+    const showBox = () => { $('#f-box').innerHTML = drawBox(box, (x, y) => `${x * 88},${-y * 88}`); };
+    showBox();
+    $('#f-caja').addEventListener('change', e => {
+      const { name, value } = e.target as HTMLInputElement;
+      box = { ...box, [name.replace('caja-', '')]: value };
+      showBox();
+    });
+    const read = (): Omit<Card, 'preview'> | null => {
+      const c = { box, to: clean(to.value, 24), from: clean(from.value, 24), msg: clean(msg.value, 160) };
+      to.setCustomValidity(c.to ? '' : 'Escribe un nombre.');
+      from.setCustomValidity(c.from ? '' : 'Escribe quién la envía.');
+      msg.setCustomValidity(c.msg ? '' : 'Escribe un mensaje.');
+      return form.reportValidity() ? c : null;
+    };
+    [to, from, msg].forEach(f => f.addEventListener('input', () => { f.setCustomValidity(''); letters(); }));
+
+    $('#make').addEventListener('click', () => {
+      from.value ||= data.from || data.to;
+      if (data.preview) { to.value ||= data.to; msg.value ||= data.msg; }
+      msg.value ||= DEFAULT_MSG;
+      letters();
+      sheet.showModal();
+      sheet.scrollTop = 0;
+      // En el celular no se abre el teclado de golpe: taparía la caja.
+      if (matchMedia('(pointer: coarse)').matches) $('#sheet-title').focus();
+      else (from.value ? to : from).focus();
+    });
+    $('#f-close').addEventListener('click', () => sheet.close());
+    $('#f-preview').addEventListener('click', () => {
+      const c = read();
+      if (!c) return;
+      // Se abre como la verá quien la reciba; al final, "Editar o enviar" regresa aquí.
+      const q = new URLSearchParams({ para: c.to, de: c.from, msg: c.msg, caja: boxCode(c.box), previa: '1' });
+      if (query.has('prueba')) q.set('prueba', '');
+      location.href = `/fiestas/?${q}`;
+    });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const c = read();
+      if (!c) return;
+      const link = new URL('https://staytruemx.com/fiestas/');
+      link.searchParams.set('para', c.to);
+      link.searchParams.set('de', c.from);
+      if (c.msg !== DEFAULT_MSG) link.searchParams.set('msg', c.msg);
+      if (boxCode(c.box) !== boxCode(PLAIN)) link.searchParams.set('caja', boxCode(c.box));
+      const href = link.href.replace(/\.$/, '%2E'); // WhatsApp deja fuera de la liga un punto final
+      const url = `https://wa.me/?text=${encodeURIComponent(`${c.to}, esto es para ti. ¡Felices fiestas! ${href}`)}`;
+      count('nueva');
+      if (!window.open(url, '_blank')) location.href = url;
+    });
+  }
+
+  // ── Sonido (WebAudio, sin archivos) ────────────────────────
+  // Solo responde a lo que la persona toca. El navegador no deja sonar nada
+  // hasta que se levanta el dedo por primera vez: ver `unlock`.
+  const audio = (() => {
+    let ctx: AudioContext | null = null;
+    let dry: GainNode, wet: GainNode, noise: AudioBuffer;
+    let on = true;
+    let openedAt = -1e9, wokenAt = -1e9;
+
+    function unlock() {
+      wokenAt = performance.now();
+      if (!ctx) {
+        const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AC) return;
+        ctx = new AC({ latencyHint: 'interactive' });
+        const sr = ctx.sampleRate;
+        const master = ctx.createDynamicsCompressor();
+        master.connect(ctx.destination);
+        dry = ctx.createGain();
+        dry.gain.value = 0.5;
+        dry.connect(master);
+
+        noise = ctx.createBuffer(1, sr, sr);
+        const n = noise.getChannelData(0);
+        for (let i = 0; i < sr; i++) n[i] = Math.random() * 2 - 1;
+
+        // Reverberación: cola de ruido que se apaga y se oscurece.
+        const tail = ctx.createBuffer(2, sr * 2.6, sr);
+        for (let c = 0; c < 2; c++) {
+          const d = tail.getChannelData(c);
+          let low = 0;
+          for (let i = 0; i < d.length; i++) {
+            const k = 1 - i / d.length;
+            low += (Math.random() * 2 - 1 - low) * (0.12 + 0.5 * k);
+            d[i] = low * k ** 3;
+          }
+        }
+        const hall = ctx.createConvolver();
+        hall.buffer = tail;
+        wet = ctx.createGain();
+        wet.gain.value = 0.42;
+        dry.connect(hall);
+        hall.connect(wet).connect(master);
+      }
+      if (ctx.state !== 'running') {
+        void ctx.resume().then(() => {
+          // Jalaron el moño antes de que hubiera permiso: que al menos brille.
+          if (performance.now() - openedAt < 900) shimmer();
+        });
+      }
+    }
+    // Recién despierto todavía dice "suspended", pero lo que se programe ya suena.
+    const live = () => (on && ctx && (ctx.state === 'running' || performance.now() - wokenAt < 250) ? ctx : null);
+
+    function tone(freq: number, peak: number, attack: number, release: number, when = 0, to = freq, type: OscillatorType = 'sine') {
+      const c = live();
+      if (!c) return;
+      const t = c.currentTime + 0.004 + when;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + attack + release);
+      g.connect(dry);
+      const o = c.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      if (to !== freq) o.frequency.exponentialRampToValueAtTime(to, t + attack + release);
+      o.connect(g);
+      o.start(t);
+      o.stop(t + attack + release + 0.05);
+    }
+    function hiss(type: BiquadFilterType, freq: number, peak: number, attack: number, release: number, when = 0, to = freq) {
+      const c = live();
+      if (!c) return;
+      const t = c.currentTime + 0.004 + when;
+      const s = c.createBufferSource();
+      s.buffer = noise;
+      s.loop = true;
+      const f = c.createBiquadFilter();
+      f.type = type;
+      f.frequency.setValueAtTime(freq, t);
+      if (to !== freq) f.frequency.exponentialRampToValueAtTime(to, t + attack + release);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + attack + release);
+      s.connect(f).connect(g).connect(dry);
+      s.start(t, Math.random() * 0.5);
+      s.stop(t + attack + release + 0.05);
+    }
+    const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+
+    // Caja de música: el parcial 6.27 es el de una lengüeta de metal real.
+    function bell(midi: number, k = 1, when = 0) {
+      const f = hz(midi);
+      tone(f, 0.34 * k, 0.003, 2.4, when);
+      tone(f * 2, 0.07 * k, 0.003, 1.1, when);
+      tone(f * 3.01, 0.04 * k, 0.002, 0.6, when);
+      tone(f * 6.27, 0.045 * k, 0.001, 0.14, when);
+    }
+    function shimmer() {
+      [88, 91, 96, 100, 103].forEach((m, i) => bell(m, 0.32 - i * 0.04, i * 0.07));
+    }
+
+    return {
+      unlock,
+      get on() { return on; },
+      set on(v: boolean) { on = v; if (v) unlock(); },
+      bell,
+      bass: (midi: number, k = 1) => { tone(hz(midi), 0.2 * k, 0.05, 2.2); tone(hz(midi + 12), 0.07 * k, 0.05, 1.6); },
+      tick: (k: number) => hiss('bandpass', 1500 + 1700 * k, 0.1 + 0.16 * k, 0.001, 0.03),
+      knock: (k = 1) => { tone(170, 0.5 * k, 0.002, 0.13, 0, 78); hiss('bandpass', 720, 0.24 * k, 0.001, 0.05); },
+      rattle: () => [0, 0.05, 0.12, 0.17].forEach((w, i) => tone([1850, 2230, 1990, 2410][i], 0.035, 0.001, 0.12, 0.03 + w)),
+      open: () => {
+        openedAt = performance.now();
+        tone(210, 0.6, 0.002, 0.16, 0, 64);
+        hiss('bandpass', 900, 0.4, 0.001, 0.07);
+        hiss('bandpass', 260, 0.1, 0.5, 0.9, 0.15, 720);
+        shimmer();
+      },
+      close: () => { tone(150, 0.6, 0.002, 0.2, 0, 60); hiss('bandpass', 620, 0.32, 0.001, 0.08); },
+      chord: () => [60, 67, 72, 76, 79, 84, 88].forEach((m, i) => bell(m, 0.62, i * 0.075)),
+      smash: () => {
+        tone(130, 0.7, 0.002, 0.22, 0, 48);
+        hiss('bandpass', 1100, 0.5, 0.001, 0.16);
+        hiss('highpass', 3200, 0.12, 0.02, 0.7, 0.05);
+        // Los dulces que caen sobre la madera
+        for (let i = 0; i < 16; i++) { const w = 0.45 + Math.random() * 1.1; tone(900 + Math.random() * 1300, 0.05, 0.001, 0.05, w); }
+        shimmer();
+      },
+      glitch: (n: number) => {
+        for (let i = 0; i < n; i++) tone([110, 165, 220, 1760, 2350, 3140][(Math.random() * 6) | 0], 0.05, 0.001, 0.03 + Math.random() * 0.05, i * 0.07, undefined, 'square');
+        hiss('highpass', 4200, 0.09, 0.002, n * 0.05);
+      },
+      off: () => tone(420, 0.16, 0.002, 0.7, 0, 38, 'sawtooth'),
+      boom: (k = 1) => { tone(92, 0.4 * k, 0.004, 0.4, 0, 36); hiss('bandpass', 2600, 0.05 * k, 0.02, 0.6, 0.05, 900); },
+    };
+  })();
+  // En captura: el permiso llega antes que el sonido de ese mismo toque.
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, audio.unlock, { passive: true, capture: true }));
+  addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') audio.unlock(); }, { capture: true });
+  $('#sound').addEventListener('click', () => {
+    audio.on = !audio.on;
+    $('#sound').setAttribute('aria-pressed', String(audio.on));
+  });
+
+  const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* sin vibración */ } };
+
+  // "Noche de paz" (Franz Gruber, 1818, dominio público). Los 16 focos son la
+  // primera frase, con dos notas más que la cierran en do; después, cada toque
+  // sigue con el resto.
+  const SONG = [
+    79, 81, 79, 76, 79, 81, 79, 76, 86, 86, 83, 84, 84, 79, 76, 72,
+    81, 81, 84, 83, 81, 79, 81, 79, 76, 81, 81, 84, 83, 81, 79, 81, 79, 76,
+    86, 86, 89, 86, 83, 84, 88, 84, 79, 76, 79, 77, 74, 72,
+  ];
+  const BASS: Record<number, number> = { 0: 48, 4: 48, 8: 43, 11: 48, 15: 48, 16: 41, 22: 48, 25: 41, 31: 48, 34: 43, 39: 48, 45: 43, 47: 48 };
+  let songAt = 0;
+  const playNext = (k = 1) => {
+    audio.bell(SONG[songAt], k);
+    if (BASS[songAt] && songAt < SONG.length) audio.bass(BASS[songAt], k);
+    songAt = (songAt + 1) % SONG.length;
+  };
+
+  if (html.classList.contains('is-3d')) {
+    start3D().catch(err => {
+      console.error(err);
+      html.classList.remove('is-3d', 'is-shot'); // sin WebGL: queda la versión plana
+      delete html.dataset.state;
+    });
+  }
+
+  async function start3D() {
+    const SHOT = html.classList.contains('is-shot');
+    const { clamp, degToRad } = THREE.MathUtils;
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
+    const pick = <T,>(a: T[]) => a[(Math.random() * a.length) | 0];
+    const COARSE = matchMedia('(pointer: coarse)').matches;
+
+    // Lo que eligieron: forma y colores
+    const FORM = SHAPES[data.box.form], LEFT = COLORS[data.box.left], RIGHT = COLORS[data.box.right], CUNA = COLORS[data.box.key];
+    const HW = Math.max(...FORM.half.map(p => p[0])), TOP = Math.max(...FORM.half.map(p => p[1])), LOW = Math.min(...FORM.half.map(p => p[1]));
+    const AXIS_T = FORM.half[0][1], AXIS_B = FORM.half.at(-1)![1]; // la unión de las puertas
+
+    // ── Escena ───────────────────────────────────────────────
+    const canvas = $<HTMLCanvasElement>('#scene');
+    const renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: SHOT,
+      failIfMajorPerformanceCaveat: !SHOT, // sin GPU iría a 4 cuadros por segundo: mejor la versión plana
+    });
+    renderer.debug.checkShaderErrors = import.meta.env.DEV;
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+
+    const scene  = new THREE.Scene();
+    const FOV    = 30;
+    const TAN    = Math.tan(degToRad(FOV / 2));
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
+    let W = canvas.clientWidth, H = canvas.clientHeight;
+
+    await Promise.race([
+      Promise.all(['400 40px "DM Serif Display"', '400 40px Yellowtail'].map(f => document.fonts.load(f, 'Ñandú 2027'))),
+      new Promise(r => setTimeout(r, 2500)),
+    ]);
+
+    // Reflejos: un estudio con pantallas de luz en vez de un HDR descargado.
+    {
+      const studio = new THREE.Scene();
+      studio.background = new THREE.Color('#0b0a10');
+      const softbox = (w: number, h: number, x: number, y: number, z: number, color: string, k: number) => {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(w, h),
+          new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }),
+        );
+        m.position.set(x, y, z);
+        m.lookAt(0, 0, 0);
+        studio.add(m);
+      };
+      softbox(7, 3, -4, 6, 4, '#fff4e0', 8);
+      softbox(1.4, 8, 7, 1, 3, '#d9c6ff', 5);
+      softbox(1.4, 8, -7, -1, 0, '#8ff0cd', 3);
+      softbox(9, 1, 0, -6, 4, '#f4f1de', 1.5);
+      // Dos franjas detrás de la cámara: su reflejo recorre la laca al inclinar la caja.
+      softbox(0.2, 9, 1.3, 1, 6.5, '#fff6e6', 5);
+      softbox(0.1, 9, 1.75, 1, 6.4, '#fff6e6', 4);
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(studio, 0.03).texture;
+      scene.environmentIntensity = 0.62;
+      pmrem.dispose();
+    }
+
+    const SUN = 3;
+    const sun = new THREE.DirectionalLight('#fff6e8', SUN);
+    sun.position.set(-2.6, 3.6, 5.2);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -1.9, right: 1.9, top: 1.9, bottom: -1.9, near: 1, far: 12 });
+    sun.shadow.radius = 5;
+    sun.shadow.bias = -0.0006;
+    sun.shadow.normalBias = 0.015;
+    const rim = new THREE.DirectionalLight('#b794f4', 0.7);
+    rim.position.set(5, -1.5, 2.5);
+    scene.add(sun, rim);
+
+    // Cielo a pantalla completa, con grano para que el degradado no haga bandas.
+    const air = (hex: string, k: number) => {
+      const v = new THREE.Vector3(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+      return v.multiplyScalar(k / Math.max(v.x, v.y, v.z));
+    };
+    const sky = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        depthTest: false, depthWrite: false, toneMapped: false,
+        uniforms: { uAspect: { value: 1 }, uWarm: { value: 0 }, uL: { value: air(LEFT.base, 0.37) }, uR: { value: air(RIGHT.base, 0.28) } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1., 1.); }',
+        fragmentShader: `
+          varying vec2 vUv; uniform float uAspect, uWarm; uniform vec3 uL, uR;
+          float glow(vec2 c, float r){ vec2 d = (vUv - c) * vec2(uAspect, 1.); return exp(-dot(d, d) / (r * r)); }
+          void main(){
+            vec3 c = vec3(.039, .035, .051);
+            c += uL * glow(vec2(.92, 1.04), .66) * .66;
+            c += uR * glow(vec2(.06, -.06), .62) * .55;
+            c += vec3(.25, .09, .27) * glow(vec2(.5, .58), .50) * uWarm;
+            float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+            gl_FragColor = vec4(c + (n - .5) / 170., 1.);
+          }`,
+      }),
+    );
+    sky.frustumCulled = false;
+    sky.renderOrder = -10;
+    scene.add(sky);
+
+    // ── Materiales ───────────────────────────────────────────
+    // Veta de madera dibujada en canvas: las tablas van a lo alto y la llave
+    // a lo ancho, como se corta en carpintería.
+    function grain(vertical: boolean) {
+      const s = 512, c = document.createElement('canvas');
+      c.width = c.height = s;
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#808080';
+      g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 1100; i++) {
+        const v = Math.random() < 0.55 ? 0 : 255;
+        const across = Math.random() * s, along = rand(-120, s), len = rand(60, 360), bow = rand(-7, 7);
+        g.strokeStyle = `rgba(${v},${v},${v},${rand(0.02, 0.1)})`;
+        g.lineWidth = rand(0.5, 2.2);
+        g.beginPath();
+        if (vertical) { g.moveTo(across, along); g.quadraticCurveTo(across + bow, along + len / 2, across, along + len); }
+        else          { g.moveTo(along, across); g.quadraticCurveTo(along + len / 2, across + bow, along + len, across); }
+        g.stroke();
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(0.5, 0.5);
+      t.offset.set(0.5, 0.5);
+      t.anisotropy = 8;
+      return t;
+    }
+    const grainV = grain(true), grainH = grain(false);
+    const lacquer = (color: string, map: THREE.Texture) => new THREE.MeshPhysicalMaterial({
+      color, roughness: 0.86, roughnessMap: map, bumpMap: map, bumpScale: 1.1, clearcoat: 0.85, clearcoatRoughness: 0.13,
+    });
+    const lacL = lacquer(LEFT.base, grainV), lacR = lacquer(RIGHT.base, grainV), bone = lacquer(CUNA.base, grainH);
+    bone.clearcoat = 0.35; // madera sin barnizar: menos brillo, y no centellea cuando la llave es chica
+    bone.clearcoatRoughness = 0.4;
+
+    // ── La caja: el símbolo de Stay True con volumen ─────────
+    // 1 unidad = 88 del símbolo de 176; las tablas miden 2 × 2.
+    const T = 0.14;                  // grueso de las puertas
+    const WALL = 0.07;
+    const BACK = -T - 0.52;          // cara del fondo
+    const PIC_Z = BACK + 0.06;
+    const STRING_Z = BACK + 0.27;
+    const OPEN = 2.02;               // ángulo de las puertas abiertas
+
+    // Recorre el contorno hacia adentro; los extremos se quedan en el eje.
+    function inset(pts: Pt[], by: number): Pt[] {
+      const out = pts.map(([x, y], i): Pt => {
+        const n = (a: Pt, b: Pt): Pt => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [dy / l, -dx / l]; };
+        const a = i ? n(pts[i - 1], pts[i]) : n(pts[0], pts[1]), b = i < pts.length - 1 ? n(pts[i], pts[i + 1]) : a;
+        const k = by / (1 + a[0] * b[0] + a[1] * b[1]);
+        return [x + (a[0] + b[0]) * k, y + (a[1] + b[1]) * k];
+      });
+      const cross = (a: Pt, b: Pt): Pt => [0, a[1] + ((b[1] - a[1]) * a[0]) / (a[0] - b[0] || 1e-6)];
+      const i = out.findIndex(p => p[0] > 1e-4), j = out.findLastIndex(p => p[0] > 1e-4);
+      const mid = out.slice(i, j + 1), end = (o: Pt | undefined, m: Pt): Pt => (o && o[0] < -1e-4 ? cross(o, m) : [0, o ? o[1] : m[1]]);
+      return [end(out[i - 1], mid[0]), ...mid, end(out[j + 1], mid.at(-1)!)];
+    }
+    const HALF = FORM.half, INNER = inset(HALF, WALL).map(([x, y]): Pt => [Math.max(0, x), y]);
+    const CURVED = HALF.length > 4;
+    const shape = (pts: Pt[], flip = 1) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(flip * x, y)));
+    const board = (s: THREE.Shape, depth: number, bevel: number, gap: number) => {
+      const g = new THREE.ExtrudeGeometry(s, {
+        depth: depth - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel - gap, bevelSegments: 4,
+      }).translate(0, 0, bevel);
+      return CURVED ? toCreasedNormals(g, 0.4) : g; // que el canto curvo no se vea facetado
+    };
+    const solid = (g: THREE.BufferGeometry, m: THREE.Material) => {
+      const o = new THREE.Mesh(g, m);
+      o.castShadow = o.receiveShadow = true;
+      return o;
+    };
+
+    const box = new THREE.Group();
+    scene.add(box);
+
+    const NOTCH: Pt[] = [[0, -0.1818], [0.5, -0.3636], [0.5, 0.3636], [0, 0.1818]]; // hueco de la llave
+    const doorL = new THREE.Group(), doorR = new THREE.Group();
+    doorL.position.set(-HW, 0, -T);
+    doorR.position.set(HW, 0, -T);
+    doorL.add(solid(board(shape([...HALF, ...NOTCH], -1), T, 0.014, 0.002).translate(HW, 0, 0), lacL));
+    doorR.add(solid(board(shape([...HALF, ...NOTCH]), T, 0.014, 0.002).translate(-HW, 0, 0), lacR));
+    box.add(doorL, doorR);
+
+    const key = solid(board(shape(KEY), 0.2, 0.026, 0.004), bone);
+    key.geometry.translate(0, 0, -T);
+    box.add(key);
+
+    // El cuerpo: un aro por mitad, el fondo y las bisagras
+    const deep = -T - BACK + 0.05;
+    for (const [f, m] of [[-1, lacL], [1, lacR]] as const) {
+      box.add(solid(board(shape([...HALF, ...[...INNER].reverse()], f), deep, 0.012, 0).translate(0, 0, -T - deep), m));
+      box.add(solid(board(shape(HALF, f), 0.05, 0.012, 0).translate(0, 0, BACK - 0.055), m));
+      const side = HALF.reduce((a, b) => (b[0] > a[0] + 1e-6 ? b : a));
+      const hinge = solid(new THREE.CylinderGeometry(0.021, 0.021, FORM.hinge, 10), m);
+      hinge.position.set(f * (HW - 0.018), CURVED ? side[1] : 0, -T);
+      box.add(hinge);
+    }
+
+    // ── Serie de luces ───────────────────────────────────────
+    // Un solo cable: punta izquierda, dos guirnaldas que cuelgan de la llave
+    // y punta derecha. 51 nodos, 16 focos.
+    const WARM = '#ffc27a', GREEN = RIGHT.bulb, LILAC = LEFT.bulb;
+    const BULBS = [
+      [0, LILAC], [3, WARM], [6, GREEN], [9, WARM], [12, LILAC], [16, WARM], [19, GREEN], [22, WARM],
+      [28, WARM], [31, LILAC], [34, WARM], [38, GREEN], [41, WARM], [44, LILAC], [47, WARM], [50, GREEN],
+    ] as [number, string][];
+    const N = BULBS.length;
+
+    // Lo de adentro se ilumina solo con los focos, en un shader propio: 16 luces
+    // reales con materiales físicos no corren en un celular de gama media.
+    const lit = {
+      uF: { value: BULBS.map(() => new THREE.Vector4()) },   // posición + intensidad
+      uC: { value: BULBS.map(([, c]) => new THREE.Color(c).lerp(new THREE.Color('#fff3e2'), 0.42)) },
+      uFull: { value: 0 },
+      uAmb: { value: 0.045 },
+    };
+    const litMaterial = (o: { map?: THREE.Texture; tint?: string; exact?: boolean; colors?: boolean }) => new THREE.ShaderMaterial({
+      uniforms: { ...lit, uMap: { value: o.map ?? null }, uTint: { value: new THREE.Color(o.tint ?? '#ffffff') } },
+      defines: { COUNT: N, ...(o.map && { HAS_MAP: 1 }), ...(o.exact && { EXACT: 1 }), ...(o.colors && { HAS_COLORS: 1 }) },
+      toneMapped: !o.exact,
+      vertexShader: `
+        varying vec3 vP, vN, vC; varying vec2 vUv;
+        #ifdef HAS_COLORS
+          attribute vec3 aTint;
+        #endif
+        void main(){
+          vUv = uv; vC = vec3(1.);
+          #ifdef HAS_COLORS
+            vC = aTint;
+          #endif
+          vec4 w = modelMatrix * vec4(position, 1.);
+          vP = w.xyz; vN = mat3(modelMatrix) * normal;
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+      fragmentShader: `
+        varying vec3 vP, vN, vC; varying vec2 vUv;
+        uniform vec4 uF[COUNT]; uniform vec3 uC[COUNT];
+        uniform float uFull, uAmb; uniform vec3 uTint; uniform sampler2D uMap;
+        void main(){
+          vec3 n = normalize(vN), v = normalize(cameraPosition - vP), base = uTint * vC;
+          #ifdef HAS_MAP
+            base *= texture2D(uMap, vUv).rgb;
+          #endif
+          vec3 dif = vec3(uAmb), spec = vec3(0.);
+          for (int i = 0; i < COUNT; i++) {
+            vec3 l = uF[i].xyz - vP;
+            float r2 = dot(l, l);
+            l *= inversesqrt(r2);
+            vec3 a = uC[i] * uF[i].w / (1. + r2 * 9.);
+            dif += a * (.35 + .65 * max(dot(n, l), 0.));
+            spec += a * pow(max(dot(n, normalize(l + v)), 0.), 70.);
+          }
+          #ifdef EXACT
+            // El cuadro: los focos lo descubren y al final queda con sus colores reales.
+            vec3 c = mix(base * min(dif, vec3(1.12)), base, uFull) + spec * .05;
+          #else
+            vec3 c = base * dif * (1. + uFull * .25) + spec * .1;
+          #endif
+          gl_FragColor = vec4(c, 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+
+    {
+      // Fondo y paredes de adentro, siguiendo el contorno
+      const e = 0.001, LINE = inset(HALF, WALL + 0.006).map(([x, y]): Pt => [Math.max(0, x), y]), pos: number[] = [], nor: number[] = [], tint: number[] = [];
+      for (const [f, hex] of [[-1, LEFT.wall], [1, RIGHT.wall]] as const) {
+        const c = new THREE.Color(hex);
+        const push = (x: number, y: number, z: number, n: number[]) => { pos.push(f * x, y, z); nor.push(f * n[0], n[1], n[2]); tint.push(c.r, c.g, c.b); };
+        const tri = (vs: [number, number, number, number[]][]) => (f > 0 ? vs : [vs[0], vs[2], vs[1]]).forEach(v => push(...v));
+        const flat = LINE.map(p => new THREE.Vector2(...p));
+        for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(flat, [])) {
+          const p = [a, b, d].map(i => flat[i]), up = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[1].y - p[0].y) * (p[2].x - p[0].x) > 0;
+          tri((up ? p : [p[0], p[2], p[1]]).map(v => [v.x, v.y, BACK + e, [0, 0, 1]]));
+        }
+        const normal = (i: number) => { const [a, b] = [LINE[i], LINE[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l, 0]; };
+        const blend = (i: number, j: number) => { // suave en las curvas, con filo en las esquinas
+          const a = normal(i), b = j >= 0 && j < LINE.length - 1 ? normal(j) : a;
+          return a[0] * b[0] + a[1] * b[1] > 0.85 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0] : a;
+        };
+        for (let i = 0; i < LINE.length - 1; i++) {
+          const [a, b] = [LINE[i], LINE[i + 1]], na = blend(i, i - 1), nb = blend(i, i + 1);
+          tri([[a[0], a[1], BACK, na], [b[0], b[1], -T, nb], [a[0], a[1], -T, na]]);
+          tri([[a[0], a[1], BACK, na], [b[0], b[1], BACK, nb], [b[0], b[1], -T, nb]]);
+        }
+      }
+      const inside = new THREE.BufferGeometry();
+      inside.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      inside.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      inside.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+      inside.setAttribute('aTint', new THREE.Float32BufferAttribute(tint, 3));
+      const shell = new THREE.Mesh(inside, litMaterial({ colors: true }));
+      shell.material.side = THREE.DoubleSide;
+      box.add(shell);
+    }
+
+    // ── El cuadro ────────────────────────────────────────────
+    // Una pintura al óleo colgada de un clavo en la pared del fondo. Con el dedo
+    // se mece, como cualquier cuadro mal nivelado.
+    const [NAIL_Y, ART] = FORM.art, PIC_W = 1.02;
+    const picture = new THREE.Group(), sway = { a: 0.05, v: 0 };
+    picture.position.set(0, NAIL_Y, PIC_Z * (1 - ART)); // al encoger, sigue pegado a la pared
+    picture.scale.setScalar(ART);
+    box.add(picture);
+    const gold = litMaterial({ tint: '#c8963f' }), goldDark = litMaterial({ tint: '#7d5522' }), twine = litMaterial({ tint: '#d9c79c' });
+    {
+      const nail = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), gold);
+      nail.position.set(0, NAIL_Y, PIC_Z + 0.02);
+      box.add(nail);
+    }
+    function hang(map: THREE.Texture, aspect: number) {
+      picture.clear();
+      const w = PIC_W, h = w / aspect, y = -0.24 - h / 2;
+      const canvas = new THREE.Mesh(new THREE.PlaneGeometry(w, h), litMaterial({ map, exact: true }));
+      canvas.position.set(0, y, PIC_Z + 0.004);
+      picture.add(canvas);
+      // Marco de una pieza: el perfil de la moldura recorre las cuatro esquinas, a inglete
+      const molding = (profile: Pt[], m: THREE.Material) => {
+        const pos: number[] = [], nor: number[] = [];
+        const at = (u: number, side: number, end: number) => [[-1, 1], [1, 1], [1, -1], [-1, -1]][(side + end) % 4].map((f, i) => f * ((i ? h : w) / 2 + u));
+        for (let side = 0; side < 4; side++) {
+          const [ox, oy] = [[0, 1], [1, 0], [0, -1], [-1, 0]][side];
+          for (let i = 1; i < profile.length; i++) {
+            const [[u0, z0], [u1, z1]] = [profile[i - 1], profile[i]], l = Math.hypot(u1 - u0, z1 - z0);
+            const n = [(-ox * (z1 - z0)) / l, (-oy * (z1 - z0)) / l, (u1 - u0) / l];
+            const [a, b, c, d] = [[u0, z0, 0], [u0, z0, 1], [u1, z1, 1], [u1, z1, 0]].map(([u, z, e]) => [...at(u, side, e), z]);
+            for (const p of [a, b, c, a, c, d]) { pos.push(...p); nor.push(...n); }
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+        const o = new THREE.Mesh(toCreasedNormals(g, 0.7), m);
+        o.position.set(0, y, PIC_Z);
+        picture.add(o);
+      };
+      // De adentro hacia afuera: filete oscuro, media caña dorada y filo exterior
+      const half = (u0: number, u1: number, z0: number, up: number) => arc(10, t => [u0 + ((u1 - u0) * (1 - Math.cos(t * Math.PI))) / 2, z0 + up * Math.sin(t * Math.PI)]);
+      molding([[-0.004, 0], [-0.002, 0.026], [0.014, 0.032]], goldDark);
+      molding([[0.014, 0.03], ...half(0.014, 0.022, 0.034, 0.005), ...half(0.022, 0.076, 0.034, 0.032)], gold);
+      molding([[0.076, 0.034], ...half(0.077, 0.09, 0.03, 0.01), [0.09, -0.05]], goldDark);
+      // El cordel, del clavo a las esquinas
+      for (const s of [-1, 1]) {
+        const from = new THREE.Vector3(0, 0, PIC_Z + 0.012), to = new THREE.Vector3(s * w * 0.36, y + h / 2 + 0.07, PIC_Z + 0.012), d = to.clone().sub(from);
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, d.length(), 5), twine);
+        cord.position.copy(from).addScaledVector(d, 0.5);
+        cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+        picture.add(cord);
+      }
+    }
+
+    const paper = (w: number, h: number) => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#f4f1de';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2600; i++) {
+        g.fillStyle = `rgba(90,70,40,${rand(0.01, 0.05)})`;
+        g.fillRect(Math.random() * w, Math.random() * h, rand(1, 9), 1);
+      }
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      return { c, g };
+    };
+    const texture = (c: HTMLCanvasElement) => {
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      return t;
+    };
+    // Reparte el texto en renglones y baja el tamaño hasta que quepa.
+    function fitText(g: CanvasRenderingContext2D, text: string, font: string, max: number, w: number, h: number, leading: number) {
+      for (let size = max; ; size -= 2) {
+        g.font = `400 ${size}px ${font}`;
+        const lines: string[] = [];
+        for (const word of text.split(' ')) {
+          const last = lines.length - 1;
+          if (last >= 0 && g.measureText(`${lines[last]} ${word}`).width <= w) lines[last] += ` ${word}`;
+          else lines.push(word);
+        }
+        if (size <= 16 || (lines.length * size * leading <= h && lines.every(l => g.measureText(l).width <= w)))
+          return { size, lines, step: size * leading };
+      }
+    }
+    const SCRIPT = 'Yellowtail, cursive', SERIF = '"DM Serif Display", Georgia, serif';
+
+    function letter() {
+      const { c, g } = paper(1440, 900);
+      g.fillStyle = RIGHT.ink;
+      g.font = `400 330px ${SCRIPT}`;
+      g.fillText('Felices', 720, 290);
+      g.fillText('fiestas', 720, 627);
+      return texture(c);
+    }
+    async function setPicture() {
+      const src = data.from ? '/fiestas/cuadro-nochebuena.webp' : card.dataset.cuadro!;
+      const map = await new THREE.TextureLoader().loadAsync(src).catch(() => null);
+      if (map) {
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = 8;
+        hang(map, map.image.width / map.image.height);
+      } else hang(letter(), 1.6);
+      await crest();
+    }
+    // El logo de Stay True, grabado en el copete del marco: oro sobre oro
+    async function crest() {
+      const mark = new Image();
+      mark.src = '/fiestas/firma.svg';
+      if (!(await mark.decode().then(() => true, () => false))) return;
+      const w = 800, h = 200, lw = 610, lh = 141, c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const g = c.getContext('2d')!;
+      for (const [ink, d] of [['#5a3710', 0], ['#ffe3a0', 3]] as const) { // el filo claro queda debajo
+        g.globalCompositeOperation = 'destination-over';
+        const o = document.createElement('canvas');
+        o.width = w;
+        o.height = h;
+        const q = o.getContext('2d')!;
+        q.drawImage(mark, (w - lw) / 2 + d * 0.7, (h - lh) / 2 + d, lw, lh);
+        q.globalCompositeOperation = 'source-in';
+        q.fillStyle = ink;
+        q.fillRect(0, 0, w, h);
+        g.drawImage(o, 0, 0);
+      }
+      g.fillStyle = '#c8963f';
+      g.fillRect(0, 0, w, h);
+      const cw = 0.34, ch = 0.085, y = -0.195;
+      const body = new THREE.Mesh(new RoundedBoxGeometry(cw + 0.02, ch + 0.02, 0.03, 3, 0.012), goldDark);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch), litMaterial({ map: texture(c), exact: true }));
+      body.position.set(0, y, PIC_Z + 0.062);
+      face.position.set(0, y, PIC_Z + 0.0775);
+      picture.add(body, face);
+    }
+    // ── El logo del cliente ──────────────────────────────────
+    // Afuera, en hoja dorada sobre la esquina de la tapa: brilla al girarla y no
+    // compite con el moño. Adentro, en una placa de latón bajo el cuadro, junto a
+    // "Este año construimos algo grandioso".
+    async function brand(src: string) {
+      const mask = await new THREE.TextureLoader().loadAsync(src).catch(() => null);
+      if (!mask) return;
+      mask.anisotropy = 8;
+      const { width: iw, height: ih } = mask.image, [x, y, mw, mh] = FORM.foil, k = Math.min(mw / iw, mh / ih);
+      // Sobre una tapa clara o dorada, la hoja es de cobre oscuro para que se lea
+      const pale = data.box.left === 'dorado' || data.box.left === 'hueso';
+      const foil = new THREE.Mesh(new THREE.PlaneGeometry(iw * k, ih * k), new THREE.MeshStandardMaterial({
+        color: pale ? '#6b3413' : '#ffcb6b', metalness: 0.8, roughness: 0.34, envMapIntensity: pale ? 1 : 2.4,
+        emissive: pale ? '#2a1005' : '#c98a2e', emissiveIntensity: 0.5, // de frente refleja un cuarto oscuro: sin esto se apaga
+        alphaMap: mask, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+      }));
+      foil.position.set(HW + x, y, T + 0.0015);
+      foil.receiveShadow = true;
+      doorL.add(foil);
+
+      // Placa: latón cepillado, letra grabada con su filo de luz
+      const w = 1536, h = 288, c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const g = c.getContext('2d')!, metal = g.createLinearGradient(0, 0, w, h);
+      metal.addColorStop(0, '#c99a45');
+      metal.addColorStop(0.35, '#f3d48c');
+      metal.addColorStop(0.6, '#d3a651');
+      metal.addColorStop(1, '#b58636');
+      g.fillStyle = metal;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 620; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '70,40,5' : '255,245,210'},${rand(0.02, 0.08)})`; g.fillRect(0, Math.random() * h, w, 1); }
+      const stamp = (ink: number[]) => {
+        const o = document.createElement('canvas');
+        o.width = iw;
+        o.height = ih;
+        const q = o.getContext('2d')!;
+        q.drawImage(mask.image as HTMLImageElement, 0, 0);
+        const d = q.getImageData(0, 0, iw, ih);
+        for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = d.data[i]; d.data.set(ink, i); }
+        q.putImageData(d, 0, 0);
+        return o;
+      };
+      // A la izquierda su logo, a la derecha la frase
+      const z = Math.min(430 / iw, (h - 70) / ih), lw = iw * z, lh = ih * z, split = 90 + lw + 50;
+      g.imageSmoothingQuality = 'high';
+      g.font = `400 104px ${SERIF}`;
+      g.textBaseline = 'middle';
+      const lines = ['Este año construimos', 'algo grandioso'], room = w - 100 - split - 50, tw = Math.max(...lines.map(l => g.measureText(l).width));
+      const size = Math.min(1, room / tw), gap = Math.max(0, (room - tw * size) / 2);
+      g.font = `400 ${104 * size}px ${SERIF}`;
+      for (const [ink, rgb, d] of [['#fff4cd', [255, 244, 205], 3], ['#422408', [66, 36, 8], 0]] as [string, number[], number][]) {
+        g.drawImage(stamp(rgb), 90 + gap * 0.6 + d * 0.7, (h - lh) / 2 + d, lw, lh);
+        g.fillStyle = ink;
+        g.fillRect(split + gap * 0.6 - 1.5 + d, 58, 3, h - 116);
+        lines.forEach((l, i) => g.fillText(l, split + 50 + gap * 0.6 + d * 0.7, h / 2 + (i - 0.5) * 112 * size + d));
+      }
+      for (const sx of [40, w - 40]) { // tornillos
+        g.fillStyle = '#7a531c';
+        g.beginPath(); g.arc(sx, h / 2, 13, 0, 7); g.fill();
+        g.strokeStyle = '#f6dc9c';
+        g.lineWidth = 2.5;
+        g.beginPath(); g.moveTo(sx - 8, h / 2 - 6); g.lineTo(sx + 8, h / 2 + 6); g.stroke();
+      }
+      // Tan ancha como el cuadro, o lo que dejen las paredes en una caja curva
+      const top = NAIL_Y - 1.03 * ART - 0.03, wide = (y: number) => {
+        const i = INNER.findLastIndex(p => p[1] >= y), [a, b] = [INNER[i], INNER[i + 1] ?? INNER[i]];
+        return a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1] || 1);
+      };
+      const pw = Math.min(1.12 * ART, 2 * wide(top - 0.2 * ART) - 0.16), ph = (pw * h) / w, plate = new THREE.Group();
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), litMaterial({ map: texture(c), exact: true }));
+      face.position.z = 0.0135;
+      plate.add(new THREE.Mesh(new RoundedBoxGeometry(pw + 0.014, ph + 0.014, 0.026, 2, 0.006), goldDark), face);
+      plate.position.set(0, top - ph / 2, BACK + 0.016);
+      box.add(plate);
+    }
+    await Promise.all([setPicture(), !data.from && card.dataset.logo ? brand(card.dataset.logo) : null]);
+
+    // ── Física: cuerdas verlet a paso fijo, en coordenadas de mundo ──
+    class Rope {
+      x: Float32Array; o: Float32Array; len: number[]; im: number[];
+      pins = new Map<number, THREE.Vector3>();
+      constructor(public n: number, seg: number) {
+        this.x = new Float32Array(n * 3);
+        this.o = new Float32Array(n * 3);
+        this.len = Array(n - 1).fill(seg);
+        this.im = Array(n).fill(1); // masa inversa
+      }
+      place(i: number, x: number, y: number, z: number) {
+        this.x.set([x, y, z], i * 3);
+        this.o.set([x, y, z], i * 3);
+      }
+      push(i: number, x: number, y: number, z = 0) {
+        this.o[i * 3] -= x; this.o[i * 3 + 1] -= y; this.o[i * 3 + 2] -= z;
+      }
+      get(i: number, v: THREE.Vector3) { return v.fromArray(this.x, i * 3); }
+      step(g: number, drag: number, iterations: number, down = DOWN) {
+        const { x, o, n, len, im, pins } = this, pull = [down.x * g, down.y * g, down.z * g];
+        for (let k = 0; k < n * 3; k++) {
+          const v = (x[k] - o[k]) * drag;
+          o[k] = x[k];
+          x[k] += v + pull[k % 3];
+        }
+        for (let it = 0; it < iterations; it++) {
+          pins.forEach((p, i) => p.toArray(x, i * 3));
+          for (let i = 0; i < n - 1; i++) {
+            const a = i * 3, b = a + 3;
+            const wa = pins.has(i) ? 0 : im[i], wb = pins.has(i + 1) ? 0 : im[i + 1];
+            if (wa + wb === 0) continue;
+            const dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2];
+            const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+            const k = (d - len[i]) / d / (wa + wb);
+            x[a] += dx * k * wa; x[a + 1] += dy * k * wa; x[a + 2] += dz * k * wa;
+            x[b] -= dx * k * wb; x[b + 1] -= dy * k * wb; x[b + 2] -= dz * k * wb;
+          }
+        }
+      }
+    }
+    const STEP = 1 / 120, G = 9 * STEP * STEP;
+    const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), m1 = new THREE.Matrix4();
+    const UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0), FRONT = new THREE.Vector3(0, 0, 1);
+
+    // El cable y sus tres clavos
+    const NODES = 51, MID = (NODES - 1) / 2, TAIL_N = MID - 11; // TAIL_N: nodos que cuelgan de cada clavo
+    const string = new Rope(NODES, 0.1);
+    const [NX, NY] = FORM.nail, SWAG = Math.hypot(NX, NY - FORM.hook) * FORM.slack;
+    string.len = string.len.map((_, i) => (i < TAIL_N || i >= NODES - 1 - TAIL_N ? FORM.tail / TAIL_N : SWAG / 11));
+    const NAILS: [number, THREE.Vector3][] = [
+      [TAIL_N, new THREE.Vector3(-NX, NY, STRING_Z)],
+      [MID, new THREE.Vector3(0, FORM.hook, STRING_Z)],
+      [NODES - 1 - TAIL_N, new THREE.Vector3(NX, NY, STRING_Z)],
+    ];
+    const KEY_HOOK = new THREE.Vector3(0, FORM.hook, STRING_Z + 0.05), KEY_SCALE = 0.27;
+    for (let i = 0; i < NODES; i++) {
+      const side = i <= MID ? -1 : 1, k = (i <= MID ? i : NODES - 1 - i) - TAIL_N, t = k / 11;
+      if (k <= 0) string.place(i, side * NX, NY + (k * FORM.tail) / TAIL_N, STRING_Z);
+      else string.place(i, side * NX * (1 - t), NY + (FORM.hook - NY) * t - Math.sin(t * Math.PI) * 0.36 * NX, STRING_Z);
+    }
+
+    const wire = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.0075, 0.0075, 1, 5, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#1d3a2d', roughness: 0.6 }),
+      NODES - 1,
+    );
+    wire.frustumCulled = false;
+    scene.add(wire);
+
+    // Halo suave compartido por focos, destellos y la luz de la unión
+    const softDot = (() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const g = c.getContext('2d')!, r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      r.addColorStop(0, 'rgba(255,255,255,1)');
+      r.addColorStop(0.12, 'rgba(255,255,255,.62)');
+      r.addColorStop(0.3, 'rgba(255,255,255,.2)');
+      r.addColorStop(0.6, 'rgba(255,255,255,.045)');
+      r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r;
+      g.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    })();
+    const halo = (color: string, size: number) => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: softDot, color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+      }));
+      s.scale.setScalar(size);
+      scene.add(s);
+      return s;
+    };
+
+    const glassGeo = new THREE.LatheGeometry(
+      [[0.0001, -0.142], [0.012, -0.132], [0.026, -0.108], [0.037, -0.08], [0.04, -0.058], [0.034, -0.036], [0.022, -0.02], [0.018, -0.012]].map(([x, y]) => new THREE.Vector2(x, y)), 18);
+    const capGeo = new THREE.CylinderGeometry(0.021, 0.024, 0.042, 12).translate(0, -0.004, 0);
+    const capMat = new THREE.MeshStandardMaterial({ color: '#23483a', roughness: 0.5 });
+    const bulbs = BULBS.map(([node, color]) => {
+      const group = new THREE.Group();
+      const glass = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(color).multiplyScalar(0.34), roughness: 0.12, clearcoat: 1, emissive: color, emissiveIntensity: 0 });
+      group.add(new THREE.Mesh(glassGeo, glass), new THREE.Mesh(capGeo, capMat));
+      scene.add(group);
+      const tip = string.get(node, new THREE.Vector3()).add(new THREE.Vector3(0, -0.12, 0));
+      const hot = `#${new THREE.Color(color).lerp(new THREE.Color('#fff6e6'), 0.55).getHexString()}`;
+      return { node, color, group, glass, halo: halo(color, 0.72), core: halo(hot, 0.15), tip, tipOld: tip.clone(), on: 0, asked: false, rang: 0, sx: -999, sy: -999, world: new THREE.Vector3() };
+    });
+    const doorGlow = [-0.5, 0.5].map(x => {
+      const p = new THREE.PointLight('#ffd7a6', 0, 3.4, 1.6);
+      p.position.set(x, 0.12, STRING_Z + 0.5);
+      box.add(p);
+      return p;
+    });
+
+    // ── Listón y etiqueta ────────────────────────────────────
+    const TAG_W = 1.18, TAG_H = 0.6, TAIL = 0.5;
+    const KNOT_Y = -0.17; // los listones salen por debajo del nudo
+    const ribbonA = new Rope(10, TAIL / 8);   // 0-8 listón, 9 = parte baja de la etiqueta
+    ribbonA.len[8] = TAG_H * 0.8;
+    ribbonA.im[8] = 0.35;
+    ribbonA.im[9] = 0.3;
+    const ribbonB = new Rope(8, 0.062);
+    const rootA = new THREE.Vector3(), rootB = new THREE.Vector3(), tagFace = new THREE.Vector3(0, 0, 1);
+
+    const satin = new THREE.MeshPhysicalMaterial({ color: data.box.key === 'hueso' ? '#ecdcb9' : new THREE.Color(CUNA.base).lerp(new THREE.Color(CUNA.lit[1]), 0.3), roughness: 0.4, sheen: 0.6, sheenRoughness: 0.35, sheenColor: CUNA.lit[0], side: THREE.DoubleSide });
+    // Nudo: un cojín que abraza la cintura de la llave, con pliegues suaves
+    const knot = (() => {
+      const g = new THREE.PlaneGeometry(1, 1, 40, 40), p = g.attributes.position;
+      const soft = (s: number) => Math.sign(s) * Math.abs(s) ** 0.72;
+      for (let i = 0; i < p.count; i++) {
+        const a = p.getX(i) * Math.PI, b = p.getY(i) * Math.PI;
+        const ca = Math.max(0, Math.cos(a)), cb = Math.max(0, Math.cos(b));
+        const fold = 0.007 * Math.sin(a * 4.2 + Math.sin(b) * 0.9) * cb;
+        p.setXYZ(i,
+          0.104 * soft(Math.sin(a)) * (0.88 + 0.12 * Math.sin(b) ** 2),
+          0.228 * soft(Math.sin(b)),
+          -0.01 + (0.15 + fold) * ca ** 0.42 * cb ** 0.36);
+      }
+      g.computeVertexNormals();
+      const m = solid(g, satin);
+      m.visible = false;
+      key.add(m);
+      return m;
+    })();
+    function ribbonMesh(nodes: number, width: number, twist: number) {
+      const g = new THREE.BufferGeometry();
+      const pos = new Float32Array(nodes * 9), nor = new Float32Array(nodes * 9), idx: number[] = [];
+      for (let i = 0; i < nodes - 1; i++) for (const a of [0, 1]) {
+        const p = i * 3 + a;
+        idx.push(p, p + 3, p + 1, p + 1, p + 3, p + 4);
+      }
+      g.setIndex(idx);
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      const mesh = solid(g, satin);
+      mesh.frustumCulled = false;
+      scene.add(mesh);
+      const tan = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), p = new THREE.Vector3();
+      return {
+        mesh,
+        update(r: Rope, time: number) {
+          for (let i = 0; i < nodes; i++) {
+            r.get(Math.min(i + 1, nodes - 1), tan).sub(r.get(Math.max(i - 1, 0), v1)).normalize();
+            side.crossVectors(FRONT, tan).normalize();
+            up.crossVectors(tan, side);
+            const a = twist * Math.sin(i * 0.8 + time * 0.9) * (i / nodes);
+            side.multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a));
+            up.crossVectors(tan, side);
+            const w = width * (0.62 + 0.38 * Math.min(1, i / 2.5)) / 2;
+            r.get(i, p);
+            // Punta en V: el centro del último renglón se recorta hacia arriba.
+            const cut = twist > 0.5 && i === nodes - 1 ? 0.055 : 0;
+            for (const [k, s] of [[0, -1], [1, 0], [2, 1]]) {
+              const o = (i * 3 + k) * 3;
+              v1.copy(p).addScaledVector(side, s * w).addScaledVector(up, s === 0 ? 0.006 : 0);
+              if (s === 0) v1.addScaledVector(tan, -cut);
+              v1.toArray(pos, o);
+              v1.copy(up).addScaledVector(side, s * 0.35).normalize().toArray(nor, o);
+            }
+          }
+          g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
+        },
+      };
+    }
+    const tailA = ribbonMesh(9, 0.11, 0.35), tailB = ribbonMesh(8, 0.125, 0.9);
+
+    const tag = (() => {
+      const s = new THREE.Shape(), w = TAG_W / 2, h = TAG_H, c = 0.15;
+      ([[-w, -h], [w, -h], [w, -c], [w - c, 0], [-w + c, 0], [-w, -c]] as const).forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+      s.closePath();
+      s.holes.push(new THREE.Path().absarc(0, -0.065, 0.03, 0, Math.PI * 2, true));
+      const g = new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelThickness: 0.004, bevelSize: 0.004, bevelOffset: -0.004, bevelSegments: 2, curveSegments: 20 });
+      const p = g.attributes.position, uv = g.attributes.uv;
+      for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / TAG_W + 0.5, 1 + p.getY(i) / h);
+      const m = solid(g, new THREE.MeshStandardMaterial({ roughness: 0.82 }));
+      const o = new THREE.Group();
+      m.position.y = 0.065; // cuelga del ojal
+      o.add(m);
+      scene.add(o);
+      return Object.assign(o, { mat: m.material as THREE.MeshStandardMaterial });
+    })();
+    function printTag() {
+      const w = 1180, h = 600, { c, g } = paper(w, h);
+      const to = data.to || (!data.from && project) || 'ti';
+      const firm = !data.from && data.to ? project : undefined; // la empresa, abajo del nombre
+      const t = fitText(g, to, SCRIPT, 260, w - 150, firm ? 250 : 330, 0.92);
+      const two = t.lines.length > 1;
+      // Línea fina que sigue el contorno: esquinas cortadas y vuelta por abajo del ojal
+      const d = 26, cut = d + 150 - d * 0.586, r = 43, a = Math.asin((65 - d) / r);
+      g.beginPath();
+      g.arc(w / 2, 65, r, Math.PI + a, -a, true);
+      for (const [x, y] of [[w - cut, d], [w - d, cut], [w - d, h - d], [d, h - d], [d, cut], [cut, d]]) g.lineTo(x, y);
+      g.closePath();
+      g.strokeStyle = LEFT.ink;
+      g.globalAlpha = 0.6;
+      g.lineWidth = 4;
+      g.stroke();
+      g.globalAlpha = 1;
+      g.fillStyle = LEFT.ink;
+      g.font = `400 ${two ? 76 : 92}px ${SERIF}`;
+      g.fillText('Para', w / 2, two ? 154 : 186);
+      g.fillStyle = RIGHT.ink;
+      g.font = `400 ${t.size}px ${SCRIPT}`;
+      const top = (two ? 400 : 384) - (firm ? 34 : 0) - ((t.lines.length - 1) * t.step) / 2;
+      t.lines.forEach((l, i) => g.fillText(l, w / 2, top + i * t.step));
+      if (firm) {
+        g.fillStyle = LEFT.ink;
+        g.font = `400 76px ${SERIF}`;
+        g.fillText(firm, w / 2, 518);
+      }
+      tag.mat.map?.dispose();
+      tag.mat.map = texture(c);
+      tag.mat.needsUpdate = true;
+    }
+    printTag();
+
+    // ── Chispas ──────────────────────────────────────────────
+    // Un solo grupo de puntos para destellos, el 2027 y los fuegos. El shader
+    // las alarga según su velocidad, como en una foto de larga exposición.
+    const MAX = COARSE ? 2600 : 3400;
+    const sparks = (() => {
+      const pos = new Float32Array(MAX * 3), vel = new Float32Array(MAX * 3), col = new Float32Array(MAX * 3), sa = new Float32Array(MAX * 2);
+      const life = new Float32Array(MAX), fade = new Float32Array(MAX), grav = new Float32Array(MAX), size = new Float32Array(MAX), seed = new Float32Array(MAX);
+      const goal = new Float32Array(MAX * 3), wait = new Float32Array(MAX), held = new Uint8Array(MAX);
+      let next = 0;
+      const g = new THREE.BufferGeometry();
+      const attr = { position: [pos, 3], aVel: [vel, 3], aColor: [col, 3], aSA: [sa, 2] } as const;
+      for (const [k, [a, n]] of Object.entries(attr)) g.setAttribute(k, new THREE.BufferAttribute(a, n).setUsage(THREE.DynamicDrawUsage));
+      const mat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending,
+        uniforms: { uRes: { value: new THREE.Vector2() } },
+        vertexShader: `
+          attribute vec3 aVel, aColor; attribute vec2 aSA; uniform vec2 uRes;
+          varying vec4 vC; varying vec2 vD; varying float vK;
+          void main(){
+            vec4 mv = modelViewMatrix * vec4(position, 1.);
+            vec4 a = projectionMatrix * mv;
+            vec4 b = projectionMatrix * modelViewMatrix * vec4(position - aVel * .05, 1.);
+            vec2 d = (a.xy / a.w - b.xy / b.w) * .5 * uRes;
+            float px = max(1.5, aSA.x * uRes.y * .5 * projectionMatrix[1][1] / -mv.z), len = length(d);
+            vK = 1. + min(len / px, 7.);
+            vD = len > .5 ? d / len : vec2(1., 0.);
+            vC = vec4(aColor, aSA.y);
+            gl_PointSize = aSA.y > .003 ? px * vK : 0.;
+            gl_Position = a;
+          }`,
+        fragmentShader: `
+          varying vec4 vC; varying vec2 vD; varying float vK;
+          void main(){
+            vec2 p = (gl_PointCoord - .5) * vec2(2., -2.);
+            float x = dot(p, vD), y = dot(p, vec2(-vD.y, vD.x)) * vK;
+            // Quieta es un punto de luz; en movimiento, cabeza brillante y estela que se afina.
+            float dotted = exp(-dot(p, p) * 7.) * (1. - smoothstep(.7, 1., length(p)));
+            float head = x - (1. - 1. / vK), a = clamp(x * .5 + .5, 0., 1.);
+            float comet = exp(-y * y * mix(26., 4.5, a)) * a * a * (1. - smoothstep(.86, 1., a)) * .8
+                        + exp(-(head * head * vK * vK + y * y) * 6.);
+            float k = mix(dotted, comet, smoothstep(1.15, 1.9, vK));
+            if (k < .004) discard;
+            gl_FragColor = vec4(mix(vC.rgb, vec3(1.), smoothstep(.55, 1.2, k) * .6) * k * 1.25, vC.a);
+            #include <colorspace_fragment>
+          }`,
+      });
+      const points = new THREE.Points(g, mat);
+      points.frustumCulled = false;
+      points.renderOrder = 5;
+      scene.add(points);
+      const tone = new THREE.Color();
+
+      function add(p: THREE.Vector3, vx: number, vy: number, vz: number, color: string, s: number, f: number, gr = 1.4) {
+        while (held[next]) next = (next + 1) % MAX; // las que forman el 2027 no se tocan
+        const i = next, k = i * 3;
+        next = (next + 1) % MAX;
+        tone.set(color);
+        pos.set([p.x, p.y, p.z], k);
+        vel.set([vx, vy, vz], k);
+        col.set([tone.r, tone.g, tone.b], k);
+        life[i] = 1; fade[i] = f; grav[i] = gr; size[i] = s; seed[i] = Math.random() * 7; held[i] = 0;
+        return i;
+      }
+      return {
+        points,
+        add,
+        aim(i: number, x: number, y: number, z: number, delay: number) { goal.set([x, y, z], i * 3); wait[i] = delay; held[i] = 1; },
+        release(speed: number) {
+          for (let i = 0; i < MAX; i++) if (held[i]) {
+            held[i] = 0;
+            const a = rand(0, 6.283), m = Math.sqrt(Math.random()) * speed;
+            vel.set([Math.cos(a) * m, Math.sin(a) * m + 0.4, rand(-0.4, 0.4)], i * 3);
+            fade[i] = rand(0.4, 1.1);
+          }
+        },
+        burst(p: THREE.Vector3, k = 1) {
+          const [a, b] = [pick(SPARK), pick(SPARK)], ring = Math.random() < 0.25, n = ((ring ? 84 : 150) * k) | 0, speed = rand(2.5, 3.3) * (0.6 + 0.4 * k);
+          const tilt = new THREE.Euler(rand(-0.9, 0.9), rand(-0.9, 0.9), 0);
+          for (let i = 0; i < n; i++) {
+            const t = (i / n) * 6.283;
+            if (ring) v2.set(Math.cos(t), Math.sin(t), 0).applyEuler(tilt);
+            else v2.randomDirection().multiplyScalar(0.35 + 0.65 * Math.cbrt(Math.random()));
+            add(p, v2.x * speed, v2.y * speed, v2.z * speed, i % 3 ? a : b, rand(0.03, 0.058), rand(0.5, 0.9), 0.9);
+          }
+        },
+        update(dt: number, time: number) {
+          const slow = Math.exp(-2.1 * dt);
+          for (let i = 0; i < MAX; i++) {
+            const k = i * 3, s = i * 2;
+            if (life[i] <= 0) { sa[s + 1] = 0; continue; }
+            if (held[i]) {
+              wait[i] -= dt;
+              if (wait[i] < 0) for (let c = k; c < k + 3; c++) vel[c] += ((goal[c] - pos[c]) * 42 - vel[c] * 11.5) * dt;
+            } else {
+              for (let c = k; c < k + 3; c++) vel[c] *= slow;
+              vel[k + 1] -= grav[i] * dt;
+              life[i] -= fade[i] * dt;
+            }
+            for (let c = k; c < k + 3; c++) pos[c] += vel[c] * dt;
+            sa[s] = size[i] * (0.55 + 0.45 * Math.max(0, life[i]));
+            sa[s + 1] = Math.min(1, Math.max(0, life[i]) * 1.6) * (0.78 + 0.22 * Math.sin(time * 9 + seed[i] * 5));
+          }
+          for (const a of Object.values(g.attributes)) a.needsUpdate = true;
+        },
+        resize(w: number, h: number) { mat.uniforms.uRes.value.set(w, h); },
+      };
+    })();
+    const SPARK = [RIGHT.lit[0], '#fff3d6', LEFT.lit[0], '#ffbe5c', RIGHT.lit[1]];
+
+    // Al fondo, dos series de luces fuera de foco, como las ve un lente abierto
+    const bokeh = (() => {
+      const pos: number[] = [], col: number[] = [], par: number[] = [], c = new THREE.Color();
+      for (const [y0, z, sag, size, phase] of [[3.5, -5, 1.2, 0.17, 1.6], [3.1, -9, 1.5, 0.27, 4.1], [-2.6, -8, 1.3, 0.24, 0.4]]) {
+        for (let x = -11; x < 11; x += rand(0.36, 0.44)) {
+          const u = ((((x + phase) % 5.4) + 5.4) % 5.4) / 2.7 - 1;
+          pos.push(x, y0 - sag * (1 - u * u) + rand(-0.04, 0.04), z);
+          c.set(pick(['#ffbe4a', '#ffbe4a', '#ffbe4a', RIGHT.bulb, LEFT.bulb]));
+          col.push(c.r, c.g, c.b);
+          par.push(size * rand(0.8, 1.15), rand(0, 6.28));
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
+      g.setAttribute('aPar', new THREE.Float32BufferAttribute(par, 2));
+      const m = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending,
+        uniforms: { uH: { value: 1 }, uT: { value: 0 }, uOn: { value: 0.4 }, uMask: { value: 0 }, uText: { value: new THREE.Vector4() } },
+        vertexShader: `
+          attribute vec3 aColor; attribute vec2 aPar; uniform float uH, uT, uOn, uMask; uniform vec4 uText; varying vec4 vC;
+          void main(){
+            vec4 mv = modelViewMatrix * vec4(position, 1.);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = aPar.x * uH * .5 * projectionMatrix[1][1] / -mv.z;
+            // Se apagan alrededor del mensaje para no quedar detrás del texto
+            vec2 d = abs(gl_Position.xy / gl_Position.w - uText.xy) - uText.zw;
+            float clear = mix(1., smoothstep(-.02, .24, max(d.x, d.y)), uMask);
+            vC = vec4(aColor, clear * uOn * (.62 + .38 * sin(uT * .8 + aPar.y * 3.)));
+          }`,
+        fragmentShader: `
+          varying vec4 vC;
+          void main(){
+            float r = length(gl_PointCoord - .5) * 2.;
+            float a = (1. - smoothstep(.8, 1., r)) * (.72 + .28 * smoothstep(.4, .85, r));
+            if (a < .01) discard;
+            gl_FragColor = vec4(vC.rgb, a * vC.a * .6);
+            #include <colorspace_fragment>
+          }`,
+      });
+      const o = new THREE.Points(g, m);
+      o.frustumCulled = false;
+      o.renderOrder = -5;
+      scene.add(o);
+      return m.uniforms;
+    })();
+
+    // Luz que se cuela por la unión de las tablas mientras jalan
+    const seam = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, (AXIS_T - AXIS_B) * 1.25),
+      new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending,
+        uniforms: { uK: { value: 0 } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: `
+          varying vec2 vUv; uniform float uK;
+          void main(){
+            float x = abs(vUv.x - .5) * 2., y = smoothstep(0., .16, vUv.y) * smoothstep(1., .84, vUv.y);
+            float a = (exp(-x * x * 900.) * 1.1 + exp(-x * x * 26.) * .5 * uK) * y * uK;
+            gl_FragColor = vec4(vec3(1., .80, .50) + exp(-x * x * 900.) * .3, a);
+          }`,
+      }),
+    );
+    seam.position.set(0, (AXIS_T + AXIS_B) / 2, 0.012);
+    box.add(seam);
+    const inner = new THREE.Mesh(new THREE.ShapeGeometry(shape([...INNER, ...INNER.map(([x, y]): Pt => [-x, y]).reverse()])), new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, toneMapped: false }));
+    inner.position.z = -T - 0.02;
+    box.add(inner);
+    const flash = halo('#ffd9a0', 6);
+    flash.position.set(0, 0, 0.5);
+
+    // ── Estado ───────────────────────────────────────────────
+    type State = 'closed' | 'opening' | 'lights' | 'pinata' | 'party' | 'final' | 'closing';
+    let state: State = 'closed';
+    const setState = (s: State) => { state = s; html.dataset.state = s; };
+    const look = { door: 0, leak: 0, flash: 0, sun: 1, warm: 0, far: 0.5 };
+    const pose = { y: 0, z: 0, rx: 0, ry: 0, rz: 0 }, poseV = { y: 0, z: 0, rx: 0, ry: 0, rz: 0 };
+    let tension = 0, tensionShown = 0, ropesOn = false, lastTouch = 0, now = 0, litCount = 0, lastLit = 0, taps = 0;
+    const queue: number[] = [];
+
+    const hint = $<HTMLButtonElement>('#hint');
+    const say = (text: string) => { if (text) hint.textContent = text; hint.classList.toggle('is-on', !!text); };
+    const invite = (delay: number) => gsap.delayedCall(delay, () => { if (state === 'closed' && !pull.on && !auto.on) say('Jala el moño'); });
+
+    // ── Cámara: una sola toma, sin cortes ────────────────────
+    // Cada encuadre mete un rectángulo del mundo en un rectángulo de pantalla.
+    const cam = { d: 8, y: 0, ox: 0, oy: 0 };
+    function textRect() {
+      const all = [...$('#final').children].map(e => e.getBoundingClientRect()).filter(r => r.width);
+      const left = Math.min(...all.map(r => r.left)), right = Math.max(...all.map(r => r.right));
+      const top = Math.min(...all.map(r => r.top)), bottom = Math.max(...all.map(r => r.bottom));
+      const above = W < H ? top - H * 0.1 : top;
+      bokeh.uText.value.set((left + right) / W - 1, 1 - (above + bottom) / H, (right - left) / W, (bottom - above) / H);
+      return { left, top };
+    }
+    type Rect = { x: number; y: number; w: number; h: number };
+    const fit = (r: Rect, w: number, h: number, y: number, z: number) => {
+      const px = Math.min(r.w / w, r.h / h);
+      return { d: z + H / (2 * px * TAN), y, ox: W / 2 - (r.x + r.w / 2), oy: H / 2 - (r.y + r.h / 2) };
+    };
+    function framing(s: State) {
+      if (s === 'closed' || s === 'closing') {
+        const r = $('#symbol').getBoundingClientRect();
+        return fit({ x: r.left, y: r.top, w: r.width, h: r.height }, 2, 2, 0, 0);
+      }
+      if (s === 'pinata' || s === 'party') return fit({ x: W * 0.03, y: 8, w: W * 0.94, h: H * 0.97 - 76 }, 2.75 * Math.max(1, HW), 3.55, 0.7, 0); // abajo va la pista
+      if (s === 'final') {
+        // En vertical el texto va abajo; en horizontal, a la derecha.
+        const t = textRect();
+        const r = W >= H ? { x: 4, y: H * 0.05, w: t.left - 24, h: H * 0.9 } : { x: 6, y: 12, w: W - 12, h: Math.max(120, t.top - 26) };
+        return fit(r, 3.2 * Math.max(1, HW), 2.72, 0.3, 0.8); // las puntas de las puertas quedan más cerca de la cámara
+      }
+      // Aire a los lados: en el borde de la pantalla el teléfono hace sus propios gestos.
+      return fit({ x: 0, y: 12, w: W, h: H - 92 }, HW * 2 + 0.08, TOP - LOW + 0.06, (TOP + LOW) / 2, -T);
+    }
+    const frame = (s: State, duration: number, ease = 'power3.inOut') => gsap.to(cam, { ...framing(s), duration, ease, overwrite: true });
+
+    let dpr = SHOT ? 1 : Math.min(devicePixelRatio, 2);
+    function sharpen() {
+      renderer.setPixelRatio(dpr);
+      sparks.resize(W * dpr, H * dpr);
+      bokeh.uH.value = H * dpr;
+    }
+    function resize() {
+      if ($<HTMLDialogElement>('#sheet').open) return; // el teclado encoge la pantalla
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      renderer.setSize(W, H, false);
+      sharpen();
+      camera.aspect = W / H;
+      sky.material.uniforms.uAspect.value = W / H;
+      gsap.killTweensOf(cam);
+      Object.assign(cam, framing(state === 'opening' ? 'lights' : state));
+    }
+    addEventListener('resize', resize);
+    $('#sheet').addEventListener('close', () => setTimeout(resize, 250));
+
+    // ── Puntero ──────────────────────────────────────────────
+    const ptr = { x: W / 2, y: H / 2, down: false, sx: 0, sy: 0, t: 0, moved: 0 };
+    const tilt = { x: 0, y: 0 }, tiltShown = { x: 0, y: 0 };
+    const turn = { on: false, x: 0, y: 0 }; // cuánto la giraron arrastrándola
+    const worldAt = (x: number, y: number, z: number, out: THREE.Vector3) => {
+      out.set((x / W) * 2 - 1, 1 - (y / H) * 2, 0.5).unproject(camera).sub(camera.position);
+      return out.multiplyScalar((z - camera.position.z) / out.z).add(camera.position);
+    };
+    const pull = { on: '' as '' | 'tag' | 'key', off: new THREE.Vector3(), at: new THREE.Vector3(), from: new THREE.Vector3(), step: 0 };
+
+    // Sobre la caja estallan al frente; en el cielo, atrás de ella.
+    function rocket() {
+      const front = onBox(ptr.x, ptr.y);
+      sparks.burst(worldAt(ptr.x, ptr.y, front ? 0.6 : -1.7, v3), front ? 0.6 : 0.9);
+      audio.boom(0.8);
+      buzz(12);
+    }
+    canvas.addEventListener('pointerdown', e => {
+      canvas.setPointerCapture(e.pointerId);
+      Object.assign(ptr, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, down: true, t: now, moved: 0 });
+      lastTouch = now;
+      if (state === 'closed' && ropesOn) { grab(); turn.on = !pull.on && hit() === 'box'; }
+      else if (state === 'lights') strum(ptr.x, ptr.y, ptr.x, ptr.y);
+      else if (state === 'pinata') { if (!swat(ptr.x, ptr.y, ptr.x, ptr.y) && !strum(ptr.x, ptr.y, ptr.x, ptr.y)) turn.on = onBox(ptr.x, ptr.y); }
+      else if (state === 'final' || state === 'party') {
+        if (!(pin.live && swat(ptr.x, ptr.y, ptr.x, ptr.y)) && !strum(ptr.x, ptr.y, ptr.x, ptr.y)) {
+          if (onBox(ptr.x, ptr.y)) turn.on = true; // si solo fue un toque, el fuego sale al levantar
+          else rocket();
+        }
+      }
+    });
+    canvas.addEventListener('pointerenter', e => { ptr.x = e.clientX; ptr.y = e.clientY; }); // la estela no cruza desde donde salió
+    canvas.addEventListener('pointermove', e => {
+      const x0 = ptr.x, y0 = ptr.y;
+      ptr.x = e.clientX;
+      ptr.y = e.clientY;
+      ptr.moved = Math.max(ptr.moved, Math.hypot(ptr.x - ptr.sx, ptr.y - ptr.sy));
+      if (turn.on) {
+        const k = (1.1 * 2 * cam.d * TAN) / H; // 1.1 radianes por unidad arrastrada
+        turn.y = clamp(turn.y + (ptr.x - x0) * k, -0.8, 0.8);
+        turn.x = clamp(turn.x + (ptr.y - y0) * k, -0.55, 0.55);
+        lastTouch = now;
+        canvas.style.cursor = 'grabbing';
+        return;
+      }
+      tilt.x = (ptr.x / W) * 2 - 1;
+      tilt.y = (ptr.y / H) * 2 - 1;
+      if (e.pointerType === 'mouse' || ptr.down) {
+        trail(x0, y0, ptr.x, ptr.y);
+        if (pin.live && ptr.down) swat(x0, y0, ptr.x, ptr.y);
+        if (['lights', 'pinata', 'party', 'final'].includes(state)) {
+          brush(x0, y0, ptr.x, ptr.y);
+          strum(x0, y0, ptr.x, ptr.y);
+        }
+      }
+      if (e.pointerType === 'mouse' && state === 'closed') canvas.style.cursor = pull.on ? 'grabbing' : hit() === 'none' ? '' : 'grab';
+      else canvas.style.cursor = e.pointerType === 'mouse' && ['party', 'final'].includes(state) && onBox(ptr.x, ptr.y) ? 'grab' : '';
+    });
+    const drop = () => {
+      if (!ptr.down) return;
+      ptr.down = false;
+      lastTouch = now;
+      const quick = ptr.moved < 9 && now - ptr.t < 0.4;
+      if (turn.on && quick && (state === 'final' || state === 'party')) rocket();
+      turn.on = false;
+      if (state === 'closed') {
+        if (pull.on === 'tag') letGo();
+        if (pull.on && quick && ++taps >= 2) autoPull();
+        else if (pull.on && quick) gsap.fromTo(look, { leak: 0 }, { leak: 0.5, duration: 0.16, yoyo: true, repeat: 1 });
+        else if (quick && hit() === 'box') hop();
+        invite(1.4);
+      }
+      pull.on = '';
+      if (!COARSE) return;
+      tilt.x = tilt.y = 0;
+    };
+    canvas.addEventListener('pointerup', drop);
+    canvas.addEventListener('pointercancel', drop);
+    canvas.addEventListener('contextmenu', e => e.preventDefault()); // mantener el dedo no abre menús
+
+    // En Android, inclinar el teléfono también mueve la caja. En iPhone pide
+    // permiso con un aviso del sistema, así que ahí no se usa.
+    if (COARSE && 'DeviceOrientationEvent' in window && !('requestPermission' in DeviceOrientationEvent)) {
+      let g0: number | null = null, b0 = 0;
+      addEventListener('deviceorientation', e => {
+        if (e.gamma === null || e.beta === null || ptr.down) return;
+        if (g0 === null) { g0 = e.gamma; b0 = e.beta; }
+        tilt.x = clamp((e.gamma - g0) / 28, -1, 1);
+        tilt.y = clamp((e.beta - b0) / 28, -1, 1);
+      });
+    }
+
+    function hit(x = ptr.x, y = ptr.y): 'tag' | 'key' | 'box' | 'none' {
+      worldAt(x, y, 0.12, v3);
+      ribbonA.get(8, v1);
+      if (Math.abs(v3.x - v1.x) < TAG_W / 2 + 0.08 && v3.y < v1.y + 0.16 && v3.y > v1.y - TAG_H - 0.12) return 'tag';
+      for (let i = 0; i < 8; i++) if (ribbonA.get(i, v1).distanceTo(v3) < 0.17) return 'tag';
+      if (Math.abs(v3.x) < 0.58 && Math.abs(v3.y) < 0.44) return 'key';
+      return Math.abs(v3.x) < HW + 0.05 && v3.y < TOP + 0.05 && v3.y > LOW - 0.05 ? 'box' : 'none';
+    }
+    // Estela del cursor, o del dedo: polvo de luz, uva de un lado y esmeralda del
+    // otro. Sobre la caja y la piñata no sale, para no estorbar lo que se toca.
+    const onBox = (x: number, y: number) => {
+      worldAt(x, y, 0, v3);
+      return Math.abs(v3.x) < HW + 0.05 + 0.7 * look.door && v3.y < TOP + 0.1 && v3.y > LOW - 0.1; // abierta ocupa más
+    };
+    const TRAIL_STEP = 3.5; // px entre chispas
+    let trailLeft = 0;
+    function clearOf(x: number, y: number) {
+      if (pull.on || (pinata.visible && Math.hypot(x - pin.sx, y - pin.sy) < pin.r)) return false;
+      if (state === 'closed') return hit(x, y) === 'none';
+      return !onBox(x, y);
+    }
+    function trail(x0: number, y0: number, x1: number, y1: number) {
+      const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy);
+      if (!l) return;
+      const px = (2 * TAN * (camera.position.z - 0.3)) / H, step = Math.max(TRAIL_STEP, l / 50);
+      let at = trailLeft;
+      for (; at < l; at += step) {
+        const x = x0 + (dx * at) / l, y = y0 + (dy * at) / l;
+        if (!clearOf(x, y)) continue;
+        const run = rand(20, 80) * px, color = Math.random() < 0.3 ? pick(['#fff3d6', '#ffbe5c']) : pick(x < W / 2 ? LEFT.lit : RIGHT.lit);
+        worldAt(x + rand(-2.5, 2.5), y + rand(-2.5, 2.5), 0.3, v1);
+        sparks.add(v1, (dx / l) * run + rand(-22, 22) * px, (-dy / l) * run + rand(-22, 22) * px, 0, color, rand(8, 18) * px, rand(0.65, 1.5), 0.2);
+      }
+      trailLeft = at - l;
+    }
+    function grab() {
+      const h = hit();
+      if (h !== 'tag' && h !== 'key') return;
+      pull.on = h;
+      pull.step = 0;
+      worldAt(ptr.x, ptr.y, 0.3, pull.from);
+      if (h === 'tag') pull.off.copy(ribbonA.get(8, v1)).sub(pull.from);
+      say('');
+    }
+    function hop() {
+      poseV.y += 1.5;
+      poseV.rz += rand(1.1, 1.7) * (ptr.x < W / 2 ? 1 : -1);
+      poseV.rx += rand(-0.8, 0.8);
+      gsap.fromTo(look, { leak: 0.36 }, { leak: 0, duration: 0.5 });
+      audio.knock(0.6);
+      audio.rattle();
+      buzz(10);
+    }
+
+    // ── 2 · Jalar el moño ────────────────────────────────────
+    const REACH = 0.6; // cuánto hay que estirar, en unidades de mundo
+    function updatePull() {
+      if (state !== 'closed') return;
+      let t = 0;
+      if (pull.on) {
+        worldAt(ptr.x, ptr.y, 0.3, v3);
+        if (pull.on === 'tag') {
+          pull.at.copy(v3).add(pull.off);
+          pull.at.z = 0.3;
+          ribbonA.pins.set(8, pull.at);
+          t = (Math.hypot(pull.at.x, pull.at.y - KNOT_Y) - TAIL * 1.02) / REACH;
+        } else {
+          pull.at.copy(v3).sub(pull.from);
+          t = pull.at.length() / (REACH * 1.15);
+        }
+      } else if (auto.on) t = auto.k;
+      tension = clamp(t, 0, 1);
+      const step = Math.floor(tension * 7);
+      if (step > pull.step) { audio.tick(tension); buzz(5 + step); }
+      pull.step = step;
+      if (tension >= 1) open();
+    }
+    // Suelta la etiqueta sin dispararla: primero regresa a donde alcanza el
+    // listón y ahí queda libre. De golpe, saldría con toda la fuerza del jalón.
+    function letGo() {
+      const held = ribbonA.pins.get(8);
+      if (!held) return;
+      const p = held.clone(), rest = p.clone().sub(rootA).clampLength(0, TAIL).add(rootA);
+      ribbonA.pins.set(8, p);
+      gsap.to(p, {
+        x: rest.x, y: rest.y, z: rest.z, duration: 0.05 + p.distanceTo(rest) * 0.32, ease: 'power1.in',
+        onComplete() { if (ribbonA.pins.get(8) === p) ribbonA.pins.delete(8); },
+      });
+    }
+    // La etiqueta se jala un poco sola y se suelta: enseña el gesto sin explicarlo.
+    function nudge() {
+      const p = ribbonA.get(8, new THREE.Vector3());
+      ribbonA.pins.set(8, p);
+      gsap.fromTo(look, { leak: 0 }, { leak: 0.42, duration: 0.55, ease: 'power2.in' });
+      gsap.to(p, {
+        y: p.y - 0.13, duration: 0.55, ease: 'power2.inOut',
+        onComplete() {
+          if (state !== 'closed') return;
+          gsap.to(look, { leak: 0, duration: 0.3 });
+          if (ribbonA.pins.get(8) !== p) return; // ya lo agarraron
+          letGo();
+          poseV.y += 0.5;
+        },
+      });
+    }
+    const auto = { on: false, k: 0 };
+    function autoPull() {
+      if (state !== 'closed' || auto.on) return;
+      say('');
+      auto.on = true;
+      const p = ribbonA.get(8, new THREE.Vector3());
+      ribbonA.pins.set(8, p);
+      gsap.to(p, { y: KNOT_Y - TAIL * 1.02 - REACH, x: 0, z: 0.3, duration: 0.75, ease: 'power2.in' });
+      gsap.fromTo(auto, { k: 0 }, { k: 1, duration: 0.75, ease: 'power2.in' });
+    }
+
+    function open() {
+      // Hacia dónde jalaron: la llave sale para ese lado
+      const dir = ribbonA.get(8, v2).clone().setZ(0);
+      dir.y -= KNOT_Y;
+      if (pull.on === 'key') dir.copy(pull.at).setZ(0);
+      dir.normalize();
+      setState('opening');
+      count('caja');
+      say('');
+      pull.on = '';
+      auto.on = false;
+      ribbonA.pins.clear();
+      ribbonB.pins.clear();
+      ribbonA.push(0, dir.x * 0.02, dir.y * 0.02, 0.02);
+      ribbonB.push(0, dir.x * 0.012 - 0.006, dir.y * 0.012, 0.02);
+      audio.open();
+      buzz([14, 40, 26]);
+      for (let i = 0; i < 150; i++) {
+        v1.set(rand(-0.04, 0.04), rand(-0.95, 0.95), 0.05);
+        sparks.add(v1, rand(-1.7, 1.7), rand(-1.1, 1.6), rand(0.4, 3.4), pick(['#ffbe5c', '#fff3d6', '#ffd9a0']), rand(0.016, 0.042), rand(0.6, 1.4), 1.1);
+      }
+      poseV.rx -= 0.5;
+      const e = 'power3.inOut';
+      gsap.timeline({ onComplete: startLights })
+        .to(key.position, { x: dir.x * 0.62, y: dir.y * 0.62 + 0.25, z: 1.5, duration: 0.5, ease: 'power3.out' }, 0)
+        .to(key.rotation, { x: 0.7, z: dir.x > 0 ? -0.9 : 0.9, duration: 0.5, ease: 'power3.out' }, 0)
+        .to(look, { leak: 1, duration: 0.14, ease: 'none' }, 0)
+        .to(look, { flash: 1, duration: 0.3, ease: 'power2.out' }, 0.1)
+        .to(look, { door: 1, duration: 1.5, ease: e }, 0.1)
+        .to(look, { leak: 0, flash: 0, duration: 1.15, ease: 'power2.out' }, 0.42)
+        .to(look, { sun: 0.42, duration: 1.6, ease: 'power1.inOut' }, 0.5)
+        .add(() => { frame('lights', 1.95); swing(0.011); }, 0.55)
+        .to(key.position, { x: KEY_HOOK.x, y: KEY_HOOK.y, z: KEY_HOOK.z, duration: 1.45, ease: e }, 0.62)
+        .to(key.rotation, { x: 0, z: 0, duration: 1.45, ease: e }, 0.62)
+        .to(key.scale, { x: KEY_SCALE, y: KEY_SCALE, z: KEY_SCALE, duration: 1.45, ease: e }, 0.62)
+        .add(() => { audio.knock(0.35); swing(0.004); }, 2.05);
+    }
+    // Empujón a toda la serie: el aire de las puertas, un golpe
+    function swing(k: number) {
+      for (let i = 0; i < string.n; i++) string.push(i, rand(-k, k), rand(-k, k) * 0.4, rand(0, k));
+    }
+
+    // ── 3 · Encender las luces ───────────────────────────────
+    function startLights() {
+      setState('lights');
+      ropesOn = false;
+      lastTouch = now;
+      ask(7); // la primera prende sola, para enseñar cómo va
+      say(COARSE ? 'Pasa el dedo por las luces' : 'Pasa el cursor por las luces');
+    }
+    const ask = (i: number) => { if (!bulbs[i].asked) { bulbs[i].asked = true; queue.push(i); } };
+
+    // Toca todos los focos que quedaron en el camino del dedo
+    function strum(x0: number, y0: number, x1: number, y1: number) {
+      const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy || 1;
+      const reach = clamp(unitPx() * 0.17, 22, 42);
+      let any = false;
+      bulbs.forEach((b, i) => {
+        const t = clamp(((b.sx - x0) * dx + (b.sy - y0) * dy) / l2, 0, 1);
+        const near = Math.hypot(x0 + dx * t - b.sx, y0 + dy * t - b.sy) < reach;
+        if (near && !b.asked) { if (state === 'lights') { ask(i); any = true; } }
+        else if (near && b.on > 0.5 && now - b.rang > 0.45) {
+          b.rang = now;
+          any = true;
+          // Con todo prendido, la serie es un instrumento: la canción sigue.
+          if (state !== 'lights') { playNext(0.7); flare(b); }
+        }
+      });
+      if (any) lastTouch = now;
+      return any;
+    }
+    const unitPx = () => H / (2 * (cam.d - STRING_Z) * TAN);
+
+    // El dedo empuja el cable
+    function brush(x0: number, y0: number, x1: number, y1: number) {
+      worldAt(x1, y1, STRING_Z, v2);
+      const k = 1 / unitPx(), vx = clamp((x1 - x0) * k, -0.12, 0.12) * 0.05, vy = clamp((y0 - y1) * k, -0.12, 0.12) * 0.05;
+      for (let i = 0; i < string.n; i++) {
+        const d = string.get(i, v1).setZ(v2.z).distanceTo(v2);
+        if (d < 0.2) string.push(i, vx * (1 - d / 0.2), vy * (1 - d / 0.2), (1 - d / 0.2) * 0.0012);
+      }
+      if (Math.abs(v2.x) < 0.6 * ART && v2.y < NAIL_Y - 0.2 * ART && v2.y > NAIL_Y - 1.1 * ART) sway.v = clamp(sway.v + vx * 22, -1.1, 1.1);
+    }
+    type Bulb = (typeof bulbs)[number];
+    function scatter(b: Bulb) {
+      for (let i = 0; i < 9; i++) sparks.add(b.tip, rand(-0.6, 0.6), rand(-0.4, 0.8), rand(0, 0.6), pick([b.color, '#fff3d6']), rand(0.012, 0.028), rand(1.1, 2), 1.2);
+    }
+    function flare(b: Bulb) {
+      gsap.fromTo(b, { on: 1.7 }, { on: 1, duration: 0.7, ease: 'power2.out', overwrite: true });
+      scatter(b);
+    }
+    function light(i: number) {
+      const b = bulbs[i];
+      b.rang = lastLit = now;
+      litCount++;
+      gsap.timeline()
+        .to(b, { on: 1.9, duration: 0.09, ease: 'power2.out' })
+        .to(b, { on: 1, duration: 0.75, ease: 'power2.out' });
+      scatter(b);
+      string.push(b.node, rand(-0.004, 0.004), 0.003);
+      gsap.to(look, { warm: 0.55 * (litCount / N), duration: 0.8, overwrite: 'auto' });
+      playNext();
+      buzz(9);
+      if (litCount === N) gsap.delayedCall(0.75, startPinata);
+      else if (litCount === 4) say('');
+    }
+
+    // ── 4 · La piñata ────────────────────────────────────────
+    // Siete picos, como la de las posadas. Cuelga de un péndulo y cada golpe le
+    // tumba un pico; con el último se rompe y la luz que traía adentro se vuelve el
+    // 2027. En la escena final se rehace, chica, y se puede volver a romper.
+    const SKY_Y = 1.72;              // centro de la piñata y del 2027
+    const PIN_TOP = 3.9, PIN_LEN = PIN_TOP - SKY_Y, PIN_Z = -0.12, GOLPES = 7;
+    const COPLA = ['', '¡Dale, dale, dale!', '¡Dale, dale, dale!', 'No pierdas el tino', 'No pierdas el tino', 'Porque si lo pierdes', 'Pierdes el camino'];
+    const PAPER = [data.box.left === 'ciruela' ? '#7d22c9' : LEFT.vivid, RIGHT.vivid, '#f4f1de', '#ffb63d'];
+    const pin = { len: 0, a: 0, b: 0, va: 0, vb: 0, spin: 0, vs: 0, hits: 0, at: 0, sx: -999, sy: -999, r: 0, live: false };
+    const MINI = { k: 0.6, y: 1.29, z: 0.34 }; // tamaño y lugar en la escena final
+    const pinata = new THREE.Group(), pinBody = new THREE.Group();
+    pinata.position.set(0, PIN_TOP, PIN_Z);
+    pinata.visible = false;
+    pinata.add(pinBody);
+    scene.add(pinata);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 1, 6).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: '#cdb98d', roughness: 0.9 }));
+    pinata.add(cord);
+
+    // Papel de China: hileras de flecos encimados
+    function crepe(rows: string[], strips: number) {
+      const s = 512, c = document.createElement('canvas');
+      c.width = c.height = s;
+      const g = c.getContext('2d')!, h = s / rows.length, w = s / strips, tone = new THREE.Color();
+      for (let r = rows.length - 1; r >= 0; r--) {
+        for (let i = 0; i < strips; i++) {
+          tone.set(rows[r]).multiplyScalar(rand(0.72, 1.06));
+          g.fillStyle = `#${tone.getHexString()}`;
+          g.fillRect(i * w, r * h, w + 0.5, h * rand(1.12, 1.4));
+          g.fillStyle = 'rgba(0,0,0,.2)';
+          g.fillRect(i * w, r * h, 1.4, h * 1.12);
+        }
+        const shade = g.createLinearGradient(0, r * h, 0, (r + 1) * h);
+        shade.addColorStop(0, 'rgba(0,0,0,.34)');
+        shade.addColorStop(0.45, 'rgba(0,0,0,0)');
+        g.fillStyle = shade;
+        g.fillRect(0, r * h, s, h);
+      }
+      return new THREE.MeshStandardMaterial({ map: texture(c), roughness: 0.88, side: THREE.DoubleSide });
+    }
+    const [PU, PG, PB, PY] = PAPER;
+    const paperBall = crepe([PG, PG, PU, PU, PY, PB, PY, PU, PU, PG, PG], 64);
+    const paperCone = [crepe([PB, PY, PU, PU, PB, PU, PU], 26), crepe([PB, PY, PG, PG, PB, PG, PG], 26)];
+    type Shard = { mesh: THREE.Mesh; home: THREE.Vector3; turn: THREE.Quaternion; v: THREE.Vector3; w: THREE.Vector3 };
+    const shards: Shard[] = [];
+    const shard = (g: THREE.BufferGeometry, m: THREE.Material, place: (o: THREE.Mesh) => void) => {
+      const mesh = new THREE.Mesh(g, m);
+      place(mesh);
+      pinBody.add(mesh);
+      shards.push({ mesh, home: mesh.position.clone(), turn: mesh.quaternion.clone(), v: new THREE.Vector3(), w: new THREE.Vector3() });
+    };
+    for (let i = 0; i < 6; i++) shard(new THREE.SphereGeometry(0.29, 8, 20, (i / 6) * Math.PI * 2, Math.PI / 3), paperBall, () => {});
+    {
+      const cone = mergeGeometries([
+        new THREE.ConeGeometry(0.135, 0.42, 22, 1, true).translate(0, 0.21, 0),
+        new THREE.CylinderGeometry(0.05, 0.006, 0.13, 12, 1, true).translate(0, 0.46, 0), // borla
+      ]);
+      for (let i = 0; i < 7; i++) shard(cone, paperCone[i % 2], o => {
+        const a = Math.PI / 2 + ((i + 0.5) / 7) * Math.PI * 2; // el mecate pasa entre dos picos
+        o.position.set(Math.cos(a), Math.sin(a), 0).multiplyScalar(0.25);
+        o.rotation.z = a - Math.PI / 2;
+      });
+    }
+
+    // Arranca una pieza y la manda lejos del centro
+    function fling(s: Shard, from: THREE.Vector3) {
+      scene.attach(s.mesh);
+      s.v.copy(s.mesh.position).sub(from).setZ(rand(-0.1, 0.35));
+      if (s.home.lengthSq() < 0.01) s.v.randomDirection();
+      s.v.normalize().multiplyScalar(rand(1.4, 2.6));
+      s.v.y += 0.9;
+      s.w.set(rand(-6, 6), rand(-6, 6), rand(-6, 6));
+    }
+
+    // Altura de la tapa en cada punto, para que caigan sobre cualquier forma
+    const roof = (x: number) => {
+      const a = Math.abs(x);
+      for (let i = 1; i < HALF.length; i++) {
+        const [p, q] = [HALF[i - 1], HALF[i]];
+        if (q[0] > p[0] && a <= q[0]) return p[1] + ((q[1] - p[1]) * (a - p[0])) / (q[0] - p[0]);
+      }
+      return -9;
+    };
+    const inv = new THREE.Matrix4(), at = new THREE.Vector3();
+    // Dulces y papelitos: vuelan, caen y algunos se quedan sobre la caja
+    const fall = { k: 1 }; // en un guiño la gravedad se voltea
+    function litter(g: THREE.BufferGeometry, m: THREE.Material, n: number, o: { g: number; drag: number; rest: number }) {
+      const mesh = new THREE.InstancedMesh(g, m, n), size = { k: 1 };
+      const bits = Array.from({ length: n }, () => ({ on: false, still: false, ly: 9, p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), w: new THREE.Vector3() }));
+      const tone = new THREE.Color(), s = new THREE.Vector3();
+      for (let i = 0; i < n; i++) mesh.setColorAt(i, tone.set(pick(PAPER)));
+      mesh.frustumCulled = false;
+      mesh.visible = false;
+      scene.add(mesh);
+      let next = 0;
+      return {
+        size,
+        add(p: THREE.Vector3, v: THREE.Vector3) {
+          const b = bits[next];
+          next = (next + 1) % n;
+          b.on = mesh.visible = true;
+          b.still = false;
+          b.ly = 9;
+          b.p.copy(p);
+          b.v.copy(v);
+          b.r.set(rand(0, 6), rand(0, 6), rand(0, 6));
+          b.w.set(rand(-9, 9), rand(-9, 9), rand(-9, 9));
+        },
+        clear() { bits.forEach(b => { b.on = false; }); mesh.visible = false; size.k = 1; },
+        update(dt: number) {
+          if (!mesh.visible) return;
+          const slow = Math.exp(-o.drag * dt);
+          inv.copy(box.matrixWorld).invert();
+          bits.forEach((b, i) => {
+            if (b.still && fall.k < 0) { b.still = false; b.p.applyMatrix4(box.matrixWorld); } // se despegan de la caja
+            if (b.on && !b.still) {
+              b.v.multiplyScalar(slow);
+              b.v.y -= o.g * fall.k * dt;
+              b.p.addScaledVector(b.v, dt);
+              b.r.set(b.r.x + b.w.x * dt, b.r.y + b.w.y * dt, b.r.z + b.w.z * dt);
+              // El choque se mide en la caja, que puede estar girada
+              at.copy(b.p).applyMatrix4(inv);
+              const floor = roof(at.x) + o.rest;
+              if (b.ly >= floor && at.y < floor && Math.abs(at.x) < HW - 0.01 && at.z < -0.02 && at.z > BACK) {
+                at.y = floor;
+                const lean = (roof(at.x + 0.04) - roof(at.x - 0.04)) / 0.08; // en lo curvo, resbalan
+                if (b.v.y > -0.7 && Math.abs(lean) < 0.7) { b.still = true; b.r.set(b.r.x, b.r.y, 0); b.p.copy(at); }
+                else b.p.copy(at).applyMatrix4(box.matrixWorld);
+                b.v.set(b.v.x * 0.55 - clamp(lean, -2, 2) * 0.35, -b.v.y * 0.36, b.v.z * 0.55);
+                b.w.multiplyScalar(0.5);
+                at.y = floor + 1e-4;
+              }
+              b.ly = at.y;
+              if (b.p.y < -5) b.on = false;
+            }
+            m1.compose(b.p, q1.setFromEuler(b.r), s.setScalar(b.on ? size.k : 0));
+            mesh.setMatrixAt(i, b.still ? m1.premultiply(box.matrixWorld) : m1);
+          });
+          mesh.instanceMatrix.needsUpdate = true;
+        },
+      };
+    }
+    const candy = litter(mergeGeometries([
+      new THREE.SphereGeometry(0.036, 12, 9).scale(1.2, 1, 1),
+      new THREE.ConeGeometry(0.033, 0.046, 8).rotateZ(-Math.PI / 2).translate(-0.056, 0, 0),
+      new THREE.ConeGeometry(0.033, 0.046, 8).rotateZ(Math.PI / 2).translate(0.056, 0, 0),
+    ]), new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.8 }), 130, { g: 4.6, drag: 0.25, rest: 0.034 });
+    const confetti = litter(new THREE.PlaneGeometry(0.036, 0.052), new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }), 200, { g: 1.7, drag: 1.9, rest: 0.006 });
+
+    const star = halo('#ffd596', 1), starCore = halo('#fff6e2', 0.3);
+    const glowAt = { p: new THREE.Vector3(), k: 0 };
+
+    function startPinata() {
+      setState('pinata');
+      frame('pinata', 1.6);
+      lastTouch = now;
+      gsap.to(lit.uFull, { value: 1, duration: 1.3, ease: 'power2.inOut' });
+      gsap.to(look, { warm: 0.9, sun: 0.8, far: 0.12, duration: 1.4 });
+      pinata.visible = pin.live = true;
+      Object.assign(pin, { a: 0.3, va: 0, b: 0, vb: 0, vs: 1.4, hits: 0 });
+      gsap.fromTo(pin, { len: 0.1 }, { len: 1, duration: 1.15, delay: 0.55, ease: 'back.out(1.25)' });
+      gsap.delayedCall(1.3, () => { if (state === 'pinata' && !pin.hits) say('Dale a la piñata'); });
+    }
+    // El dedo cuenta como palo: un toque, o pasarlo por encima
+    function swat(x0: number, y0: number, x1: number, y1: number) {
+      const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy || 1;
+      const t = clamp(((pin.sx - x0) * dx + (pin.sy - y0) * dy) / l2, 0, 1);
+      if (Math.hypot(x0 + dx * t - pin.sx, y0 + dy * t - pin.sy) > pin.r) return false;
+      whack(Math.abs(dx) > 3 ? -dx : x1 - pin.sx);
+      return true;
+    }
+    function whack(side = rand(-1, 1)) {
+      if (!pin.live || pin.len < 0.8 || now - pin.at < 0.3) return;
+      pin.at = lastTouch = now;
+      pin.hits++;
+      pin.va += (side < 0 ? 1 : -1) * rand(1, 1.3);
+      pin.vb += rand(0.7, 1.1);
+      pin.vs += (side < 0 ? 1 : -1) * rand(1.6, 2.6);
+      gsap.fromTo(pinBody.scale, { x: 1.16, y: 0.86, z: 1.1 }, { x: 1, y: 1, z: 1, duration: 0.6, ease: 'elastic.out(1.1, 0.35)', overwrite: true });
+      pinBody.getWorldPosition(v3);
+      for (let i = 0; i < 22; i++) {
+        v2.randomDirection();
+        confetti.add(v1.copy(v3).addScaledVector(v2, 0.3), v2.multiplyScalar(rand(0.8, 2.2)));
+      }
+      audio.knock(0.9);
+      audio.rattle();
+      buzz(16);
+      if (pin.hits >= GOLPES) return smash();
+      // Se cae el pico que quedó más cerca del golpe, con unos cuantos dulces
+      const near = (s: Shard) => s.mesh.getWorldPosition(v2).x * Math.sign(side);
+      const spike = shards.filter(s => s.mesh.parent === pinBody && s.home.lengthSq() > 0.01).sort((a, b) => near(b) - near(a))[0];
+      if (spike) fling(spike, v3);
+      for (let i = 0; i < 6; i++) {
+        v2.randomDirection();
+        candy.add(v1.copy(v3).addScaledVector(v2, 0.2), v2.set(v2.x * 0.9, rand(0.4, 1.6), v2.z * 0.4));
+      }
+      playNext(0.55);
+      if (state === 'pinata') say(COPLA[pin.hits]);
+    }
+    function smash() {
+      const first = state === 'pinata';
+      pin.live = false;
+      broken++;
+      if (first) { setState('party'); say(''); }
+      pinBody.getWorldPosition(glowAt.p);
+      for (const s of shards) if (s.mesh.parent === pinBody) fling(s, glowAt.p);
+      for (let i = 0; i < 90; i++) {
+        v2.randomDirection();
+        candy.add(v1.copy(glowAt.p).addScaledVector(v2, 0.14), v2.set(v2.x * rand(0.3, 1.7), rand(0.2, 2.2), v2.z * rand(0.1, 0.7)));
+      }
+      for (let i = 0; i < 130; i++) confetti.add(glowAt.p, v2.randomDirection().multiplyScalar(rand(1, 4.2)));
+      sparks.burst(glowAt.p, 0.7);
+      gsap.to(pin, { len: 0.05, duration: 0.9, delay: 0.25, ease: 'power2.in', onComplete() { pinata.visible = false; } });
+      audio.smash();
+      buzz([30, 30, 50]);
+      if (!first) {
+        gsap.to(glowAt, { k: 0, duration: 0.5 });
+        encore();
+        return;
+      }
+      // La luz sube al centro, junta fuerza y estalla
+      gsap.to(glowAt.p, { x: 0, y: SKY_Y, z: 0.12, duration: 1.1, ease: 'power2.inOut' });
+      gsap.timeline({ onComplete: celebrate })
+        .fromTo(glowAt, { k: 2.4 }, { k: 0.85, duration: 0.8, ease: 'power3.out' })
+        .to(glowAt, { k: 1.9, duration: 0.45, ease: 'power2.in' });
+    }
+    // Las piezas regresan volando y se pegan una por una: primero la olla, luego
+    // los picos. Queda colgada sobre la caja, lista para otra ronda.
+    function rebuild() {
+      if (state !== 'final') return;
+      gsap.killTweensOf(pin);
+      Object.assign(pin, { len: 1, a: 0, va: 0, b: 0, vb: 0, spin: 0, vs: 0, hits: 0 });
+      pinata.scale.setScalar(MINI.k);
+      pinata.position.set(0, MINI.y + PIN_LEN * MINI.k, MINI.z);
+      pinata.visible = true;
+      gsap.fromTo(cord.scale, { x: 0, z: 0 }, { x: 1, z: 1, duration: 0.5 });
+      shards.forEach((s, i) => {
+        const a = rand(0, 6.283), from = new THREE.Vector3(Math.cos(a) * rand(2.6, 3.6), Math.sin(a) * rand(1.6, 2.6) - 0.6, rand(0, 1.4));
+        const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(rand(-3, 3), rand(-3, 3), rand(-3, 3)));
+        const fly = { k: 0 };
+        pinBody.add(s.mesh);
+        s.mesh.visible = false;
+        gsap.to(fly, {
+          k: 1, duration: 0.75, delay: i * 0.1, ease: 'power2.in',
+          onUpdate() {
+            if (pinata.visible === false || s.mesh.parent !== pinBody) return;
+            s.mesh.visible = true;
+            s.mesh.position.lerpVectors(from, s.home, fly.k);
+            s.mesh.quaternion.slerpQuaternions(turn, s.turn, fly.k);
+            s.mesh.scale.setScalar(0.35 + 0.65 * fly.k);
+          },
+          onComplete() {
+            if (state !== 'final') return;
+            audio.tick(i / shards.length);
+            buzz(6);
+            gsap.fromTo(pinBody.scale, { x: 1.1, y: 0.92, z: 1.06 }, { x: 1, y: 1, z: 1, duration: 0.3, ease: 'back.out(3)', overwrite: true });
+            if (i < shards.length - 1) return;
+            pin.live = true;
+            pin.vs = 5;
+            pin.va = 0.9;
+            pinBody.getWorldPosition(v3);
+            for (let c = 0; c < 26; c++) confetti.add(v3, v2.randomDirection().multiplyScalar(rand(0.6, 1.8)));
+            audio.knock(0.5);
+            audio.rattle();
+          },
+        });
+      });
+    }
+    // ── Guiños: para quien no puede dejar de romper piñatas ──
+    // Con la tercera se asoma el código, con la cuarta se voltea la gravedad y con
+    // la quinta "truena" la página y se reinicia sola. Luego vuelve a empezar.
+    const bug = { k: 0 }; // fuerza de la interferencia, ver draw()
+    const mesh = new THREE.MeshBasicMaterial({ color: RIGHT.lit[1], wireframe: true, transparent: true, toneMapped: false });
+    const bare: (THREE.Material & { wireframe: boolean })[] = [];
+    const wording = new Map<Element, string>();
+    const LEET: Record<string, string> = { a: '4', á: '4', e: '3', é: '3', i: '1', í: '1', o: '0', ó: '0', ',': ';' };
+    const term = $('#term');
+    let broken = 0, rounds = 0, prank: gsap.core.Timeline | null = null, termAt = 0;
+
+    function reword(sel: string, to: (s: string) => string) {
+      const e = $(sel);
+      if (!wording.has(e)) wording.set(e, e.textContent!);
+      e.textContent = to(wording.get(e)!);
+    }
+    function glitch(on: boolean, k = 1) {
+      bug.k = on ? k : 0;
+      html.classList.toggle('is-bug', on);
+      if (on) {
+        audio.glitch(5);
+        buzz([8, 40, 8, 30, 14]);
+        for (const e of ['#to', '#from b']) reword(e, s => Array.from(s, c => LEET[c.toLowerCase()] ?? c).join(''));
+      } else {
+        wording.forEach((s, e) => { e.textContent = s; });
+        wording.clear();
+      }
+    }
+    // La piñata, en puro alambre
+    const skins = shards.map(s => s.mesh.material);
+    const bones = (on: boolean) => shards.forEach((s, i) => { s.mesh.material = on ? mesh : skins[i]; });
+    // Y toda la escena
+    function skeleton(on: boolean) {
+      bare.forEach(m => { m.wireframe = false; });
+      bare.length = 0;
+      if (on) scene.traverse(o => {
+        if (!(o instanceof THREE.Mesh) || o === sky) return;
+        for (const m of [o.material].flat()) if (!m.transparent && !m.wireframe) { m.wireframe = true; bare.push(m); }
+      });
+    }
+    // Deja todo como estaba, sin importar en qué iba
+    function mend() {
+      prank?.kill();
+      prank = null;
+      glitch(false);
+      skeleton(false);
+      fall.k = 1;
+      term.hidden = true;
+    }
+    function encore() {
+      mend();
+      rounds++;
+      bones(false);
+      if (rounds < 2) { gsap.delayedCall(2.4, rebuild); return; }
+      prank = gsap.timeline();
+      if (rounds === 2) prank
+        .add(() => glitch(true, 0.8), 0.4)
+        .add(() => glitch(false), 1.15)
+        .add(() => { bones(true); rebuild(); }, 2.4);
+      else if (rounds === 3) prank
+        .add(() => { glitch(true); reword($('#replies').hidden ? '#make span' : '#hug span', () => 'undefined'); }, 0.5)
+        .add(() => { fall.k = -0.45; }, 0.6)
+        .add(() => { bug.k = 0.25; }, 1.3)
+        .add(() => { bug.k = 1; audio.glitch(3); }, 3)
+        .add(() => { glitch(false); fall.k = 1; }, 3.3)
+        .add(rebuild, 4);
+      else {
+        rounds = 0;
+        prank
+          .add(() => glitch(true, 1.3), 0.4)
+          .add(audio.off, 1)
+          .add(crash, 1.25);
+      }
+    }
+    // La terminal. Se salta con un toque o una tecla; el primer segundo no cuenta,
+    // porque quien la provocó todavía viene pegándole a la piñata.
+    function crash() {
+      const out = $('#term pre'), lines: [string, string, number][] = [
+        ['cmd', '$ romper piñata --fuerza 7', 0.3],
+        ['', `piñata rota (van ${broken})`, 0.5],
+        ['cmd', '$ romper piñata --fuerza 7', 0.4],
+        ['bad', 'TypeError: no quedan dulces', 0.1],
+        ['', '  at piñata.romper (fiestas.astro:2027)', 0.1],
+        ['', '  at alguien.sinFreno (sillon.ts:24)', 0.9],
+        ['cmd', '$ pnpm add dulces', 0.4],
+        ['good', '+ dulces 2027.0.0', 0.15],
+        ['', '+ paciencia (opcional, no se instaló)', 0.9],
+        ['cmd', '$ reiniciar navidad', 0.7],
+      ];
+      glitch(false);
+      out.textContent = '';
+      term.hidden = false;
+      termAt = performance.now();
+      prank = gsap.timeline({ onComplete: reboot });
+      for (const [kind, text, rest] of lines) {
+        const row = document.createElement('span'), typed = { n: 0 }, all = Array.from(text);
+        row.className = kind;
+        prank.add(() => { out.append(row, '\n'); if (kind === 'bad') buzz(30); });
+        if (kind === 'cmd') prank.to(typed, {
+          n: all.length, duration: all.length * 0.034, ease: 'none',
+          onUpdate() { const t = all.slice(0, Math.round(typed.n)).join(''); if (t !== row.textContent) { row.textContent = t; audio.tick(0.1); } },
+        });
+        else prank.add(() => { row.textContent = text; });
+        prank.to({}, { duration: rest });
+      }
+    }
+    // Regresa primero en alambre, luego con su madera, y ahora sí hay dulces
+    function reboot() {
+      mend();
+      skeleton(true);
+      glitch(true, 0.6);
+      [60, 67, 72, 79].forEach((m, i) => audio.bell(m, 0.45, i * 0.09));
+      prank = gsap.timeline()
+        .add(() => glitch(false), 0.3)
+        .add(() => {
+          for (let i = 0; i < 110; i++) candy.add(v1.set(rand(-1.3, 1.3) * HW, rand(2.4, 7), rand(BACK, 0.5)), v2.set(rand(-0.2, 0.2), rand(-0.8, 0), 0));
+        }, 0.5)
+        .add(() => glitch(true, 0.6), 2.5)
+        .add(() => { skeleton(false); glitch(false); }, 2.8)
+        .add(rebuild, 3.6);
+    }
+    const skip = () => { if (!term.hidden && performance.now() - termAt > 1200) reboot(); };
+    term.addEventListener('click', skip);
+    addEventListener('keydown', skip);
+    console.log('%cHola, colega.%c Si ya estás viendo el código, un consejo: no rompas cinco piñatas.', 'color:#34d399;font-weight:600', '');
+
+    function resetPinata() {
+      bones(false);
+      gsap.killTweensOf(rebuild);
+      pin.live = false;
+      pinata.scale.setScalar(1);
+      pinata.position.set(0, PIN_TOP, PIN_Z);
+      for (const s of shards) {
+        pinBody.add(s.mesh);
+        s.mesh.position.copy(s.home);
+        s.mesh.quaternion.copy(s.turn);
+        s.mesh.scale.setScalar(1);
+        s.mesh.visible = true;
+      }
+      pinata.visible = false;
+      candy.clear();
+      confetti.clear();
+    }
+    function updatePinata(dt: number) {
+      candy.update(dt);
+      confetti.update(dt);
+      for (const s of shards) {
+        if (s.mesh.parent !== scene || !s.mesh.visible) continue;
+        s.v.y -= 4.2 * fall.k * dt;
+        s.mesh.position.addScaledVector(s.v, dt);
+        s.mesh.rotation.x += s.w.x * dt;
+        s.mesh.rotation.z += s.w.z * dt;
+        if (s.mesh.position.y < -5) s.mesh.visible = false;
+      }
+      if (!pinata.visible) return;
+      pin.va += (-pin.a * 15 - pin.va * 0.9) * dt;
+      pin.vb += (-pin.b * 15 - pin.vb * 1.1) * dt;
+      pin.vs += (-(pin.spin - Math.sin(now * 0.8) * 0.45) * 7 - pin.vs * 1.5) * dt;
+      pin.a = clamp(pin.a + pin.va * dt, -0.32, 0.32);
+      pin.b = clamp(pin.b + pin.vb * dt, -0.3, 0.3);
+      pin.spin += pin.vs * dt;
+      pinata.rotation.set(pin.b, 0, pin.a);
+      pinBody.position.y = -PIN_LEN * pin.len;
+      pinBody.rotation.y = pin.spin;
+      cord.scale.y = Math.max(0.01, PIN_LEN * pin.len - 0.27);
+      pinata.updateMatrixWorld(true);
+      pinBody.getWorldPosition(v3);
+      if (pin.live) {
+        // Se le empieza a salir la luz por dentro
+        glowAt.p.copy(v3);
+        glowAt.k += ((pin.hits / GOLPES) * 0.7 * pinata.scale.x - glowAt.k) * (1 - Math.exp(-dt * 8));
+      }
+      v3.project(camera);
+      pin.sx = (v3.x * 0.5 + 0.5) * W;
+      pin.sy = (0.5 - v3.y * 0.5) * H;
+      pin.r = Math.max(state === 'pinata' ? 48 : 30, (H / (2 * cam.d * TAN)) * 0.62 * pinata.scale.x);
+      if (state === 'pinata' && now - lastTouch > 6 && now - pin.at > 1.1) { const t = lastTouch; whack(); lastTouch = t; }
+    }
+
+    function updateGlow() {
+      star.visible = starCore.visible = glowAt.k > 0.01;
+      star.position.copy(glowAt.p).addScaledVector(FRONT, 0.34);
+      starCore.position.copy(star.position).addScaledVector(FRONT, 0.02);
+      star.scale.setScalar(0.7 + glowAt.k * 0.75);
+      starCore.scale.setScalar(0.12 + glowAt.k * 0.24);
+      star.material.opacity = Math.min(0.85, glowAt.k * 0.6);
+      starCore.material.opacity = Math.min(1, glowAt.k);
+    }
+
+    // ── 5 · 2027 ─────────────────────────────────────────────
+    const YEAR = { w: 1000, h: 420, width: 2.55, y: SKY_Y };
+    function drawYear(draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
+      const c = document.createElement('canvas');
+      c.width = YEAR.w;
+      c.height = YEAR.h;
+      const g = c.getContext('2d', { willReadFrequently: true })!;
+      g.font = `400 380px ${SERIF}`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      draw(g, YEAR.w, YEAR.h);
+      return g;
+    }
+    // Resplandor detrás de los números: solo la sombra del texto, mitad y mitad
+    const yearGlow = (() => {
+      const g = drawYear((g, w, h) => {
+        for (const [color, x, blur] of [[LEFT.vivid, 0, 46], [RIGHT.vivid, w / 2, 46], [LEFT.vivid, 0, 16], [RIGHT.vivid, w / 2, 16]] as [string, number, number][]) {
+          g.save();
+          g.beginPath();
+          g.rect(x, 0, w / 2, h);
+          g.clip();
+          g.shadowColor = color;
+          g.shadowBlur = blur;
+          g.shadowOffsetX = 2 * w;
+          g.fillText('2027', w / 2 - 2 * w, h / 2 + 16);
+          g.restore();
+        }
+      });
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(YEAR.width, YEAR.width * YEAR.h / YEAR.w),
+        new THREE.MeshBasicMaterial({ map: texture(g.canvas), transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }),
+      );
+      m.position.set(0, YEAR.y, 0.1);
+      m.visible = false;
+      scene.add(m);
+      return m;
+    })();
+    function yearPoints(n: number) {
+      const { w, h, width } = YEAR;
+      const g = drawYear((g, w, h) => g.fillText('2027', w / 2, h / 2 + 16));
+      const a = g.getImageData(0, 0, w, h).data, fill: number[] = [], edge: number[] = [];
+      const ink = (x: number, y: number) => a[(y * w + x) * 4 + 3] > 128;
+      for (let y = 4; y < h - 4; y += 2) for (let x = 4; x < w - 4; x += 2) if (ink(x, y))
+        (ink(x - 4, y) && ink(x + 4, y) && ink(x, y - 4) && ink(x, y + 4) ? fill : edge).push(x, y);
+      // Casi la mitad va al contorno, para que los números se lean nítidos.
+      const k = width / w, half = Math.round(n * 0.45);
+      return Array.from({ length: n }, (_, i) => {
+        const [src, at] = i < half ? [edge, i / half] : [fill, (i - half) / (n - half)];
+        const j = Math.floor(((at + Math.random() / n) % 1) * (src.length / 2)) * 2;
+        return [(src[j] - w / 2 + rand(0, 2)) * k, (h / 2 - src[j + 1] - rand(0, 2)) * k];
+      });
+    }
+    function celebrate() {
+      say('');
+      audio.chord();
+      buzz([18, 60, 18, 60, 40]);
+      gsap.to(glowAt, { k: 0, duration: 0.55, ease: 'power2.in' });
+      yearGlow.visible = true;
+      gsap.to(yearGlow.material, { opacity: 0.85, duration: 1, delay: 1.5, ease: 'power2.inOut' });
+      bulbs.forEach((b, i) => gsap.fromTo(b, { on: 1.8 }, { on: 1, duration: 1, delay: i * 0.03, overwrite: true }));
+      gsap.delayedCall(0.1, () => {
+        // Salen de la luz. Mitad uva y mitad esmeralda, como la caja.
+        const pts = yearPoints(COARSE ? 1800 : 2400).sort(() => Math.random() - 0.5);
+        const jets = 26, per = Math.ceil(pts.length / jets);
+        for (let j = 0; j < jets; j++) gsap.delayedCall(j * 0.022, () => {
+          pts.slice(j * per, (j + 1) * per).forEach(([x, y]) => {
+            const color = Math.random() < 0.34 ? pick(['#fff3d6', '#ffd9a0']) : pick(x < 0 ? LEFT.lit : RIGHT.lit);
+            v2.randomDirection().multiplyScalar(rand(1.2, 4.4));
+            const i = sparks.add(glowAt.p, v2.x, v2.y, v2.z * 0.5, color, rand(0.017, 0.031), 0.5, 0.7);
+            sparks.aim(i, x, YEAR.y + y, 0.12, rand(0.1, 0.45));
+          });
+        });
+      });
+      gsap.delayedCall(3.25, () => {
+        sparks.release(3.4);
+        gsap.to(yearGlow.material, { opacity: 0, duration: 0.35, onComplete() { yearGlow.visible = false; } });
+        gsap.to(look, { far: 1, duration: 2 });
+        audio.boom(1);
+        buzz(30);
+      });
+      [[3.55, -0.75, 1.9], [3.85, 0.8, 1.55]].forEach(([t, x, y]) => gsap.delayedCall(t, () => {
+        sparks.burst(v3.set(x, y, -1.2), 0.8);
+        audio.boom(0.6);
+      }));
+      gsap.delayedCall(3.9, finish);
+    }
+
+    // ── 6 · Mensaje ──────────────────────────────────────────
+    function finish() {
+      setState('final');
+      count('final');
+      frame('final', 1.6);
+      gsap.to(bokeh.uMask, { value: 1, duration: 1.2 });
+      gsap.delayedCall(1.5, rebuild);
+      if (document.activeElement === hint) $('h1').focus(); // quien viene con teclado sigue en el mensaje
+      gsap.fromTo('#final > *:not([hidden])', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.09, delay: 0.55, ease: 'power3.out', clearProps: 'transform' });
+    }
+
+    // El abrazo: las puertas se cierran como brazos y sale un corazón. Dura HUG_MS.
+    document.addEventListener('card:hug', () => {
+      if (state !== 'final') return;
+      gsap.timeline()
+        .to(look, { door: 0.5, duration: 0.3, ease: 'power2.out' })
+        .add(() => {
+          for (let i = 0; i < 110; i++) {
+            const t = (i / 110) * 6.283, k = i % 4 ? 0.092 : rand(0.02, 0.085);
+            const x = 16 * Math.sin(t) ** 3, y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            sparks.add(v1.set(0, 0, 1), x * k * 1.6, y * k * 1.6 + 0.3, 0, pick(x < 0 ? LEFT.lit : RIGHT.lit), rand(0.035, 0.06), rand(0.45, 0.7), 0.1);
+          }
+          [72, 79, 84].forEach((m, i) => audio.bell(m, 0.4, i * 0.08));
+          buzz([12, 50, 24]);
+        })
+        .to(look, { door: 1, duration: 0.65, ease: 'back.out(1.6)' });
+    });
+    $('#make').addEventListener('pointerdown', () => { if (state === 'final') hop(); });
+
+    // Cierra la caja: las puertas se juntan y la llave regresa a su lugar.
+    function close() {
+      if (state !== 'final') return;
+      mend();
+      gsap.killTweensOf(rebuild);
+      const e = 'power3.inOut';
+      gsap.to('#final > *', { opacity: 0, duration: 0.3 });
+      gsap.delayedCall(0.3, async () => {
+        setState('closing');
+        frame('closed', 2);
+        gsap.to(bokeh.uMask, { value: 0, duration: 1.5 });
+        pin.live = false;
+        gsap.to(pinata.position, { y: '+=2.6', duration: 0.7, ease: 'power2.in', onComplete() { pinata.visible = false; } }); // la suben con el mecate
+        gsap.to(glowAt, { k: 0, duration: 0.3 });
+        gsap.to([candy.size, confetti.size], { k: 0, duration: 0.45, ease: 'power2.in' });
+        bulbs.forEach((b, i) => gsap.to(b, { on: 0, duration: 0.25, delay: (i % 7) * 0.05, overwrite: true }));
+        gsap.to(lit.uFull, { value: 0, duration: 0.6 });
+        gsap.to(look, { warm: 0, sun: 1, far: 0.5, duration: 1.4 });
+        gsap.timeline({ onComplete: ready })
+          .to(key.position, { x: 0, y: 0, z: 1.3, duration: 1.1, ease: e }, 0.1)
+          .to(key.scale, { x: 1, y: 1, z: 1, duration: 1.1, ease: e }, 0.1)
+          .to(look, { door: 0, duration: 1.15, ease: e }, 0.7)
+          .to(key.position, { z: 0, duration: 0.26, ease: 'power3.in' }, 1.95)
+          .add(() => { audio.close(); buzz(22); poseV.z -= 1.1; poseV.rx += 0.35; }, 2.2);
+      });
+    }
+    function ready() {
+      bulbs.forEach(b => { b.asked = false; b.on = 0; });
+      queue.length = litCount = songAt = taps = 0;
+      resetPinata();
+      setState('closed');
+      dropRibbons();
+      invite(1.2);
+      lastTouch = now;
+    }
+    // El listón cae desde arriba y se mece hasta quedar colgado
+    function dropRibbons() {
+      knot.visible = true;
+      if (!SHOT) gsap.fromTo(knot.scale, { x: 1.5, y: 0.2 }, { x: 1, y: 1, duration: 0.45, ease: 'back.out(2.2)' });
+      key.localToWorld(rootA.set(0.03, KNOT_Y, 0.07));
+      for (let i = 0; i < 9; i++) ribbonA.place(i, rootA.x + (i % 2) * 0.05, rootA.y - i * 0.02, 0.12 + i * 0.02);
+      ribbonA.place(9, 0.16, -0.68, 0.34);
+      for (let i = 0; i < 8; i++) ribbonB.place(i, rootA.x - 0.02 * i, rootA.y - i * 0.02, 0.12 + i * 0.015);
+      ribbonA.pins.clear();
+      ribbonA.pins.set(0, rootA);
+      ribbonB.pins.clear();
+      ribbonB.pins.set(0, rootB);
+      ropesOn = true;
+    }
+    $('#again').addEventListener('click', close);
+    hint.addEventListener('click', () => {
+      if (state === 'closed') autoPull();
+      else if (state === 'lights') { const i = bulbs.findIndex(b => !b.asked); if (i >= 0) ask(i); lastTouch = now; }
+      else if (state === 'pinata') whack();
+    });
+
+    const floorward = new THREE.Vector3();
+    // ── Simulación (paso fijo) ───────────────────────────────
+    function simulate() {
+      for (const [i, p] of NAILS) string.pins.set(i, box.localToWorld((string.pins.get(i) ?? new THREE.Vector3()).copy(p)));
+      floorward.copy(DOWN).multiplyScalar(fall.k).applyQuaternion(box.quaternion); // al girar la caja, los focos no cruzan las paredes
+      string.step(G, 0.992, 7, floorward);
+      for (const b of bulbs) {
+        // Cada foco es un péndulo que cuelga de su nodo
+        string.get(b.node, v1);
+        v2.copy(b.tip).sub(b.tipOld).multiplyScalar(0.985);
+        b.tipOld.copy(b.tip);
+        b.tip.add(v2);
+        b.tip.addScaledVector(floorward, G * 1.6);
+        v2.copy(b.tip).sub(v1).setLength(0.1);
+        b.tip.copy(v1).add(v2);
+      }
+      if (!ropesOn && state !== 'opening') return;
+      key.localToWorld(rootA.set(0.03, KNOT_Y, 0.07));
+      key.localToWorld(rootB.set(-0.045, KNOT_Y + 0.01, 0.1));
+      ribbonA.step(G, pull.on ? 0.985 : 0.979, 14);
+      ribbonB.step(G * 0.8, 0.984, 8);
+      if (state === 'closed') {
+        for (let i = 1; i < 8; i++) ribbonB.push(i, -0.00019, 0, 0.00002); // se abre hacia la izquierda
+        // No atraviesan la tapa
+        v2.set(0, 0, 1).applyQuaternion(box.quaternion);
+        for (const r of [ribbonA, ribbonB]) for (let i = 1; i < r.n; i++) {
+          r.get(i, v1);
+          if (v1.y < -1.02 + box.position.y) continue;
+          const over = 0.075 - v1.sub(box.position).dot(v2);
+          if (over > 0) for (let c = 0; c < 3; c++) { r.x[i * 3 + c] += v2.getComponent(c) * over; r.o[i * 3 + c] += v2.getComponent(c) * over * 0.5; }
+        }
+      }
+    }
+
+    // ── Interferencia ────────────────────────────────────────
+    // Copia el cuadro recién dibujado y lo vuelve a pintar con franjas corridas,
+    // cuadritos y los colores separados. Solo trabaja mientras bug.k > 0.
+    const film = new THREE.Scene(), eye = new THREE.Camera();
+    const noise = new THREE.ShaderMaterial({
+      depthTest: false, depthWrite: false, toneMapped: false,
+      uniforms: { uMap: { value: null as THREE.FramebufferTexture | null }, uK: { value: 0 }, uSeed: { value: 0 }, uPx: { value: 1 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: `
+        uniform sampler2D uMap; uniform float uK, uSeed, uPx; varying vec2 vUv;
+        float h(float n){ return fract(sin(n * 91.7 + uSeed * 12.9) * 43758.5); }
+        void main(){
+          vec2 p = vUv;
+          float band = floor(p.y * mix(7., 34., h(1.)));
+          float moved = step(1. - .34 * uK, h(band));
+          p.x = fract(p.x + moved * (h(band + 7.) - .5) * .34 * uK);
+          vec2 grid = vec2(textureSize(uMap, 0)) / (14. * uPx);
+          p = mix(p, (floor(p * grid) + .5) / grid, step(1. - .1 * uK, h(band + 31.)));
+          float s = (.005 + .012 * h(3.)) * uK;
+          vec3 c = vec3(texture2D(uMap, p + vec2(s, 0.)).r, texture2D(uMap, p).g, texture2D(uMap, p - vec2(s, 0.)).b);
+          gl_FragColor = vec4(c * (1. - .2 * uK * step(.5, fract(gl_FragCoord.y / (4. * uPx)))), 1.);
+        }`,
+    });
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), noise);
+    screen.frustumCulled = false;
+    film.add(screen);
+    function draw() {
+      renderer.render(scene, camera);
+      const u = noise.uniforms;
+      if (!bug.k) { u.uMap.value?.dispose(); u.uMap.value = null; return; }
+      const { width, height } = canvas;
+      if (u.uMap.value?.image.width !== width || u.uMap.value?.image.height !== height) {
+        u.uMap.value?.dispose();
+        u.uMap.value = new THREE.FramebufferTexture(width, height);
+        u.uMap.value.minFilter = u.uMap.value.magFilter = THREE.LinearFilter;
+      }
+      renderer.copyFramebufferToTexture(u.uMap.value!);
+      u.uK.value = Math.min(1.3, bug.k);
+      u.uSeed.value = Math.floor(now * 13) % 97;
+      u.uPx.value = dpr;
+      renderer.render(film, eye);
+    }
+
+    // ── Cuadro ───────────────────────────────────────────────
+    function render(dt: number) {
+      now += dt;
+      const ease = (k: number) => 1 - Math.exp(-dt * k);
+      updatePull();
+      tensionShown += (tension - tensionShown) * ease(tension > tensionShown ? 30 : 9);
+      if (state !== 'closed') tension = tensionShown = 0;
+
+      // Pose de la caja: resorte hacia una inclinación que sigue al puntero
+      tiltShown.x += (tilt.x - tiltShown.x) * ease(5);
+      tiltShown.y += (tilt.y - tiltShown.y) * ease(5);
+      const shut = 1 - look.door, idle = SHOT ? 0 : 1;
+      const calm = state === 'lights' || state === 'opening' || state === 'closing' ? 0.3 : 1; // quieta mientras prenden los focos
+      const follow = pull.on ? 0.2 : (0.34 + 0.16 * shut) * (0.35 + 0.65 * calm);
+      const drift = idle * calm * (turn.on || pull.on ? 0.3 : 0.6 + 0.4 * shut);
+      if (!turn.on) { const back = Math.exp(-dt * 0.55); turn.x *= back; turn.y *= back; } // regresa despacio
+      const goal = {
+        y: Math.sin(now * 0.9) * 0.018 * idle,
+        z: 0,
+        // Casi nunca de frente: se mece sola, sigue al cursor y se deja girar.
+        rx: clamp(tiltShown.y * follow * 0.6 + Math.sin(now * 0.47) * 0.1 * drift + turn.x, -0.62, 0.62),
+        ry: clamp(tiltShown.x * follow + Math.sin(now * 0.58) * 0.3 * drift + turn.y, -0.9, 0.9),
+        rz: 0,
+      };
+      if (SHOT) { goal.ry = -0.32; goal.rx = 0.1; }
+      const h = Math.min(dt, 1 / 40);
+      for (const k of ['y', 'z', 'rx', 'ry', 'rz'] as const) {
+        poseV[k] += ((goal[k] - pose[k]) * 90 - poseV[k] * 9) * h;
+        pose[k] += poseV[k] * h;
+      }
+      const shake = tensionShown ** 2 * 0.012;
+      box.position.set(rand(-shake, shake), pose.y - tensionShown * 0.05, pose.z);
+      box.rotation.set(pose.rx + tensionShown * 0.07, pose.ry, pose.rz);
+
+      const ajar = Math.max(tensionShown, SHOT ? 0.22 : 0) * 0.2;
+      doorL.rotation.y = -(ajar + look.door * (OPEN - ajar));
+      doorR.rotation.y = -doorL.rotation.y;
+      if (state === 'closed') {
+        // La llave cede hacia el dedo antes de soltarse
+        const k = tensionShown;
+        ribbonA.get(8, v1).y -= KNOT_Y;
+        if (pull.on === 'key') v1.copy(pull.at);
+        const l = Math.hypot(v1.x, v1.y) || 1;
+        key.position.set((v1.x / l) * k * 0.07 + rand(-shake, shake), (v1.y / l) * k * 0.07 + rand(-shake, shake), k * 0.16);
+        key.rotation.set(0, 0, rand(-shake, shake) * 1.5);
+      }
+      bone.bumpScale = 1.1 * key.scale.x ** 2; // la veta se encoge junto con la llave
+      box.updateMatrixWorld(true);
+
+      acc = Math.min(acc + dt, 0.1);
+      while (acc >= STEP) { simulate(); acc -= STEP; }
+
+      // Luz de la unión
+      const leak = Math.max(look.leak, tensionShown * 0.9, SHOT ? 0.62 : 0);
+      seam.material.uniforms.uK.value = leak * (1 - look.door);
+      seam.visible = leak > 0.01 && look.door < 0.9;
+      inner.material.opacity = clamp(leak * 1.4, 0, 1) * (1 - look.door);
+      inner.visible = inner.material.opacity > 0.01;
+      flash.material.opacity = look.flash * 0.5;
+      flash.visible = look.flash > 0.01;
+      sun.intensity = SUN * look.sun;
+      sky.material.uniforms.uWarm.value = look.warm * 0.34 + look.flash * 0.3;
+
+      // Focos y cable
+      let glow = 0;
+      bulbs.forEach((b, i) => {
+        string.get(b.node, v1);
+        b.group.visible = look.door > 0.01;
+        b.group.position.copy(v1);
+        b.group.quaternion.setFromUnitVectors(DOWN, v2.copy(b.tip).sub(v1).normalize());
+        b.world.copy(v1).addScaledVector(v2, 0.07);
+        // Mientras nadie toca, los apagados parpadean para llamar la atención
+        const call = state === 'lights' && !b.asked && now - lastTouch > 2.4 ? 0.1 * Math.max(0, Math.sin(now * 3.2 - i * 0.55)) : 0;
+        const on = Math.max(b.on, call);
+        b.glass.emissiveIntensity = on * 1.25;
+        b.glass.clearcoat = Math.max(0.1, 1 - on); // el barniz le comía la luz al contorno
+        // Los brillos van delante del vidrio; si lo cruzan, se marca el corte.
+        b.halo.position.copy(b.world).addScaledVector(FRONT, 0.046);
+        b.core.position.copy(b.world).addScaledVector(FRONT, 0.05);
+        b.halo.material.opacity = Math.min(1, on * 0.36);
+        b.core.material.opacity = Math.min(1, on * 0.55);
+        b.halo.scale.setScalar(0.66 + on * 0.18);
+        b.halo.visible = b.core.visible = on > 0.005;
+        lit.uF.value[i].set(b.world.x, b.world.y, b.world.z, on * 1.05);
+        glow += b.on;
+        v3.copy(b.world).project(camera);
+        b.sx = (v3.x * 0.5 + 0.5) * W;
+        b.sy = (0.5 - v3.y * 0.5) * H;
+      });
+      doorGlow.forEach(p => { p.intensity = (glow / N) * 1.9; });
+      for (let i = 0; i < NODES - 1; i++) {
+        string.get(i, v1);
+        string.get(i + 1, v2);
+        v3.copy(v2).sub(v1);
+        const l = v3.length() || 1e-6;
+        q1.setFromUnitVectors(UP, v3.divideScalar(l));
+        wire.setMatrixAt(i, m1.compose(v1.add(v2).multiplyScalar(0.5), q1, v3.set(1, l * 1.04, 1)));
+      }
+      wire.visible = look.door > 0.01;
+      wire.instanceMatrix.needsUpdate = true;
+
+      // Listón y etiqueta
+      const ropes = ropesOn || state === 'opening';
+      tailA.mesh.visible = tailB.mesh.visible = tag.visible = ropes;
+      if (ropes) {
+        tailA.update(ribbonA, now);
+        tailB.update(ribbonB, now);
+        ribbonA.get(8, tag.position);
+        const up = v1.copy(tag.position).sub(ribbonA.get(9, v2)).normalize();
+        // Cerrada, la etiqueta se recarga en la tapa; suelta, mira a la cámara.
+        v3.copy(FRONT);
+        if (state === 'closed') v3.applyQuaternion(box.quaternion);
+        tagFace.lerp(v3, SHOT ? 1 : ease(10)).normalize();
+        const right = v2.crossVectors(up, tagFace).normalize();
+        tag.quaternion.setFromRotationMatrix(m1.makeBasis(right, up, v3.crossVectors(right, up)));
+        tag.position.addScaledVector(v3, 0.012);
+      }
+
+      sway.v += (-sway.a * 26 - sway.v * 1.5) * Math.min(dt, 0.04);
+      sway.a += sway.v * Math.min(dt, 0.04);
+      picture.rotation.z = sway.a;
+
+      updatePinata(Math.min(dt, 0.04));
+      updateGlow();
+      sparks.update(Math.min(dt, 0.05), now);
+      bokeh.uT.value = now;
+      bokeh.uOn.value = look.far;
+
+      // Focos pendientes: uno a uno, para que se oiga la melodía
+      if (queue.length && now - lastLit > 0.16) light(queue.shift()!);
+      // Si dejan de tocar, se van prendiendo solos
+      if (state === 'lights' && now - lastTouch > 8 && now - lastLit > 0.5) {
+        const left = bulbs.map((b, i) => (b.asked ? -1 : i)).filter(i => i >= 0);
+        if (left.length) ask(left[0]);
+      }
+      // Tironcito para invitar a jalar
+      if (state === 'closed' && ropesOn && !pull.on && !auto.on && now - lastTouch > 4.2) {
+        lastTouch = now;
+        nudge();
+      }
+
+      const px = tiltShown.x * 0.16 * look.door, py = -tiltShown.y * 0.1 * look.door;
+      camera.position.set(px, cam.y + py + 0.05 * look.door, cam.d);
+      camera.lookAt(0, cam.y, 0);
+      camera.setViewOffset(W, H, cam.ox, cam.oy, W, H);
+      camera.updateMatrixWorld();
+      draw();
+    }
+    let acc = 0;
+
+    resize();
+    box.updateMatrixWorld(true);
+
+    // Compila todos los materiales de una vez y sin congelar la página, también
+    // los de piezas que salen después: así no hay tirones a medio recorrido.
+    {
+      const later: THREE.Object3D[] = [];
+      scene.traverse(o => { if (!o.visible) { later.push(o); o.visible = true; } });
+      await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(film, eye)]);
+      later.forEach(o => { o.visible = false; });
+    }
+
+    if (SHOT) {
+      look.far = 0.85;
+      setState('closed');
+      dropRibbons();
+      for (let i = 0; i < 900; i++) render(1 / 60);
+      html.dataset.ready = '1';
+      return;
+    }
+
+    // Si el equipo no da, baja la resolución antes que los cuadros. Mide por
+    // bloques y descarta el arranque, que siempre trae tirones.
+    let frames = 0, spent = -1;
+    const tick = (_: number, ms: number) => {
+      const dt = Math.min(ms / 1000, 0.1);
+      spent += dt;
+      if (spent > 0) frames++;
+      if (spent > 1) {
+        if (frames < 44 && dpr > 1) { dpr = Math.max(1, dpr * 0.78); sharpen(); }
+        frames = spent = 0;
+      }
+      render(dt);
+    };
+    render(1 / 60);
+    setState('closed'); // aparece sobre el símbolo
+    gsap.ticker.add(tick);
+    gsap.delayedCall(0.55, () => { dropRibbons(); lastTouch = now; });
+    invite(1.7);
+
+    if (import.meta.env.DEV) (window as any).__card = {
+      look, cam, pose, bulbs, string, ribbonA, lit, bokeh, open, celebrate, autoPull, pin, whack, sparks, bug, fall, bare, term,
+      picture, sway, turn, box, askAll: () => bulbs.forEach((_, i) => ask(i)),
+      draw: () => renderer.render(scene, camera),
+      get state() { return state; }, get dpr() { return dpr; }, get tension() { return tensionShown; },
+      unit: () => H / (2 * cam.d * TAN),
+      tagAt: () => { ribbonA.get(9, v1).project(camera); return [(v1.x * 0.5 + 0.5) * W, (0.5 - v1.y * 0.5) * H]; },
+    };
+  }
+</script>
+</html>

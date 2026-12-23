@@ -1,0 +1,214 @@
+// Pinta los cuadros que cuelgan dentro de la caja de /fiestas/ y los guarda en
+// public/fiestas/cuadro-<slug>.webp. Cada escena se dibuja con formas simples y
+// luego se repinta a pinceladas, de brocha gorda a pincel fino, con relieve.
+//
+//   node scripts/fiestas-cuadros.mjs              todos
+//   node scripts/fiestas-cuadros.mjs pierusa      solo ese
+//
+// Para un cliente nuevo, agrega su escena en ESCENAS con el mismo slug.
+import { spawn } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '../public/fiestas');
+
+// ── Esto corre dentro de Chrome ──────────────────────────────
+function taller() {
+  const W = 960, H = 640;
+  let seed = 7;
+  const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const rand = (a, b) => a + R() * (b - a);
+  const lienzo = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', { willReadFrequently: true }); };
+
+  // Formas
+  const fondo = (g, stops, y0 = 0, y1 = H) => { const l = g.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => l.addColorStop(o, c)); g.fillStyle = l; g.fillRect(0, y0, W, y1 - y0); };
+  const poli = (g, c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); };
+  const caja = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const disco = (g, c, x, y, r, ry = r) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, ry, 0, 0, 7); g.fill(); };
+  const luz = (g, c, x, y, r, a = 1) => { const l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, c); l.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; g.fillStyle = l; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; };
+  const estrellas = (g, n, y1) => { for (let i = 0; i < n; i++) disco(g, ['#fff3d6', '#cfd8ff', '#ffe0a0'][i % 3], rand(0, W), rand(0, y1), rand(1.6, 4)); };
+  const lomas = (g, c, y, amp, k, f = 0) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 8) g.lineTo(x, y + Math.sin(x * k + f) * amp + Math.sin(x * k * 2.7 + f * 2) * amp * 0.35); g.lineTo(W, H); g.fill(); };
+  const pino = (g, x, y, h, c, nieve) => { for (let i = 0; i < 4; i++) { const w = h * (0.13 + i * 0.075), t = y - h + (h * i) / 4.6; poli(g, c, [x, t], [x + w, t + h * 0.36], [x - w, t + h * 0.36]); if (nieve) poli(g, nieve, [x, t], [x + w * 0.42, t + h * 0.16], [x + w * 0.1, t + h * 0.13], [x - w * 0.4, t + h * 0.17]); } };
+  const cruz = (g, x, y, r, c = '#fff6dc') => { luz(g, 'rgba(255,226,150,.9)', x, y, r * 2.6, 0.9); poli(g, c, [x, y - r * 1.5], [x + r * 0.16, y - r * 0.16], [x + r, y], [x + r * 0.16, y + r * 0.16], [x, y + r * 1.5], [x - r * 0.16, y + r * 0.16], [x - r, y], [x - r * 0.16, y - r * 0.16]); };
+
+  const ESCENAS = {
+    // Agaves bajo la luna de Oaxaca
+    'tierra-mistica'(g) {
+      fondo(g, [[0, '#101736'], [0.45, '#3a2560'], [0.72, '#b2543a'], [1, '#e79a4a']], 0, 430);
+      estrellas(g, 46, 220);
+      luz(g, 'rgba(255,220,150,.8)', 690, 150, 230, 0.7);
+      disco(g, '#ffe9b8', 690, 150, 66); disco(g, '#f3cf8d', 672, 138, 15); disco(g, '#f3cf8d', 708, 170, 20); disco(g, '#f3cf8d', 712, 128, 9);
+      lomas(g, '#4a2a5c', 345, 42, 0.008, 1); lomas(g, '#5f2c3f', 400, 26, 0.012, 3); lomas(g, '#7a3b26', 455, 14, 0.01, 0);
+      for (let f = 0; f < 5; f++) for (let i = 0; i < 9 + f; i++) { const x = (i + 0.5 * (f % 2)) * (W / (8 + f * 0.2)) - 20, y = 452 + f * 17, s = 15 + f * 6; for (let k = 0; k < 7; k++) { const a = Math.PI + (k + 0.5) / 7 * Math.PI; poli(g, k % 2 ? '#3d7a74' : '#2c5a62', [x - s * 0.13, y], [x + Math.cos(a) * s, y + Math.sin(a) * s], [x + s * 0.13, y]); } }
+      const agave = (x, y, s) => { for (let v = 0; v < 2; v++) for (let k = 0; k < 13 - v * 4; k++) { const n = 13 - v * 4, a = Math.PI * 1.02 + (k / (n - 1)) * Math.PI * 0.96, l = s * (v ? 0.78 : 1) * (0.86 + 0.2 * Math.sin(k * 2.1)); const px = -Math.sin(a), py = Math.cos(a), mx = x + Math.cos(a) * l * 0.42, my = y + Math.sin(a) * l * 0.42, w = s * 0.085; poli(g, ['#2f7f78', '#3f9c8b', '#276a70'][k % 3], [x - px * w * 0.6, y - py * w * 0.6], [mx - px * w, my - py * w], [x + Math.cos(a) * l, y + Math.sin(a) * l], [mx + px * w, my + py * w], [x + px * w * 0.6, y + py * w * 0.6]); poli(g, '#9fdcc0', [mx - px * w, my - py * w], [x + Math.cos(a) * l, y + Math.sin(a) * l], [mx - px * w * 0.45, my - py * w * 0.45]); } };
+      agave(250, 610, 235); agave(800, 640, 175);
+    },
+    // Una planta industrial al atardecer
+    'pierusa'(g) {
+      fondo(g, [[0, '#2b3a78'], [0.35, '#8a4a80'], [0.62, '#ee7b3f'], [0.8, '#ffc45e'], [1, '#ffdf96']], 0, 470);
+      for (let i = 0; i < 16; i++) disco(g, ['#f0935a', '#a65a86', '#ffb66b', '#6a4a8c'][i % 4], rand(0, W), rand(50, 270), rand(70, 170), rand(8, 20));
+      luz(g, 'rgba(255,236,170,1)', 560, 385, 260, 0.9); disco(g, '#fff6cf', 560, 385, 46);
+      lomas(g, '#6c4270', 432, 20, 0.007, 2);
+      const torre = (x, w, y, c, l) => { caja(g, c, x, y, w, 520 - y); caja(g, l, x + w * 0.72, y, w * 0.28, 520 - y); for (let k = y + 26; k < 500; k += 46) caja(g, '#2a1c3c', x - 7, k, w + 14, 6); };
+      torre(120, 40, 120, '#3b2950', '#ff9d55'); torre(196, 26, 205, '#46305c', '#ffb066'); torre(262, 54, 165, '#33244a', '#ff9d55');
+      torre(400, 30, 235, '#412c57', '#ffb066'); torre(690, 46, 140, '#33244a', '#e87f4c'); torre(766, 28, 220, '#46305c', '#ff9d55'); torre(846, 40, 180, '#3b2950', '#e87f4c');
+      for (const [x, y] of [[140, 112], [712, 132]]) for (let i = 0; i < 9; i++) disco(g, ['#d99aa0', '#b77a9a', '#f0b48a'][i % 3], x + i * 20 + rand(-5, 5), y - i * 11, 14 + i * 4.5, 10 + i * 3);
+      for (const [x, r] of [[350, 46], [470, 38], [620, 44]]) { disco(g, '#4b3462', x, 490, r); disco(g, '#ff9d55', x + r * 0.35, 478, r * 0.42, r * 0.6); }
+      caja(g, '#2a1c3c', 0, 500, W, 30);
+      for (const y of [330, 372, 440]) caja(g, '#2a1c3c', 120, y, 330, 8); caja(g, '#2a1c3c', 690, 320, 190, 8); caja(g, '#2a1c3c', 690, 400, 190, 8);
+      for (let i = 0; i < 80; i++) { const x = R() < 0.55 ? rand(110, 460) : rand(680, 900), y = rand(215, 505); disco(g, i % 4 ? '#ffe08a' : '#9ff0d0', x, y, rand(3, 5.5)); }
+      fondo(g, [[0, '#4a2c52'], [1, '#1d1530']], 530, H);
+      for (let i = 0; i < 60; i++) { const x = 560 + rand(-1, 1) * 130, y = rand(535, 630); caja(g, i % 2 ? '#ffb45e' : '#ffe09a', x, y, rand(24, 80), 4); }
+    },
+    // La casa ya encendida, esperando a la familia
+    'maxxum'(g) {
+      fondo(g, [[0, '#131c44'], [0.55, '#4a3b7a'], [1, '#d88a6a']], 0, 440);
+      estrellas(g, 34, 200); cruz(g, 170, 96, 26);
+      lomas(g, '#2d2a55', 385, 22, 0.009, 1);
+      for (const [x, h] of [[52, 250], [120, 190], [872, 270], [932, 200]]) pino(g, x, 470, h, '#1c4a40');
+      caja(g, '#efe3cd', 250, 200, 440, 112); caja(g, '#cdbba0', 250, 298, 440, 14);
+      caja(g, '#a9683c', 220, 182, 500, 22);
+      caja(g, '#ffd27a', 282, 222, 170, 72); caja(g, '#ffc35c', 486, 222, 178, 72); for (const x of [366, 574]) caja(g, '#7a4a30', x, 222, 7, 72);
+      caja(g, '#e4d5ba', 180, 330, 620, 140); caja(g, '#a9683c', 160, 312, 660, 22);
+      caja(g, '#ffce70', 214, 350, 236, 112); caja(g, '#ffe3a0', 230, 368, 80, 94); caja(g, '#6a3a26', 480, 352, 74, 118); caja(g, '#ffc35c', 584, 350, 184, 112);
+      for (const x of [292, 370, 644, 706]) caja(g, '#7a4a30', x, 350, 7, 112);
+      pino(g, 412, 462, 96, '#1f6a4c'); for (let i = 0; i < 9; i++) disco(g, ['#ff6a5a', '#fff0b0', '#b794f4'][i % 3], 412 + rand(-22, 22), 392 + i * 7, 4.5);
+      for (let i = 0; i <= 30; i++) disco(g, ['#ffe08a', '#7ff0c0', '#d0a8ff'][i % 3], 166 + i * 21.6, 340 + Math.sin(i * 1.05) * 7, 5);
+      disco(g, '#2d7a58', 517, 390, 22); disco(g, '#6a3a26', 517, 390, 11); disco(g, '#e0483c', 517, 412, 6);
+      caja(g, '#c9b591', 0, 470, W, 26);
+      fondo(g, [[0, '#2a5a86'], [1, '#14244e']], 496, H);
+      for (let i = 0; i < 90; i++) { const x = rand(200, 780); caja(g, ['#ffcf73', '#ffb35a', '#6fb4c8'][i % 3], x, rand(500, 626), rand(30, 100), 5); }
+    },
+    // El instituto al anochecer
+    'iscytec'(g) {
+      fondo(g, [[0, '#0e1f55'], [0.6, '#34549a'], [1, '#f0a868']], 0, 450);
+      estrellas(g, 34, 210); cruz(g, 742, 92, 28);
+      lomas(g, '#22386e', 400, 18, 0.008, 2);
+      poli(g, '#e9dcc0', [230, 230], [480, 128], [730, 230]); poli(g, '#c7b48e', [286, 222], [480, 146], [674, 222]);
+      disco(g, '#f7b51c', 480, 194, 25); disco(g, '#173a86', 480, 194, 17);
+      caja(g, '#f2e7cf', 216, 230, 528, 24);
+      caja(g, '#dccba6', 110, 270, 740, 190); caja(g, '#f2e7cf', 100, 254, 760, 20); caja(g, '#b98f58', 236, 254, 488, 206);
+      for (const x of [140, 188, 742, 790]) for (const y of [290, 372]) { caja(g, '#ffd06a', x, y, 34, 58); caja(g, '#7a5a3a', x + 15, y, 4, 58); }
+      for (const x of [300, 372, 556, 628]) caja(g, '#ffcf66', x - 6, 286, 42, 150);
+      caja(g, '#fff0bb', 440, 296, 80, 164); caja(g, '#7a5a3a', 477, 296, 6, 164);
+      for (let i = 0; i < 7; i++) { const x = 238 + i * 78.5; caja(g, '#fbf3df', x, 254, 20, 206); caja(g, '#cdb98f', x + 14, 254, 6, 206); }
+      for (let i = 0; i < 4; i++) caja(g, i % 2 ? '#d3c39d' : '#efe2c4', 214 - i * 18, 460 + i * 13, 532 + i * 36, 13);
+      for (const [x, s] of [[52, 1], [906, 1.08]]) { caja(g, '#5a3d2c', x - 8, 380, 16, 120); for (let i = 0; i < 16; i++) disco(g, ['#2f7a55', '#245f4c', '#4f9a62'][i % 3], x + rand(-52, 52) * s, 340 + rand(-74, 46), rand(20, 38)); for (let i = 0; i < 16; i++) disco(g, i % 2 ? '#ffe08a' : '#d0a8ff', x + rand(-60, 60), 340 + rand(-80, 50), 4.5); }
+      fondo(g, [[0, '#3f7a56'], [1, '#17382f']], 512, H);
+      poli(g, '#ead6a8', [430, 512], [530, 512], [690, H], [270, H]);
+      for (const [x, y, s, c] of [[404, 560, 1, '#8a2f6a'], [448, 566, 0.94, '#f7b51c'], [580, 552, 0.9, '#1d4aa0']]) { caja(g, c, x - 12 * s, y - 34 * s, 24 * s, 42 * s); disco(g, '#5a3a2a', x, y - 46 * s, 11 * s); caja(g, '#1c2340', x - 10 * s, y + 6 * s, 8 * s, 30 * s); caja(g, '#1c2340', x + 2 * s, y + 6 * s, 8 * s, 30 * s); }
+    },
+    // La cumbre y la estrella del norte
+    'cumbre-norte'(g) {
+      fondo(g, [[0, '#0b1440'], [0.5, '#3a2f7c'], [0.8, '#c0688a'], [1, '#f5ab78']], 0, 540);
+      estrellas(g, 60, 260); cruz(g, 486, 84, 40);
+      poli(g, '#5a5596', [0, 470], [130, 300], [230, 380], [330, 270], [470, 470]); poli(g, '#5a5596', [520, 470], [690, 262], [790, 350], [880, 285], [W, 380], [W, 470]);
+      poli(g, '#3a3f7e', [180, 500], [486, 150], [800, 500]); poli(g, '#6d7cc0', [180, 500], [486, 150], [470, 300], [400, 500]);
+      poli(g, '#f6f3ff', [486, 150], [590, 268], [560, 262], [548, 300], [516, 262], [498, 306], [474, 268], [446, 312], [428, 270], [392, 282], [376, 276]);
+      poli(g, '#c3c8f0', [486, 150], [590, 268], [560, 262], [548, 300], [516, 262], [498, 306], [490, 230]);
+      lomas(g, '#a9b8e8', 478, 16, 0.009, 1); lomas(g, '#dfe6ff', 512, 14, 0.007, 3);
+      for (const [x, y, h] of [[60, 540, 190], [130, 560, 140], [210, 530, 110], [770, 540, 130], [842, 565, 200], [922, 550, 160]]) pino(g, x, y, h, '#1d4a4c', '#e8f0ff');
+      luz(g, 'rgba(255,190,90,.9)', 520, 520, 130, 0.8);
+      caja(g, '#7a4630', 466, 490, 112, 62); poli(g, '#f4f4ff', [448, 494], [522, 436], [596, 494]); poli(g, '#5c3324', [474, 494], [522, 456], [570, 494]);
+      caja(g, '#ffd77c', 484, 508, 28, 26); caja(g, '#ffd77c', 538, 504, 26, 48); caja(g, '#5c3324', 560, 444, 12, 30);
+      for (let i = 0; i < 6; i++) disco(g, '#cdbfe6', 568 + i * 7, 436 - i * 15, 7 + i * 2.4);
+      for (let i = 0; i < 26; i++) caja(g, i % 2 ? '#ffd9a0' : '#b8c6f2', rand(380, 680), rand(560, 630), rand(30, 90), 5);
+    },
+    // Nochebuenas: el cuadro de las tarjetas sin empresa
+    'nochebuena'(g) {
+      fondo(g, [[0, '#2a1450'], [0.6, '#46246e'], [1, '#6a3a5c']], 0, 470); luz(g, 'rgba(255,190,110,.9)', 470, 240, 380, 0.6);
+      fondo(g, [[0, '#a3673a'], [1, '#5a3222']], 470, H);
+      disco(g, '#4a281e', 500, 560, 190, 28);
+      poli(g, '#0f8a66', [366, 400], [594, 400], [560, 566], [400, 566]); poli(g, '#4fd0a0', [382, 400], [430, 400], [440, 566], [410, 566]); caja(g, '#12a074', 352, 388, 256, 30); caja(g, '#f4d489', 372, 470, 210, 14);
+      const hoja = (x, y, a, l, w, c) => { const X = Math.cos(a), Y = Math.sin(a); poli(g, c, [x, y], [x + X * l * 0.45 - Y * w, y + Y * l * 0.45 + X * w], [x + X * l, y + Y * l], [x + X * l * 0.45 + Y * w, y + Y * l * 0.45 - X * w]); };
+      const flor = (x, y, s) => { for (let k = 0; k < 7; k++) hoja(x, y, k * 0.9 + 0.3, s * 1.18, s * 0.26, k % 2 ? '#1f6a4a' : '#2f8a5c'); for (let k = 0; k < 8; k++) { hoja(x, y, k * 0.785, s, s * 0.24, k % 2 ? '#c3202f' : '#e0333a'); hoja(x, y, k * 0.785, s * 0.9, s * 0.07, '#ff7a66'); } for (let k = 0; k < 6; k++) hoja(x, y, k * 1.047 + 0.4, s * 0.55, s * 0.17, '#f2524a'); for (let k = 0; k < 7; k++) disco(g, k % 2 ? '#ffd24a' : '#c8e06a', x + Math.cos(k) * s * 0.1, y + Math.sin(k) * s * 0.1, s * 0.06); };
+      flor(340, 330, 112); flor(622, 318, 118); flor(400, 190, 98); flor(560, 172, 96); flor(480, 290, 138);
+      caja(g, '#f6ecd0', 742, 372, 46, 150); caja(g, '#d9c69a', 776, 372, 12, 150); luz(g, 'rgba(255,200,100,1)', 765, 330, 170, 1); poli(g, '#ffe9a0', [765, 292], [780, 340], [765, 366], [750, 340]);
+      for (const [x, y, c] of [[190, 540, '#e8892f'], [250, 560, '#f0a03c'], [216, 508, '#f5ae4a']]) { disco(g, c, x, y, 34); disco(g, '#ffd58a', x - 10, y - 12, 9); }
+    },
+  };
+
+  // ── Óleo ──
+  function oleo(ref) {
+    const src = ref.getImageData(0, 0, W, H).data, out = lienzo(), relieve = lienzo();
+    out.fillStyle = '#4a3326'; out.fillRect(0, 0, W, H);
+    relieve.fillStyle = '#808080'; relieve.fillRect(0, 0, W, H);
+    for (const [size, tol, step] of [[34, 0, 0.55], [17, 20, 0.5], [9, 26, 0.55], [4.5, 34, 0.7]]) {
+      // Referencia desenfocada al tamaño del pincel
+      const soft = lienzo(); soft.filter = `blur(${size * 0.32}px)`; soft.drawImage(ref.canvas, 0, 0);
+      const s = soft.getImageData(0, 0, W, H).data, now = out.getImageData(0, 0, W, H).data;
+      const L = (x, y) => { const i = (Math.min(H - 1, Math.max(0, y | 0)) * W + Math.min(W - 1, Math.max(0, x | 0))) * 4; return s[i] * 0.3 + s[i + 1] * 0.59 + s[i + 2] * 0.11; };
+      const pts = [];
+      for (let y = 0; y < H; y += size * step) for (let x = 0; x < W; x += size * step) pts.push([x + rand(-0.5, 0.5) * size, y + rand(-0.5, 0.5) * size]);
+      pts.sort(() => R() - 0.5);
+      for (const [x, y] of pts) {
+        const i = (Math.min(H - 1, Math.max(0, y | 0)) * W + Math.min(W - 1, Math.max(0, x | 0))) * 4;
+        const d = Math.hypot(s[i] - now[i], s[i + 1] - now[i + 1], s[i + 2] - now[i + 2]);
+        if (d < tol) continue;
+        const e = size * 0.5, gx = L(x + e, y) - L(x - e, y), gy = L(x, y + e) - L(x, y - e);
+        const flat = Math.hypot(gx, gy) < 7;
+        const a = flat ? Math.sin(x * 0.006 + 1) * 0.5 + Math.cos(y * 0.009) * 0.45 + rand(-0.25, 0.25) : Math.atan2(gx, -gy) + rand(-0.12, 0.12);
+        const len = size * (flat ? rand(1.5, 2.6) : rand(1, 1.9)), hairs = Math.max(3, Math.round(size / 2)), t = rand(-13, 13);
+        out.save(); relieve.save();
+        for (const g of [out, relieve]) { g.translate(x, y); g.rotate(a); g.lineCap = 'round'; }
+        const bend = rand(-0.18, 0.18) * size;
+        for (let h = 0; h < hairs; h++) {
+          const o = ((h + 0.5) / hairs - 0.5) * size * 0.92, k = t + rand(-15, 15), l = len * rand(0.78, 1) / 2;
+          for (const [g, c] of [[out, `rgb(${s[i] + k + 4},${s[i + 1] + k},${s[i + 2] + k - 3})`], [relieve, `rgb(${Array(3).fill(Math.round(128 + rand(-60, 60) - Math.abs(o / size) * 90)).join()})`]]) {
+            g.strokeStyle = c; g.lineWidth = (size / hairs) * 1.6; g.beginPath(); g.moveTo(-l, o); g.quadraticCurveTo(0, o + bend, l, o); g.stroke();
+          }
+        }
+        out.restore(); relieve.restore();
+      }
+    }
+    // Luz rasante sobre el relieve de la pintura
+    const im = out.getImageData(0, 0, W, H), p = im.data, r = relieve.getImageData(0, 0, W, H).data;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = (y * W + x) * 4, e = (r[i + 4 + W * 4] - r[i - 4 - W * 4]) * 0.17; for (let c = 0; c < 3; c++) p[i + c] = Math.min(255, Math.max(0, p[i + c] - e)); }
+    out.putImageData(im, 0, 0);
+    return out.canvas;
+  }
+  window.nombres = Object.keys(ESCENAS);
+  window.pinta = n => { seed = 7 + n.length * 97; const g = lienzo(); ESCENAS[n](g); const c = document.createElement('canvas'); c.width = 768; c.height = 512; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(oleo(g), 0, 0, 768, 512); return c.toDataURL('image/webp', 0.8).split(',')[1]; };
+}
+
+// ── Chrome headless ──────────────────────────────────────────
+const dir = await mkdtemp(join(tmpdir(), 'st-cuadros-'));
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+try {
+  const port = await new Promise((ok, no) => {
+    let log = '';
+    chrome.stderr.on('data', d => { log += d; const m = log.match(/ws:\/\/[^:]+:(\d+)/); if (m) ok(m[1]); });
+    chrome.on('exit', () => no(new Error(`Chrome no abrió:\n${log}`)));
+  });
+  const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
+  const ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise(ok => { ws.onopen = ok; });
+  let id = 0;
+  const run = expression => new Promise((ok, no) => {
+    const n = ++id;
+    ws.addEventListener('message', function on(m) {
+      const d = JSON.parse(m.data);
+      if (d.id !== n) return;
+      ws.removeEventListener('message', on);
+      const e = d.error ?? d.result.exceptionDetails;
+      e ? no(new Error(JSON.stringify(e).slice(0, 400))) : ok(d.result.result.value);
+    });
+    ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, returnByValue: true } }));
+  });
+  await run(`(${taller})()`);
+  const only = process.argv.slice(2);
+  for (const n of await run('nombres')) {
+    if (only.length && !only.includes(n)) continue;
+    const img = Buffer.from(await run(`pinta(${JSON.stringify(n)})`), 'base64');
+    await writeFile(join(OUT, `cuadro-${n}.webp`), img);
+    console.log(`cuadro-${n}.webp  ${(img.length / 1024).toFixed(0)} KB`);
+  }
+  ws.close();
+} finally {
+  chrome.kill();
+  await new Promise(r => setTimeout(r, 400));
+  await rm(dir, { recursive: true, force: true }).catch(() => {});
+}
