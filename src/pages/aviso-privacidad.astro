@@ -5,7 +5,7 @@ import { WHATSAPP, EMAIL } from '../data/projects';
 
 // Aviso de privacidad — LFPDPPP (México). El contenido vive en un arreglo
 // de secciones: cada una se numera sola y alimenta el índice lateral.
-const UPDATED = "Septiembre de 2026";
+const UPDATED = "Diciembre de 2026";
 
 type Block =
   | { p: string }
@@ -73,8 +73,8 @@ const sections: Section[] = [
     id: "cookies",
     title: "Cookies y tecnologías de rastreo",
     blocks: [
-      { p: "El sitio puede usar cookies y tecnologías similares para recordar preferencias y medir el uso de las páginas de forma estadística. Estas herramientas no recaban información que le identifique directamente." },
-      { p: "Usted puede deshabilitar o eliminar las cookies desde la configuración de su navegador. Algunas funciones del sitio podrían dejar de comportarse como se espera si lo hace." },
+      { p: "El sitio guarda en su navegador una clave al azar para medir de forma estadística las visitas: páginas y secciones vistas, tiempo de permanencia, enlaces abiertos, origen de la visita y tipo de dispositivo. Nos permite saber si alguien ya nos había visitado, pero no contiene su nombre ni sus datos de contacto. La medición es propia y no se comparte con redes de publicidad." },
+      { p: "Usted puede deshabilitar o eliminar las cookies desde la configuración de su navegador. La clave de medición se elimina al borrar los datos de este sitio en el navegador. Algunas funciones del sitio podrían dejar de comportarse como se espera si lo hace." },
     ],
   },
   {
@@ -482,6 +482,7 @@ const URL   = "https://staytruemx.com/aviso-privacidad";
 <script>
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import '../scripts/visitas';
 
   gsap.registerPlugin(ScrollTrigger);
   gsap.defaults({ ease: 'power3.out' });

@@ -9,6 +9,7 @@ import { WHATSAPP } from '../../data/projects';
 //   /fiestas/tierra-mistica/?para=Ana      de Stay True para Ana
 //   /fiestas/?para=Ana                     igual, sin empresa
 //   /fiestas/?para=Ana&de=Luis&msg=Hola    la que un cliente le regala a alguien
+//   /fiestas/?crear                        abre de una vez el formulario
 //   …&caja=corazon-rojo-rosa-hueso-papel   forma, tabla izquierda, tabla derecha, cuña y textura
 //
 // El nombre de la persona va en el enlace y no aquí: el repo es público.
@@ -128,7 +129,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
     @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url(/fiestas/inter-600.woff2) format("woff2"); }
 
     :focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 3px; }
-    h1:focus { outline: none; }
+    h1:focus, #sheet-title:focus { outline: none; }
 
     /* ── Versión plana ── */
     #scene, #symbol, #hint, #sound { display: none; }
@@ -242,6 +243,10 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
     }
     #links.is-gift #make:hover { background: #fff; }
     #links.is-gift #make svg { width: 22px; height: 22px; }
+
+    /* La puerta al sitio, para quien tenga curiosidad: sin invitar ni vender */
+    #site { display: inline-flex; align-items: center; min-height: 26px; margin-bottom: -8px; padding-inline: 10px; font-size: 13px; color: rgba(244, 241, 222, 0.62); transition: color 0.2s; }
+    #site:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 4px; }
 
     /* ── El botón y los dos enlaces ──
        Se mueven al tocarlos (.is-live, ver más abajo), con el cursor encima y,
@@ -491,6 +496,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
           <span>Ver otra vez</span>
         </button>
       </div>
+      <a id="site" href="/">staytruemx.com</a>
     </section>
 
     <div id="term" aria-hidden="true" hidden><pre></pre></div>
@@ -1004,13 +1010,16 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
     songAt = (songAt + 1) % SONG.length;
   };
 
+  // Con ?crear (así llega quien viene de la tarjeta de un cliente) se abre de una vez
+  // el formulario. Va después de la escena: abierto, resize() no la acomoda.
+  const invited = () => { if (query.has('crear')) $('#make').click(); };
   if (html.classList.contains('is-3d')) {
     start3D().catch(err => {
       console.error(err);
       html.classList.remove('is-3d', 'is-shot'); // sin WebGL: queda la versión plana
       delete html.dataset.state;
-    });
-  }
+    }).then(invited);
+  } else invited();
 
   async function start3D() {
     const SHOT = html.classList.contains('is-shot');

@@ -403,6 +403,7 @@ const URL   = "https://staytruemx.com/proyectos";
 <script>
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import '../scripts/visitas';
 
   gsap.registerPlugin(ScrollTrigger);
   gsap.defaults({ ease: 'power3.out' });
@@ -556,15 +557,18 @@ const URL   = "https://staytruemx.com/proyectos";
         gsap.killTweensOf(state);
         dragging = true; moved = 0; velocity = 0;
         lastX = e.clientX; lastT = performance.now();
-        viewport.setPointerCapture(e.pointerId);
         viewport.classList.add('is-dragging');
       });
       viewport.addEventListener('pointermove', (e: PointerEvent) => {
         if (!dragging) return;
+        // Se soltó fuera del anillo antes de capturar el puntero.
+        if (e.buttons === 0) { endDrag(); return; }
         const now = performance.now();
         const dx  = e.clientX - lastX;
         const dt  = Math.max(1, now - lastT);
         moved += Math.abs(dx);
+        // Solo al arrastrar: capturado desde el inicio, el clic le llega al anillo y no a la carta.
+        if (moved > 6 && !viewport.hasPointerCapture(e.pointerId)) viewport.setPointerCapture(e.pointerId);
         const dRot = dx * degPerPx();
         state.rot += dRot;
         velocity = velocity * 0.6 + (dRot / dt) * 0.4;
