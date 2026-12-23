@@ -1,10 +1,16 @@
 ---
+import { Font, Image } from 'astro:assets';
 import '../styles/global.css';
-import { projects, WHATSAPP, EMAIL } from '../data/projects';
+import { projects, categories, urlLabel, WHATSAPP, EMAIL } from '../data/projects';
 
 // Full portfolio — the link we send straight to prospective clients.
 const shots = projects.filter(p => p.img);
 const portfolio = shots;
+
+const filters = [
+  { id: 'todos', label: "Todos", total: shots.length },
+  ...categories.map(c => ({ ...c, total: shots.filter(p => p.category === c.id).length })),
+];
 
 // Split per letter for the entrance wave; spaces stay as nbsp so the
 // inline-block spans don't collapse them.
@@ -13,7 +19,7 @@ const titleChars = 'Stay True'.split('').map(c => (c === ' ' ? ' ' : c));
 const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 const TITLE = "Portafolio — Stay True | Proyectos de desarrollo web y apps";
-const DESC  = "Proyectos reales de Stay True en producción: sistemas de gobierno, e-commerce, sitios inmobiliarios, portales editoriales y apps a medida en México.";
+const DESC  = "Proyectos reales de Stay True en producción: tiendas en línea, sistemas a medida, apps de escritorio y juegos, con experiencia en proyectos de gobierno.";
 const URL   = "https://staytruemx.com/proyectos";
 ---
 <!doctype html>
@@ -69,11 +75,9 @@ const URL   = "https://staytruemx.com/proyectos";
   <meta name="twitter:image:alt" content="Stay True — Portafolio de proyectos de desarrollo web y apps" />
 
   <!-- ── Performance ──────────────────────────────────────────── -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Yellowtail&display=swap" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Yellowtail&display=swap" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Yellowtail&display=swap" /></noscript>
+  <Font cssVariable="--astro-inter" preload />
+  <Font cssVariable="--astro-dm-serif" preload />
+  <Font cssVariable="--astro-yellowtail" preload />
 
   <!-- ── Structured data (JSON-LD) ────────────────────────────── -->
   <script type="application/ld+json" set:html={JSON.stringify({
@@ -104,7 +108,7 @@ const URL   = "https://staytruemx.com/proyectos";
           "name": p.name,
           "description": p.description,
           ...(p.url ? { "url": p.url } : {}),
-          ...(p.img ? { "image": `https://staytruemx.com${p.img}` } : {}),
+          ...(p.img ? { "image": `https://staytruemx.com${p.img.src}` } : {}),
           "creator": { "@id": "https://staytruemx.com/#studio" },
         },
       })),
@@ -169,13 +173,22 @@ const URL   = "https://staytruemx.com/proyectos";
        es el proyecto activo; su ficha aparece debajo.
   ══════════════════════════════════════ -->
   <section id="ring-stage" class="relative pb-20 lg:pb-24" aria-roledescription="carrusel" aria-label="Proyectos">
+    <!-- Filtros: también se abren por URL (?tipo=escritorio) -->
+    <div class="relative z-10 max-w-7xl mx-auto px-6 pt-8 flex flex-wrap gap-2" role="group" aria-label="Filtrar proyectos por tipo">
+      {filters.map(f => (
+        <button type="button" class="ring-filter" data-filter={f.id} aria-pressed={f.id === 'todos' ? 'true' : 'false'}>
+          {f.label} <span class="font-mono text-[10px] tabular-nums opacity-60">{f.total}</span>
+        </button>
+      ))}
+    </div>
+
     <div id="ring-viewport" class="ring-viewport" tabindex="0"
       aria-label="Anillo de proyectos. Usa las flechas izquierda y derecha para girarlo.">
       <div id="ring" class="ring">
         {shots.map((p, i) => (
           <a href={p.url ?? undefined} target="_blank" rel="noopener noreferrer"
-            class="ring-item" data-i={i} draggable="false" tabindex="-1"
-            aria-label={`${p.name} — visitar sitio`}>
+            class="ring-item" data-i={i} data-category={p.category} draggable="false" tabindex="-1"
+            aria-label={`${p.name} — ${urlLabel(p).toLowerCase()}`}>
             <div class="ring-face">
               <div class="flex items-center gap-1.5 px-3 py-2 border-b border-white/[0.06]">
                 <span class="w-2 h-2 rounded-full bg-red-400/50"></span>
@@ -183,10 +196,10 @@ const URL   = "https://staytruemx.com/proyectos";
                 <span class="w-2 h-2 rounded-full bg-accent/50"></span>
                 {p.url && <span class="ml-2 text-[10px] font-mono text-fg-muted truncate">{p.displayUrl ?? host(p.url)}</span>}
               </div>
-              <img
-                src={p.img}
+              <Image
+                src={p.img!}
                 alt={`Captura del sitio ${p.name}`}
-                width="1440" height="900"
+                widths={[360, 540, 720, 1080]} sizes="(min-width: 648px) 440px, 68vw" quality={80}
                 loading={i < 4 || i > shots.length - 4 ? "eager" : "lazy"}
                 decoding="async"
                 draggable="false"
@@ -209,7 +222,7 @@ const URL   = "https://staytruemx.com/proyectos";
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </button>
         <div class="font-mono text-xs tracking-[0.2em] text-fg-muted tabular-nums">
-          <span id="ring-count" class="text-accent">01</span> / {String(shots.length).padStart(2, '0')}
+          <span id="ring-count" class="text-accent">01</span> / <span id="ring-total">{String(shots.length).padStart(2, '0')}</span>
         </div>
         <button id="ring-next" type="button" aria-label="Proyecto siguiente"
           class="w-11 h-11 rounded-full flex items-center justify-center text-fg-muted hover:text-fg hover:bg-white/[0.05] transition-colors"
@@ -237,13 +250,22 @@ const URL   = "https://staytruemx.com/proyectos";
                   style="border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.03);">{tech}</span>
               ))}
             </div>
+            <div class="flex flex-wrap justify-center gap-3">
             {p.url && (
               <a href={p.url} target="_blank" rel="noopener noreferrer"
                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium text-canvas bg-accent hover:bg-accent-bright transition-colors">
-                Visitar sitio
+                {urlLabel(p)}
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
               </a>
             )}
+            {(p.app || p.store) && (
+              <a href={p.app ?? p.store} {...(p.app ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                class="inline-flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-fg hover:bg-white/[0.05] transition-colors"
+                style="box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);">
+                {p.app ? "Descargar app" : "Google Play"}
+              </a>
+            )}
+            </div>
           </article>
         ))}
       </div>
@@ -412,6 +434,8 @@ const URL   = "https://staytruemx.com/proyectos";
   // ── Anillo 3D de proyectos ─────────────────────────────────
   // Estado único: `rot` en grados. Todo (transform del anillo,
   // sombreado por carta, carta activa, ficha) se deriva de él.
+  // Las posiciones van sobre `shown`: los índices (en el orden del HTML)
+  // de los proyectos que deja pasar el filtro.
   {
     const viewport = document.getElementById('ring-viewport') as HTMLElement | null;
     const ring     = document.getElementById('ring') as HTMLElement | null;
@@ -420,9 +444,13 @@ const URL   = "https://staytruemx.com/proyectos";
       const shades = items.map(it => it.querySelector<HTMLElement>('.ring-shade')!);
       const infos  = Array.from(document.querySelectorAll<HTMLElement>('.ring-info'));
       const gotos  = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-goto]'));
+      const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
       const count  = document.getElementById('ring-count');
-      const N    = items.length;
-      const STEP = 360 / N;
+      const total  = document.getElementById('ring-total');
+      let shown = items.map((_, i) => i);
+      let N     = shown.length;
+      let STEP  = 360 / N;
+      const pad  = (n: number) => String(n).padStart(2, '0');
       const TILT = -7; // vemos el anillo un poco desde arriba
       const dur  = (s: number) => (reduceMotion ? 0 : s);
 
@@ -435,16 +463,18 @@ const URL   = "https://staytruemx.com/proyectos";
       const indexAt = (rot: number) => mod(Math.round(-rot / STEP), N);
 
       const layout = () => {
-        cardW  = items[0].offsetWidth;
-        // Radio para que las cartas casi se toquen, con 9 % de aire.
-        radius = (cardW / 2) / Math.tan(Math.PI / N) * 1.09;
-        items.forEach((it, i) => {
-          it.style.transform = `rotateY(${i * STEP}deg) translateZ(${radius}px)`;
+        cardW  = items[shown[0]].offsetWidth;
+        // Radio para que las cartas casi se toquen, con 9 % de aire. El
+        // mínimo es para 2 a 4 cartas: con 2 el radio exacto sería cero.
+        radius = Math.max((cardW / 2) / Math.tan(Math.PI / N) * 1.09, cardW * 0.8);
+        shown.forEach((i, pos) => {
+          items[i].style.transform = `rotateY(${pos * STEP}deg) translateZ(${radius}px)`;
         });
         render();
       };
 
-      const setActive = (i: number) => {
+      const setActive = (pos: number) => {
+        const i = shown[pos];
         if (i === active) return;
         const prev = active;
         active = i;
@@ -454,7 +484,7 @@ const URL   = "https://staytruemx.com/proyectos";
           it.tabIndex = k === i ? 0 : -1;
         });
         gotos.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
-        if (count) count.textContent = String(i + 1).padStart(2, '0');
+        if (count) count.textContent = pad(pos + 1);
 
         const next = infos[i];
         const old  = prev >= 0 ? infos[prev] : null;
@@ -463,6 +493,7 @@ const URL   = "https://staytruemx.com/proyectos";
           old.hidden = true;
           gsap.set(old, { clearProps: 'all' });
         }
+        else infos.forEach(el => { el.hidden = true; }); // carga inicial: el HTML trae la primera
         next.hidden = false;
         if (prev >= 0 && !reduceMotion) {
           gsap.fromTo(next.children,
@@ -474,9 +505,9 @@ const URL   = "https://staytruemx.com/proyectos";
       function render() {
         ring!.style.transform =
           `translateZ(${-radius}px) rotateX(${TILT}deg) rotateY(${state.rot}deg)`;
-        items.forEach((_, i) => {
+        shown.forEach((i, pos) => {
           // Ángulo de la carta respecto al frente, en [-180, 180].
-          const a = mod(i * STEP + state.rot + 180, 360) - 180;
+          const a = mod(pos * STEP + state.rot + 180, 360) - 180;
           const d = Math.abs(a) / 180; // 0 al frente, 1 atrás
           shades[i].style.opacity = String(Math.min(0.82, d * 1.5));
         });
@@ -488,10 +519,10 @@ const URL   = "https://staytruemx.com/proyectos";
         const target = Math.round(rot / STEP) * STEP;
         gsap.to(state, { rot: target, duration: dur(duration), ease: 'power3.out', onUpdate: render, overwrite: true });
       };
-      // Camino más corto hasta la carta i.
-      const goTo = (i: number) => {
+      // Camino más corto hasta la carta en la posición `pos`.
+      const goTo = (pos: number) => {
         const cur   = Math.round(-state.rot / STEP);
-        let delta   = mod(i - cur, N);
+        let delta   = mod(pos - cur, N);
         if (delta > N / 2) delta -= N;
         snapTo(-(cur + delta) * STEP, 0.7 + Math.abs(delta) * 0.06);
       };
@@ -556,7 +587,7 @@ const URL   = "https://staytruemx.com/proyectos";
         it.addEventListener('click', (e) => {
           if (moved > 6 || i !== active) {
             e.preventDefault();
-            if (moved <= 6) { stopAutoplay(); goTo(i); }
+            if (moved <= 6) { stopAutoplay(); goTo(shown.indexOf(i)); }
           }
         });
       });
@@ -582,12 +613,52 @@ const URL   = "https://staytruemx.com/proyectos";
       document.getElementById('ring-prev')?.addEventListener('click', () => { stopAutoplay(); step(-1); });
       gotos.forEach(b => b.addEventListener('click', () => {
         stopAutoplay();
-        goTo(Number(b.dataset.goto));
+        goTo(shown.indexOf(Number(b.dataset.goto)));
         viewport.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
       }));
 
+      // ── Filtro por tipo ──
+      // Rearma el anillo solo con las cartas visibles y vuelve a la primera.
+      const applyFilter = (id: string) => {
+        gsap.killTweensOf(state);
+        shown = items.flatMap((it, i) => (id === 'todos' || it.dataset.category === id ? [i] : []));
+        N    = shown.length;
+        STEP = 360 / N;
+        state.rot = 0;
+        items.forEach((it, i) => {
+          const pos = shown.indexOf(i);
+          it.hidden = pos < 0;
+          gotos[i].closest('li')!.hidden = pos < 0;
+          if (pos < 0) return;
+          it.querySelector('.ring-back span')!.textContent = pad(pos + 1);
+          gotos[i].querySelector('.ring-index-num')!.textContent = pad(pos + 1);
+        });
+        if (total) total.textContent = pad(N);
+        filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === id)));
+        layout();
+        // El proyecto activo puede ser el mismo en otra posición.
+        if (count) count.textContent = pad(1);
+      };
+      filters.forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.filter!;
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        stopAutoplay();
+        applyFilter(id);
+        const url = new URL(location.href);
+        if (id === 'todos') url.searchParams.delete('tipo');
+        else url.searchParams.set('tipo', id);
+        history.replaceState(null, '', url);
+        if (!reduceMotion) {
+          state.rot = 90;
+          render();
+          gsap.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: 0.5, overwrite: true });
+          gsap.to(state, { rot: 0, duration: 1.1, ease: 'expo.out', onUpdate: render });
+        }
+      }));
+
+      const tipo = new URLSearchParams(location.search).get('tipo');
       window.addEventListener('resize', layout);
-      layout();
+      applyFilter(filters.some(b => b.dataset.filter === tipo) ? tipo! : 'todos');
 
       // Entrada: el anillo llega girando una vuelta completa.
       if (!reduceMotion) {

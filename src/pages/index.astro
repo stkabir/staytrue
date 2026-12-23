@@ -1,6 +1,7 @@
 ---
+import { Font, Image } from 'astro:assets';
 import '../styles/global.css';
-import { projects, WHATSAPP, EMAIL, type Project } from '../data/projects';
+import { projects, urlLabel, WHATSAPP, EMAIL, type Project } from '../data/projects';
 
 const services = [
   {
@@ -39,12 +40,24 @@ const services = [
 ];
 
 // ── Projects live in src/data/projects.ts (shared with /proyectos) ──
-// `home` on each entry decides whether it lands in the cinema or only
-// on the full portfolio page.
+// `home` on each entry decides whether it shows here or only on the full
+// portfolio page; `category` decides in which block.
 type FeaturedProject = Project & { img: string; url: string; year: string; metric: string };
 // Proyectos entregados: derivado del portafolio — sube solo al añadir a projects.ts.
 const projectCount = projects.length;
-const featured     = projects.filter(p => p.home === 'featured') as FeaturedProject[];
+const onHome       = projects.filter(p => p.home === 'featured');
+const featured     = onHome.filter(p => p.category === 'sitios' || p.category === 'sistemas') as FeaturedProject[];
+
+// Desktop block: one window per app, `z` from back to front. Position and width in % of
+// the stage; the last app opens in front.
+const deskSpots = [
+  { l: 2.5, t: 38, w: 34, z: 3 },
+  { l: 50.5, t: 5, w: 46, z: 2 },
+  { l: 5, t: 6, w: 41, z: 1 },
+  { l: 27, t: 17, w: 51, z: 4 },
+];
+const apps  = onHome.filter(p => p.category === 'escritorio' && p.appShot && p.icon);
+const games = onHome.filter(p => p.category === 'juegos') as (Project & { url: string })[];
 
 // Names only — every one of these appears in the work above.
 const clients = [
@@ -62,7 +75,7 @@ const clients = [
 const metrics = [
   { value: 7,  suffix: "+",  label: "Años construyendo software",     sub: "Desde 2018" },
   { value: projectCount, suffix: "",   label: "Proyectos en producción",        sub: "Todos en línea" },
-  { value: 2,  suffix: "",   label: "Gobiernos como cliente",         sub: "Jalisco y CDMX" },
+  { value: 2,  suffix: "",   label: "Entidades con proyectos de gobierno", sub: "Jalisco y CDMX" },
   { value: 3,  suffix: "",   label: "Plataformas que cubrimos",       sub: "Web, móvil y escritorio" },
 ];
 
@@ -158,7 +171,7 @@ const faqs = [
   },
   {
     q: "¿Trabajan con empresas fuera de Cancún y Xalapa?",
-    a: "Sí. Trabajamos en remoto con clientes de todo México y hemos entregado proyectos para gobiernos estatales, hoteles de la Riviera Maya y empresas de otros estados. Las reuniones son por videollamada y puedes ver el avance cuando quieras.",
+    a: "Sí. Trabajamos en remoto con clientes de todo México y hemos entregado proyectos para hoteles de la Riviera Maya y empresas de otros estados. También tenemos experiencia en proyectos de gobierno en Jalisco y la Ciudad de México. Las reuniones son por videollamada y puedes ver el avance cuando quieras.",
   },
   {
     q: "¿Puedo ver el avance durante el desarrollo?",
@@ -235,12 +248,9 @@ const navItems = [
   <meta name="twitter:image:alt" content="Stay True — Desarrollo web, apps y software a medida en México" />
 
   <!-- ── Performance ──────────────────────────────────────────── -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Non-blocking font load (falls back to system-ui until ready) -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Yellowtail&display=swap" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Yellowtail&display=swap" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Yellowtail&display=swap" /></noscript>
+  <Font cssVariable="--astro-inter" preload />
+  <Font cssVariable="--astro-dm-serif" preload />
+  <Font cssVariable="--astro-yellowtail" preload />
 
   <!-- ── Structured data (JSON-LD) ────────────────────────────── -->
   <script type="application/ld+json" set:html={JSON.stringify({
@@ -424,7 +434,7 @@ const navItems = [
        1 · HOOK — HERO
   ══════════════════════════════════════ -->
   <section id="hero" class="relative min-h-screen flex items-center pt-16">
-    <canvas id="hero-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+    <canvas id="hero-canvas" class="opacity-0 absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
     <div class="relative max-w-7xl mx-auto px-6 py-24 lg:py-32 w-full">
       <div class="grid lg:grid-cols-2 gap-16 items-center">
 
@@ -660,7 +670,8 @@ const navItems = [
   <!-- ══════════════════════════════════════
        4 · JOURNEY — CINEMA DE PROYECTOS
        Signature moment: pinned horizontal scroll (lg+),
-       native swipe-snap on touch.
+       native swipe-snap on touch. Sitios y sistemas van aquí;
+       escritorio y juegos, en tarjetas más abajo.
   ══════════════════════════════════════ -->
   <section id="proyectos" class="relative">
 
@@ -673,8 +684,8 @@ const navItems = [
           Trabajo entregado<br/>en producción.
         </h2>
         <p class="text-lg text-fg-muted leading-relaxed">
-          Cada captura es del sitio real, tal como está hoy en línea. Hay sistemas de gobierno,
-          tiendas en línea y marcas de lujo, y todos siguen funcionando.
+          Cada captura es del sitio real, tal como está hoy en línea. También tenemos
+          experiencia en proyectos de gobierno en Jalisco y la Ciudad de México.
         </p>
       </div>
     </div>
@@ -712,11 +723,11 @@ const navItems = [
                   </span>
                 </div>
                 <div class="relative aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-0 overflow-hidden">
-                  <img
-                    src={p.img}
+                  <Image
+                    src={p.img!}
                     alt={`Captura del sitio ${p.name} — ${p.kind}`}
-                    width="1440" height="900"
-                    loading={i === 0 ? "eager" : "lazy"}
+                    widths={[480, 768, 1080, 1440]} sizes="(min-width: 1024px) 800px, 86vw" quality={80}
+                    loading="lazy"
                     decoding="async"
                     class="shot w-full h-full object-cover object-top"
                   />
@@ -784,6 +795,149 @@ const navItems = [
         ← Desliza para ver más →
       </p>
     </div>
+
+    <div class="max-w-7xl mx-auto px-6 pt-8 flex flex-wrap justify-center gap-x-8 gap-y-3">
+      {([["Ver sitios y tiendas", "sitios"], ["Ver sistemas y plataformas", "sistemas"]] as const).map(([label, tipo]) => (
+        <a href={`/proyectos?tipo=${tipo}`} class="text-sm font-medium text-accent hover:text-accent-bright transition-colors">
+          {label} <span aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+
+    <!-- ── Apps: escritorio interactivo ──
+         Cada ventana es la captura real de la app. La barra las trae al
+         frente; con mouse (lg+) también se arrastran. -->
+    <div id="escritorio" class="max-w-7xl mx-auto px-6 pt-24 lg:pt-32">
+      <div class="max-w-2xl mb-10 section-header">
+        <h2 class="text-4xl md:text-5xl font-semibold tracking-tight leading-tight mb-4 grad-heading">Programas para Windows.</h2>
+        <p class="text-lg text-fg-muted leading-relaxed">
+          Corren en tu equipo, fuera del navegador. Puedes descargarlos y probarlos hoy.
+        </p>
+      </div>
+
+      <div id="desk-stage" class="desk-stage">
+        <span class="desk-mark" aria-hidden="true"></span>
+        {apps.map((p, i) => {
+          const spot = deskSpots[i % deskSpots.length];
+          return (
+            <div class:list={["desk-win", i === apps.length - 1 && "is-active"]} data-app={i}
+              style={`--l: ${spot.l}%; --t: ${spot.t}%; --w: ${spot.w}%; z-index: ${spot.z};`}>
+              <Image src={p.appShot!} alt={`Ventana de ${p.name}`}
+                widths={[480, 768, 1080, 1280]} sizes="(min-width: 1024px) 640px, 92vw" quality={80}
+                loading="lazy" decoding="async" draggable="false"
+                class:list={["desk-shot", p.name === "Notame" && "desk-shot-loose"]} />
+            </div>
+          );
+        })}
+        <div class="desk-bar" role="group" aria-label="Elegir app">
+          {apps.map((p, i) => (
+            <button type="button" class="desk-icon" data-app={i} aria-label={p.name}
+              aria-pressed={i === apps.length - 1 ? 'true' : 'false'}>
+              <img src={p.icon} alt="" width="36" height="36" loading="lazy" decoding="async" draggable="false" />
+              <span class="hidden lg:inline">{p.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Todas las fichas ocupan la misma celda: cambiar de app no mueve la página -->
+      <div class="swap mt-8" aria-live="polite">
+        {apps.map((p, i) => (
+          <article class:list={["swap-item grid lg:grid-cols-[1.4fr_1fr] gap-6 lg:gap-16 items-start", i === apps.length - 1 && "is-active"]} data-app={i}>
+            <div>
+              <h3 class="font-serif text-3xl lg:text-4xl text-fg mb-3 leading-[1.05]">{p.name}</h3>
+              <p class="text-base text-fg-muted leading-relaxed">{p.description}</p>
+            </div>
+            <div class="lg:pt-2">
+              <p class="text-sm text-fg/75 mb-5">{p.stack.join(", ")}</p>
+              <div class="flex flex-wrap gap-3">
+                <a href={p.app} aria-label={`Descargar ${p.name} para Windows`}
+                  class="inline-flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-canvas bg-accent hover:bg-accent-bright transition-colors active:scale-[0.97]">
+                  Descargar app
+                </a>
+                {p.url && (
+                  <a href={p.url} target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-fg hover:bg-white/[0.05] transition-colors"
+                    style="box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);">
+                    {urlLabel(p)}
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <a href="/proyectos?tipo=escritorio"
+        class="inline-block mt-8 text-sm font-medium text-accent hover:text-accent-bright transition-colors">
+        Ver apps de escritorio <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <!-- ── Juegos: se juegan aquí mismo ──
+         "Jugar" es un enlace normal; con mouse (lg+) carga el juego en un
+         iframe dentro de la pantalla. Antes de eso no se pide nada. -->
+    <div id="juegos" class="max-w-7xl mx-auto px-6 pt-24 lg:pt-32">
+      <div class="mb-8 lg:flex lg:items-end lg:justify-between lg:gap-10">
+        <div class="max-w-2xl section-header">
+          <h2 class="text-4xl md:text-5xl font-semibold tracking-tight leading-tight mb-4 grad-heading">Juegos para abrir y jugar.</h2>
+          <p class="text-lg text-fg-muted leading-relaxed">
+            Corren directo en el navegador, sin instalar nada. Blasto también está en Google Play.
+          </p>
+        </div>
+        <div class="flex gap-2 mt-6 lg:mt-0 lg:pb-1" role="group" aria-label="Elegir juego">
+          {games.map((p, i) => (
+            <button type="button" class="ring-filter whitespace-nowrap" data-game={i} aria-pressed={i === 0 ? 'true' : 'false'}>{p.name}</button>
+          ))}
+        </div>
+      </div>
+
+      <div id="game-stage" class="game-stage">
+        {games.map((p, i) => (
+          <a href={p.url} target="_blank" rel="noopener noreferrer" data-game={i} data-name={p.name}
+            class:list={["game-cover", i === 0 && "is-active"]}>
+            <Image src={p.img!} alt="" widths={[480, 768, 1080, 1440]} sizes="(min-width: 1280px) 1232px, 96vw" quality={80}
+              loading="lazy" decoding="async" />
+            <span class="game-play">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+              Jugar {p.name}
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-6 lg:flex lg:items-start lg:justify-between lg:gap-16">
+        <div class="swap lg:max-w-2xl" aria-live="polite">
+          {games.map((p, i) => (
+            <article class:list={["swap-item", i === 0 && "is-active"]} data-game={i}>
+              <h3 class="sr-only">{p.name}</h3>
+              <p class="text-base text-fg-muted leading-relaxed mb-4">{p.description}</p>
+              <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+                <a href={p.url} target="_blank" rel="noopener noreferrer" class="text-accent hover:text-accent-bright transition-colors">
+                  Abrir {p.name} en su página <span aria-hidden="true">↗</span>
+                </a>
+                {p.store && (
+                  <a href={p.store} target="_blank" rel="noopener noreferrer" class="text-accent hover:text-accent-bright transition-colors">
+                    Google Play <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+        <div id="game-controls" class="hidden lg:flex gap-2 shrink-0 invisible">
+          <button type="button" id="game-full" class="ring-filter">Pantalla completa</button>
+          <button type="button" id="game-close" class="ring-filter">Cerrar juego</button>
+        </div>
+      </div>
+
+      <a href="/proyectos?tipo=juegos"
+        class="inline-block mt-8 text-sm font-medium text-accent hover:text-accent-bright transition-colors">
+        Ver juegos <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <noscript><style is:inline>.swap-item { grid-area: auto !important; visibility: visible !important; opacity: 1 !important; margin-bottom: 2.5rem; }</style></noscript>
 
     <!-- Full portfolio -->
     <div class="max-w-7xl mx-auto px-6 pt-16 lg:pt-20 pb-24 lg:pb-32">
@@ -1113,10 +1267,10 @@ const navItems = [
 <script>
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { Draggable } from 'gsap/Draggable';
   import Lenis from 'lenis';
-  import * as THREE from 'three';
 
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger, Draggable);
   gsap.defaults({ ease: 'power3.out', overwrite: 'auto' });
   ScrollTrigger.config({ ignoreMobileResize: true });
 
@@ -1181,6 +1335,13 @@ const navItems = [
     },
   });
 
+  // En lugar de `once: true`: si la página carga ya bajada (recargar, volver
+  // atrás), `once` destruye triggers mientras GSAP aún recorre su lista, y el
+  // error corta todo el script. Aquí se destruyen un tick después.
+  const retire = (...triggers: ScrollTrigger[]) => {
+    gsap.delayedCall(0, () => triggers.forEach(t => t.kill()));
+  };
+
   const mm = gsap.matchMedia();
 
   // ═══════════════ HERO ENTRANCE + COUNTERS ═══════════════
@@ -1231,7 +1392,7 @@ const navItems = [
         gsap.delayedCall(0.9, count);
         return;
       }
-      ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: count });
+      ScrollTrigger.create({ trigger: el, start: 'top 90%', onEnter: (self) => { retire(self); count(); } });
     };
     document.querySelectorAll<HTMLElement>('[data-counter]').forEach(el =>
       runCounter(el, parseInt(el.dataset.counter || '0', 10), el.dataset.prefix || '')
@@ -1261,7 +1422,7 @@ const navItems = [
       const words = header.querySelectorAll('h2 .split-word');
       const meta  = Array.from(header.children).filter(c => c.tagName !== 'H2');
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: header, start: 'top 85%', once: true },
+        scrollTrigger: { trigger: header, start: 'top 85%' },
       });
       tl.from(meta, { opacity: 0, y: 22, duration: 0.5, stagger: 0.07 });
       if (words.length) {
@@ -1278,16 +1439,20 @@ const navItems = [
       if (!els.length) return;
       gsap.set(els, from);
       ScrollTrigger.batch(els, {
-        start: 'top 88%', once: true,
-        onEnter: (batch) => gsap.to(batch, {
-          opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0,
-          duration: 0.7, ease: 'power3.out', stagger, overwrite: true,
-          onComplete: () => batch.forEach(el => { (el as HTMLElement).style.willChange = 'auto'; }),
-        }),
+        start: 'top 88%',
+        onEnter: (batch, triggers) => {
+          retire(...triggers);
+          gsap.to(batch, {
+            opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0,
+            duration: 0.7, ease: 'power3.out', stagger, overwrite: true,
+            onComplete: () => batch.forEach(el => { (el as HTMLElement).style.willChange = 'auto'; }),
+          });
+        },
       });
     };
 
     reveal('#servicios .card-spotlight',                 { opacity: 0, y: 56, rotateX: desktop ? -12 : 0, transformPerspective: 1000 });
+    reveal('#game-stage',                                { opacity: 0, y: 40 });
     reveal('#nosotros .card-spotlight:not(#bento-main)', { opacity: 0, y: 44, rotateY: desktop ? 5 : 0 });
     reveal('#bento-main',                                { opacity: 0, y: 40, scale: 0.94 });
     reveal('#stack .grid > div',                         { opacity: 0, y: 28, scale: 0.9 }, 0.05);
@@ -1298,8 +1463,9 @@ const navItems = [
     gsap.utils.toArray<HTMLElement>('.process-step').forEach((step, i) => {
       gsap.set(step, { opacity: 0, y: 40, scale: 0.97 });
       ScrollTrigger.create({
-        trigger: step, start: 'top 85%', once: true,
-        onEnter: () => {
+        trigger: step, start: 'top 85%',
+        onEnter: (self) => {
+          retire(self);
           gsap.to(step, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out', delay: i * 0.05 });
           gsap.to(step, {
             borderColor: 'rgba(16,185,129,0.3)',
@@ -1339,6 +1505,8 @@ const navItems = [
         pin: true,
         scrub: 0.8,
         anticipatePin: 1,
+        // Se mide primero: los reveals de más abajo necesitan contar su espacio.
+        refreshPriority: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           if (bar) gsap.set(bar, { scaleX: self.progress });
@@ -1375,6 +1543,104 @@ const navItems = [
   mm.add('(prefers-reduced-motion: reduce)', () => {
     gsap.set('.cinema-panel', { opacity: 1, scale: 1 });
   });
+
+  // ═══════════════ ESCRITORIO INTERACTIVO ═══════════════
+  {
+    const stage = document.getElementById('desk-stage');
+    const parts = Array.from(document.querySelectorAll<HTMLElement>('#escritorio [data-app]'));
+    const wins  = parts.filter(el => el.classList.contains('desk-win'));
+    let top = wins.length;
+
+    const openApp = (id: string) => {
+      parts.forEach(el => {
+        const on = el.dataset.app === id;
+        if (el.classList.contains('desk-icon')) el.setAttribute('aria-pressed', String(on));
+        else {
+          if (on && el.classList.contains('desk-win') && !el.classList.contains('is-active')) el.style.zIndex = String(++top);
+          el.classList.toggle('is-active', on);
+        }
+      });
+    };
+    document.querySelectorAll<HTMLElement>('.desk-icon').forEach(b =>
+      b.addEventListener('click', () => openApp(b.dataset.app!)));
+    wins.forEach(w => w.addEventListener('pointerdown', () => openApp(w.dataset.app!)));
+
+    // Arrastrar solo con mouse y pantalla ancha; en touch se usa la barra.
+    mm.add('(min-width: 1024px) and (hover: hover) and (pointer: fine)', () => {
+      const drags = Draggable.create(wins, { type: 'x,y', bounds: stage, zIndexBoost: false, cursor: 'grab', activeCursor: 'grabbing' });
+      const keepInside = () => drags.forEach(d => d.applyBounds());
+      window.addEventListener('resize', keepInside);
+      return () => {
+        window.removeEventListener('resize', keepInside);
+        drags.forEach(d => d.kill());
+        gsap.set(wins, { clearProps: 'transform,cursor,touchAction,userSelect' });
+      };
+    });
+
+    // Las ventanas se abren desde la barra, una sola vez. Se anima la captura
+    // y no la ventana, cuya posición es del arrastre.
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.desk-shot', {
+        opacity: 0, y: 140, scale: 0.7, duration: 0.8, ease: 'expo.out', stagger: 0.14,
+        scrollTrigger: { trigger: stage, start: 'top 65%' },
+      });
+    });
+  }
+
+  // ═══════════════ JUEGOS EN LA PÁGINA ═══════════════
+  {
+    const stage    = document.getElementById('game-stage')!;
+    const controls = document.getElementById('game-controls')!;
+    const parts    = Array.from(document.querySelectorAll<HTMLElement>('#juegos [data-game]'));
+    const inline   = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+    const covers   = parts.filter(p => p.classList.contains('game-cover'));
+    let frame: HTMLIFrameElement | null = null;
+
+    const closeGame = () => {
+      if (!frame) return;
+      if (document.fullscreenElement === stage) document.exitFullscreen();
+      frame.remove();
+      frame = null;
+      covers.forEach(c => { c.inert = false; });
+      controls.classList.add('invisible');
+    };
+
+    parts.forEach(el => {
+      if (el.tagName === 'BUTTON') el.addEventListener('click', () => {
+        if (el.getAttribute('aria-pressed') === 'true') return;
+        closeGame();
+        parts.forEach(p => {
+          const on = p.dataset.game === el.dataset.game;
+          if (p.tagName === 'BUTTON') p.setAttribute('aria-pressed', String(on));
+          else p.classList.toggle('is-active', on);
+        });
+      });
+      else if (el instanceof HTMLAnchorElement) el.addEventListener('click', (e) => {
+        // Celular, o Ctrl/Shift + clic: se abre en su propia página.
+        if (!inline.matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        frame = document.createElement('iframe');
+        frame.src = el.href;
+        frame.title = el.dataset.name!;
+        frame.allow = 'autoplay; fullscreen; gamepad';
+        frame.className = 'game-frame';
+        frame.addEventListener('load', () => frame?.focus());
+        stage.append(frame);
+        covers.forEach(c => { c.inert = true; }); // queda tapada por el juego
+        controls.classList.remove('invisible');
+      });
+    });
+
+    document.getElementById('game-close')!.addEventListener('click', () => {
+      closeGame();
+      stage.querySelector<HTMLElement>('.game-cover.is-active')?.focus({ preventScroll: true });
+    });
+    document.getElementById('game-full')!.addEventListener('click', () => {
+      stage.requestFullscreen().then(() => frame?.focus()).catch(() => {});
+    });
+    // Fuera de la pantalla se cierra, para que no siga sonando.
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) closeGame(); }).observe(stage);
+  }
 
   // ── Mobile menu ────────────────────────────────────────────
   const menuToggle = document.getElementById('menu-toggle');
@@ -1441,22 +1707,28 @@ const navItems = [
   });
 
   // ── Hero particle network (Three.js) ──────────────────────
-  if (!reduceMotion) {
+  // Three.js pesa más que todo el resto del script junto, y es solo adorno:
+  // se baja aparte, ya con la página lista, y nunca en celular.
+  const startHeroParticles = async () => {
     const canvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
     if (canvas) {
+      const {
+        WebGLRenderer, Scene, PerspectiveCamera, Color, BufferGeometry, BufferAttribute,
+        Points, PointsMaterial, LineSegments, LineBasicMaterial,
+      } = await import('three');
       const W = () => window.innerWidth;
       const H = () => window.innerHeight;
 
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+      const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.setClearColor(0x000000, 0);
       renderer.setSize(W(), H(), false);
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(65, W() / H(), 0.1, 50);
+      const scene = new Scene();
+      const camera = new PerspectiveCamera(65, W() / H(), 0.1, 50);
       camera.position.z = 5.5;
 
-      const COUNT = W() < 768 ? 55 : 130;
+      const COUNT = 130;
       const posArr = new Float32Array(COUNT * 3);
       const pData: { x: number; y: number; z: number; vx: number; vy: number; vz: number }[] = [];
 
@@ -1474,28 +1746,28 @@ const navItems = [
 
       // Dos tonos del símbolo: ~60 % esmeralda, ~40 % uva.
       const colArr = new Float32Array(COUNT * 3);
-      const cEmerald = new THREE.Color(0x10b981);
-      const cUva     = new THREE.Color(0xb794f4);
+      const cEmerald = new Color(0x10b981);
+      const cUva     = new Color(0xb794f4);
       for (let i = 0; i < COUNT; i++) {
         const c = Math.random() < 0.6 ? cEmerald : cUva;
         colArr[i * 3] = c.r; colArr[i * 3 + 1] = c.g; colArr[i * 3 + 2] = c.b;
       }
-      const pointGeo = new THREE.BufferGeometry();
-      const posAttr = new THREE.BufferAttribute(posArr, 3);
+      const pointGeo = new BufferGeometry();
+      const posAttr = new BufferAttribute(posArr, 3);
       pointGeo.setAttribute('position', posAttr);
-      pointGeo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
-      scene.add(new THREE.Points(pointGeo,
-        new THREE.PointsMaterial({ vertexColors: true, size: 0.06, transparent: true, opacity: 0.85, sizeAttenuation: true })
+      pointGeo.setAttribute('color', new BufferAttribute(colArr, 3));
+      scene.add(new Points(pointGeo,
+        new PointsMaterial({ vertexColors: true, size: 0.06, transparent: true, opacity: 0.85, sizeAttenuation: true })
       ));
 
       const MAX_LINES = 250;
       const lineArr = new Float32Array(MAX_LINES * 6);
-      const lineGeo = new THREE.BufferGeometry();
-      const lineAttr = new THREE.BufferAttribute(lineArr, 3);
+      const lineGeo = new BufferGeometry();
+      const lineAttr = new BufferAttribute(lineArr, 3);
       lineGeo.setAttribute('position', lineAttr);
       lineGeo.setDrawRange(0, 0);
-      scene.add(new THREE.LineSegments(lineGeo,
-        new THREE.LineBasicMaterial({ color: 0xf4f1de, transparent: true, opacity: 0.08 })
+      scene.add(new LineSegments(lineGeo,
+        new LineBasicMaterial({ color: 0xf4f1de, transparent: true, opacity: 0.08 })
       ));
 
       let mx = 0, my = 0;
@@ -1563,7 +1835,17 @@ const navItems = [
 
         renderer.render(scene, camera);
       })();
+      gsap.to(canvas, { opacity: 1, duration: 1.2, ease: 'power1.out' });
     }
+  };
+
+  if (!reduceMotion && window.matchMedia('(min-width: 768px)').matches) {
+    // Safari no tiene requestIdleCallback.
+    const whenIdle = () => 'requestIdleCallback' in window
+      ? requestIdleCallback(startHeroParticles, { timeout: 2000 })
+      : setTimeout(startHeroParticles, 300);
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', whenIdle, { once: true });
   }
 </script>
 </html>

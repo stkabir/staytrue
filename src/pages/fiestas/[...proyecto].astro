@@ -9,7 +9,7 @@ import { WHATSAPP } from '../../data/projects';
 //   /fiestas/tierra-mistica/?para=Ana      de Stay True para Ana
 //   /fiestas/?para=Ana                     igual, sin empresa
 //   /fiestas/?para=Ana&de=Luis&msg=Hola    la que un cliente le regala a alguien
-//   …&caja=corazon-rojo-dorado-hueso       forma, tabla izquierda, tabla derecha y cuña
+//   …&caja=corazon-rojo-rosa-hueso-papel   forma, tabla izquierda, tabla derecha, cuña y textura
 //
 // El nombre de la persona va en el enlace y no aquí: el repo es público.
 // Al agregar un cliente, pinta su cuadro y genera su vista previa:
@@ -20,32 +20,33 @@ import { WHATSAPP } from '../../data/projects';
 interface Props { name?: string; lead?: string; body?: string }
 
 export function getStaticPaths() {
-  // `lead` va después del nombre: "Ana, …"
+  // `lead` va después del nombre: "Ana, …", o "Ana: …" si empieza con mayúscula. En `body`, lo que sigue a un salto de
+  // línea solo sale en pantallas grandes.
   const cards: Record<string, Props> = {
     'tierra-mistica': {
       name: 'Mezcal Tierra Mística',
-      lead: 'tú fuiste el primero.',
-      body: 'Cuando apenas empezábamos, nos confiaste Mezcal Tierra Mística sin que hubiera nadie antes que tú. Eso no se nos olvida. Estas fiestas sírvete uno de la casa y brinda con los tuyos, que acá brindamos por ti.',
+      lead: '¡gracias por elegirnos!',
+      body: 'Nos confiaste tu proyecto web para Mezcal Tierra Mística, y eso significa mucho para nosotros. Queremos que este 2027 sea un gran año para ti, lleno de ventas y nuevas oportunidades a través de tu ecommerce.\nMientras tanto, en estas fiestas, sírvete uno de la casa, brinda y disfruta con los tuyos. Que nosotros, desde acá, brindamos por ti y lo bueno que está por venir.',
     },
     'pierusa': {
       name: 'Pierusa',
-      lead: 'con nadie hemos trabajado tanto como contigo.',
-      body: 'Sabemos que buscas gente de confianza y que no le abres la puerta a cualquiera. Que nos hayas escogido para Pierusa nos da mucho orgullo. Ahora sí, apaga la compu, descansa y disfruta a tu gente.',
+      lead: '¡gracias por elegirnos!',
+      body: 'Sabemos que para ti es importante trabajar con gente de confianza y que no cualquiera se gana esa oportunidad. Por eso, que nos hayas escogido para Pierusa nos llena de orgullo.\nGracias por abrirnos esta puerta, confiar en nuestro trabajo y darnos la oportunidad de seguir colaborando con ustedes.\n¡Por más años trabajando y logrando grandes cosas juntos!',
     },
     'maxxum': {
       name: 'Grupo Maxxum',
-      lead: 'qué buen equipo hacemos.',
-      body: 'En Grupo Maxxum se la pasan buscándole casa a medio Querétaro, así que estas fiestas les toca disfrutar la suya. Gracias por contar con nosotros. Ojalá sean muchos años y nos toque brindar juntos en varios.',
+      lead: '¡Gracias por confiarnos sus ideas, que hoy comienzan a convertirse en realidad!',
+      body: 'Nos hace muy felices cerrar este año contando con aliados tan visionarios como ustedes. Queremos que sepan que cuentan con nosotros para seguir impulsando sus proyectos y hacer realidad muchas más ideas.\n¡Por muchos años más creciendo y logrando grandes cosas juntos!',
     },
     'iscytec': {
       name: 'ISCYTEC',
-      lead: 'qué bonito que sigamos en contacto.',
-      body: 'El sitio de ISCYTEC ya está entregado y aun así seguimos platicando, y eso nos da mucho gusto. Todo el año estuvieron al pendiente de sus alumnos; ahora les toca a ustedes. Descansen, y saluden de nuestra parte a todo el equipo.',
+      lead: '¡Qué bonito que sigamos en contacto!',
+      body: 'Si bien el sitio web de ISCYTEC ya está entregado, nos da mucho gusto ver sus ganas de seguir avanzando y que sigan contando con nosotros para acompañarlos en ese camino.\nQueremos agradecerles la confianza y reiterarles nuestro compromiso para seguir trabajando y sumando a sus proyectos.\nLes deseamos un 2027 lleno de alumnos y nuevos logros.',
     },
     'cumbre-norte': {
       name: 'Cumbre Norte',
-      lead: 'gracias por creer en nosotros.',
-      body: 'Le confiaron Cumbre Norte a un equipo que todavía está creciendo, y eso dice mucho de ustedes. Lo estamos cuidando como si fuera nuestro. Disfruten a su familia; en enero seguimos, y ojalá vengan más proyectos juntos.',
+      lead: '¡Su confianza es oro para nosotros!',
+      body: 'Valoramos y agradecemos mucho que nos hayan elegido para desarrollar el proyecto web de Cumbre Norte.\nDeseamos que este 2027 vean grandes frutos de todo el esfuerzo y compromiso que están poniendo en embellecer, fortalecer y darle cada vez más formalidad a su empresa. Que lleguen nuevos proyectos, grandes oportunidades y, sobre todo, que nos permitan seguir acompañándolos en este camino de crecimiento.\n¡Por muchos éxitos más y por seguir creciendo juntos!',
     },
   };
   return [
@@ -71,7 +72,7 @@ const IMAGE = `https://staytruemx.com/fiestas/vista${proyecto ? `-${proyecto}` :
 const wa = (text: string) => `${WHATSAPP.split('?')[0]}?text=${encodeURIComponent(text)}`;
 const hug = wa('¡Felices fiestas, Andrea! Un abrazo de vuelta.');
 
-const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
+const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
 ---
 <!doctype html>
 <html lang="es-MX">
@@ -142,12 +143,12 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     }
     #flat { width: min(100%, 460px); margin-bottom: 28px; }
 
-    /* ── Mensaje ──  --k encoge los textos largos: ver fitPanel() */
+    /* ── Mensaje ──  --k encoge los textos largos y --n los nombres: ver fitPanel() */
     #to {
       display: block;
       width: fit-content;
       margin-inline: auto;
-      font: 400 calc(clamp(42px, 12.5vmin, 78px) * var(--k, 1))/1.22 var(--font-script);
+      font: 400 calc(clamp(42px, 12.5vmin, 78px) * var(--k, 1) * var(--n, 1))/1.22 var(--font-script);
       color: var(--der, var(--color-accent));
       padding-inline: 0.12em;
       white-space: nowrap;
@@ -162,19 +163,21 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     }
     #lead.is-long { font-size: calc(clamp(19px, 5.1vmin, 30px) * var(--k, 1)); line-height: 1.24; }
     #body {
-      font-size: clamp(14.5px, 3.9vmin, 17px);
+      font-size: max(13px, clamp(14.5px, 3.9vmin, 17px) * (0.4 + 0.6 * var(--k, 1)));
       line-height: 1.5;
       max-width: 34em;
       margin-top: 10px;
       color: rgba(244, 241, 222, 0.78);
-      text-wrap: balance;
+      text-wrap: pretty;
     }
+    /* En el celular el mensaje llega hasta su primer párrafo, para que luzca la caja */
+    @media (max-width: 640px), (max-height: 500px) { #body .more { display: none; } }
     #from { margin-top: 12px; font-size: 15px; color: rgba(244, 241, 222, 0.7); }
     #from b {
       display: block;
       width: fit-content;
       margin-inline: auto;
-      font: 400 calc(clamp(36px, 10vmin, 60px) * var(--k, 1))/1.15 var(--font-script);
+      font: 400 calc(clamp(36px, 10vmin, 60px) * var(--k, 1) * var(--n, 1))/1.15 var(--font-script);
       color: var(--izq, var(--color-uva-soft));
       padding-inline: 0.12em;
       white-space: nowrap;
@@ -182,16 +185,32 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     #to[hidden], #body[hidden], #replies[hidden] { display: none; }
     html:not(.is-3d) #again { display: none; }
     /* En las que se regalan, "Crea una para alguien" toma el lugar del abrazo */
-    #links.is-gift { margin-top: 18px; gap: 4px 8px; }
-    #links.is-gift #make {
-      padding-inline: 20px;
-      min-height: 48px;
+    #links { align-items: center; gap: 4px 2px; margin-top: 10px; }
+    #links #again { padding-inline: 8px; }
+    #links #make {
+      min-height: 44px;
+      padding-inline: 12px;
       border-radius: 8px;
-      font-size: 16px;
       font-weight: 600;
-      border: 1px solid rgba(244, 241, 222, 0.35);
+      background: rgba(244, 241, 222, 0.13);
+      transition: background-color 0.2s, scale 0.2s;
     }
-    #links.is-gift #make:hover { border-color: var(--color-fg); }
+    #links #make:hover { background: rgba(244, 241, 222, 0.22); }
+    #links #make:active { scale: 0.97; }
+    #links #make span { background: none; }
+    /* Fuera de las de clientes es la acción principal */
+    #links.is-gift { margin-top: 18px; }
+    #links.is-gift #make {
+      min-height: 54px;
+      padding-inline: 26px;
+      gap: 10px;
+      font-size: 17px;
+      color: var(--color-canvas);
+      background: var(--color-fg);
+      box-shadow: 0 0 0 5px rgba(244, 241, 222, 0.14), 0 10px 34px -6px rgba(244, 241, 222, 0.4);
+    }
+    #links.is-gift #make:hover { background: #fff; }
+    #links.is-gift #make svg { width: 22px; height: 22px; }
 
     /* ── El botón y los dos enlaces ──
        Se mueven al tocarlos (.is-live, ver más abajo), con el cursor encima y,
@@ -315,7 +334,6 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       }
       .is-3d #links { justify-content: flex-start; }
       .is-3d :is(#to, #lead, #from b) { padding-inline-start: 0; margin-inline: 0; }
-      .is-3d #links:not(.is-gift) { margin-inline-start: -12px; }
     }
     @media (max-height: 600px) {
       .is-3d #replies { margin-top: 10px; }
@@ -358,12 +376,30 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     /* ── Formulario: forma y colores de la caja ── */
     #f-caja label { display: grid; place-items: center; flex: 1; min-width: 0; height: 44px; cursor: pointer; }
     #f-caja input { position: absolute; opacity: 0; pointer-events: none; }
-    #f-caja i { display: block; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(244, 241, 222, 0.28); transition: scale 0.18s, box-shadow 0.18s; }
+    #f-caja i { display: block; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(244, 241, 222, 0.28); transition: scale 0.18s, box-shadow 0.18s; }
     #f-caja input:checked + i { scale: 0.8; box-shadow: 0 0 0 3px var(--color-canvas-raised), 0 0 0 5.5px var(--color-fg); }
     #f-caja label svg { width: 34px; height: 30px; overflow: visible; fill: none; stroke: rgba(244, 241, 222, 0.5); stroke-width: 9; transition: stroke 0.18s, fill 0.18s; }
     #f-caja input:checked + svg { stroke: var(--color-fg); fill: rgba(244, 241, 222, 0.22); }
     #f-caja input:focus-visible + * { outline: 2px solid var(--color-accent-bright); outline-offset: 5px; }
     #f-box path, #f-box polygon { transition: fill 0.25s; }
+    /* La caja se queda a la vista mientras escogen */
+    #f-vista {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      height: clamp(132px, 27svh, 200px);
+      margin-inline: -24px;
+      background: radial-gradient(closest-side, #2a2438, var(--color-canvas-raised)) var(--color-canvas-raised);
+      box-shadow: 0 10px 12px -8px var(--color-canvas-raised);
+    }
+    #f-vista > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #f-box { padding-block: 14px; }
+    #f-live { opacity: 0; cursor: grab; touch-action: pan-y; transition: opacity 0.25s; }
+    #f-vista.is-live #f-live { opacity: 1; }
+    #f-vista.is-live #f-box { visibility: hidden; }
+    #f-caja #f-textura label { flex: none; height: 44px; }
+    #f-textura span { padding: 6px 12px; border-radius: 8px; font-size: 14px; box-shadow: inset 0 0 0 1px rgba(244, 241, 222, 0.28); transition: background-color 0.18s, color 0.18s; }
+    #f-textura input:checked + span { background: var(--color-fg); color: var(--color-canvas); font-weight: 600; }
 
     dialog::backdrop { background: rgba(6, 5, 9, 0.76); }
   </style>
@@ -397,7 +433,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
         <span id="to" hidden></span>
         <span id="lead" data-studio={lead}>{upper(lead)}</span>
       </h1>
-      <p id="body">{body}</p>
+      <p id="body">{body.split('\n').map((p, i) => (i ? <span class="more"><br />{p}</span> : p))}</p>
       <p id="from"><span>Un abrazo de</span> <b>Andrea y Stay True</b></p>
 
       <div id="replies" class="mt-4">
@@ -411,7 +447,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
         </a>
       </div>
 
-      <div id="links" class="mt-1.5 flex flex-wrap justify-center text-[14px]">
+      <div id="links" class="flex flex-wrap justify-center text-[14px]">
         <button id="make" type="button">
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5v8h13v-8M10 9.5v8" /><g class="lid"><path d="M2 6.5h16v3H2zM10 6.5 5.8 2.8v3.7M10 6.5l4.2-3.7v3.7" /></g></svg>
           <span>Crea una para alguien</span>
@@ -443,21 +479,23 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       </label>
       <div id="f-caja" class="text-[15px]">
         <p class="font-semibold">Tu caja</p>
-        <div class="mt-1 flex items-center gap-4">
-          <svg id="f-box" viewBox="-112 -100 224 200" class="w-[112px] h-[100px] flex-none overflow-visible" aria-hidden="true"></svg>
-          <div id="f-forma" role="radiogroup" aria-label="Forma" class="flex flex-1 flex-wrap"></div>
+        <div id="f-vista" aria-hidden="true">
+          <svg id="f-box" viewBox="-112 -100 224 200" class="overflow-visible"></svg>
+          <canvas id="f-live"></canvas>
         </div>
-        <div id="f-colores" class="mt-2"></div>
+        <div id="f-forma" role="radiogroup" aria-label="Forma" class="flex"></div>
+        <div id="f-colores"></div>
+        <div id="f-textura" role="radiogroup" aria-label="Textura" class="mt-1 flex flex-wrap gap-x-2"></div>
       </div>
       <button id="f-make" type="submit" class="min-h-[50px] rounded-lg text-[16px] font-semibold text-canvas bg-accent hover:bg-accent-bright transition-colors duration-200 active:scale-[0.98]">Crear enlace</button>
       <div id="f-share" hidden class="flex flex-col gap-3">
         <p class="font-semibold">Listo. Compártela:</p>
         <div class="grid grid-cols-3 gap-2">
-          <a id="s-wa" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center min-h-[48px] rounded-lg border border-fg/25 text-[15px] font-semibold hover:border-fg transition-colors duration-200 bg-accent text-canvas border-accent hover:border-accent-bright">WhatsApp</a>
+          <a id="s-wa" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center min-h-[48px] rounded-lg text-[15px] font-semibold text-canvas bg-accent hover:bg-accent-bright transition-colors duration-200">WhatsApp</a>
           <a id="s-fb" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center min-h-[48px] rounded-lg border border-fg/25 text-[15px] font-semibold hover:border-fg transition-colors duration-200">Facebook</a>
           <button id="s-copy" type="button" class="flex items-center justify-center min-h-[48px] rounded-lg border border-fg/25 text-[15px] font-semibold hover:border-fg transition-colors duration-200">Copiar link</button>
         </div>
-        <p id="s-ok" class="min-h-[20px] text-[14px] text-fg/70" aria-live="polite"></p>
+        <p id="s-ok" class="min-h-[20px] text-[14px] text-fg/70 [overflow-wrap:anywhere] select-text" aria-live="polite"></p>
       </div>
       <div class="flex justify-between text-[15px]">
         <button id="f-preview" type="button" class="min-h-[44px] underline underline-offset-4 decoration-fg/35 hover:decoration-fg">Ver cómo queda</button>
@@ -488,9 +526,9 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 
   const DEFAULT_MSG = 'Te deseo unas felices fiestas decembrinas, llenas de luz y de buenos momentos con tu gente.';
 
-  // ── La caja se puede armar: 4 formas y 6 colores ───────────
-  // En el enlace va como caja=<forma>-<izquierda>-<derecha>-<cuña>. El listón
-  // toma el color de la cuña, un poco más claro.
+  // ── La caja se puede armar: 4 formas, 7 colores y 5 texturas
+  // En el enlace va como caja=<forma>-<izquierda>-<derecha>-<cuña>-<textura>; sin
+  // textura es brillosa. El listón toma el color de la cuña, un poco más claro.
   //   base laca · wall pared de adentro · vivid papel y brillo · lit chispas
   //   bulb foco · text letras sobre el fondo oscuro · ink tinta de la etiqueta
   const COLORS = {
@@ -498,10 +536,13 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     esmeralda: { name: 'Esmeralda',  base: '#05946b', wall: '#06775a', vivid: '#10b981', lit: ['#10b981', '#78f0c3'], bulb: '#4be3ab', text: '#10b981', ink: '#047857' },
     hueso:     { name: 'Hueso',      base: '#e6dfc6', wall: '#8f8768', vivid: '#efe6c4', lit: ['#fff3d6', '#e9dfba'], bulb: '#fff0cf', text: '#f4f1de', ink: '#5b4a2a' },
     rojo:      { name: 'Rojo',       base: '#b0152c', wall: '#7d1024', vivid: '#f0384c', lit: ['#ff5f6b', '#ffa8a4'], bulb: '#ff7b7b', text: '#ff8a90', ink: '#9b1226' },
+    rosa:      { name: 'Rosa',       base: '#dd4a90', wall: '#97305f', vivid: '#ff6fb5', lit: ['#ff8ac4', '#ffc9e4'], bulb: '#ff9fd0', text: '#ff9ccb', ink: '#a3175f' },
     dorado:    { name: 'Dorado',     base: '#c98512', wall: '#8a5a0c', vivid: '#ffb63d', lit: ['#ffb63d', '#ffe09a'], bulb: '#ffd35c', text: '#ffc65c', ink: '#8a5600' },
     noche:     { name: 'Azul noche', base: '#12409c', wall: '#0f2f73', vivid: '#3f83ff', lit: ['#5b9bff', '#a9cbff'], bulb: '#7fb0ff', text: '#8db8ff', ink: '#12357f' },
   };
   type Color = keyof typeof COLORS;
+  const FINISHES = { brillosa: 'Brillosa', mate: 'Mate', papel: 'Papel de regalo', terciopelo: 'Terciopelo', diamantina: 'Diamantina' };
+  type Finish = keyof typeof FINISHES;
   type Pt = [number, number];
   // Mitad derecha del contorno, de arriba a abajo; la izquierda es su espejo.
   // `nail` y `hook`: de dónde cuelgan las luces y la cuña. `art`: clavo y tamaño del cuadro.
@@ -517,14 +558,14 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     corazon:     { name: 'Corazón', half: [...bezier([0, 0.56], [0.13, 0.86], [0.38, 1], [0.62, 1]), ...bezier([0.62, 1], [0.96, 1], [1.18, 0.74], [1.18, 0.42]).slice(1), ...bezier([1.18, 0.42], [1.18, -0.16], [0.58, -0.6], [0, -1.1]).slice(1)], hinge: 0.36, nail: [0.74, 0.74], hook: 0.29, tail: 0.86, slack: 1.2, art: [0.15, 0.68], foil: [-0.62, 0.66, 0.54, 0.34] },
   };
   type Form = keyof typeof SHAPES;
-  type Box = { form: Form; left: Color; right: Color; key: Color };
-  const PLAIN: Box = { form: 'cuadrada', left: 'ciruela', right: 'esmeralda', key: 'hueso' };
+  type Box = { form: Form; left: Color; right: Color; key: Color; finish: Finish };
+  const PLAIN: Box = { form: 'cuadrada', left: 'ciruela', right: 'esmeralda', key: 'hueso', finish: 'brillosa' };
   const readBox = (v: string | null): Box => {
-    const [form, left, right, key] = (v ?? '').split('-');
+    const [form, left, right, key, finish = ''] = (v ?? '').split('-');
     const known = (c: string) => Object.hasOwn(COLORS, c);
-    return Object.hasOwn(SHAPES, form) && known(left) && known(right) && known(key) ? { form, left, right, key } as Box : { ...PLAIN };
+    return Object.hasOwn(SHAPES, form) && known(left) && known(right) && known(key) ? { form, left, right, key, finish: Object.hasOwn(FINISHES, finish) ? finish : 'brillosa' } as Box : { ...PLAIN };
   };
-  const boxCode = (b: Box) => [b.form, b.left, b.right, b.key].join('-');
+  const boxCode = (b: Box) => [b.form, b.left, b.right, b.key, ...(b.finish === 'brillosa' ? [] : [b.finish])].join('-');
   const KEY: Pt[] = [[-0.5, 0.3636], [0, 0.1818], [0.5, 0.3636], [0.5, -0.3636], [0, -0.1818], [-0.5, -0.3636]];
   // La caja en SVG; `at` lleva las unidades al dibujo.
   const drawBox = (b: Box, at: (x: number, y: number) => string) => {
@@ -535,7 +576,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 
   type Card = { to: string; from: string; msg: string; box: Box; preview?: boolean };
   // `msg` solo cuenta si alguien firma: una tarjeta de Stay True nunca muestra texto ajeno.
-  const data: Card = { to: clean(query.get('para'), 24), from: clean(query.get('de'), 24), msg: clean(query.get('msg'), 160) || DEFAULT_MSG, box: readBox(query.get('caja')), preview: query.has('previa') };
+  const data: Card = { to: clean(query.get('para'), 32), from: clean(query.get('de'), 24), msg: clean(query.get('msg'), 160) || DEFAULT_MSG, box: readBox(query.get('caja')), preview: query.has('previa') };
   const project = card.dataset.name;
   if (boxCode(data.box) !== boxCode(PLAIN)) {
     html.style.setProperty('--izq', COLORS[data.box.left].text);
@@ -546,16 +587,36 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
   html.classList.remove('is-custom');
 
   // ── Cuántas veces se usa ───────────────────────────────────
-  // Avisa a Bibi Forms qué tarjeta y qué paso, una vez por visita y sin nombres
-  // ni mensajes. Los totales salen en forms.staytruemx.com/admin. No cuenta en
-  // local ni con ?prueba en el enlace.
+  // Avisa a Bibi Forms qué tarjeta y qué paso, una vez por visita y sin nombres ni
+  // mensajes. Se ve en forms.staytruemx.com/admin/tarjetas. No cuenta en local ni
+  // con ?prueba en el enlace.
   const COUNTER = 'https://forms.staytruemx.com/tarjetas/uso';
-  type Step = 'visita' | 'caja' | 'final' | 'abrazo' | 'nueva';
-  const counted = new Set<Step>();
-  function count(step: Step) {
-    if (!location.hostname.endsWith('staytruemx.com') || counted.has(step) || query.has('prueba') || query.has('vista') || (data.preview && step !== 'nueva')) return;
-    counted.add(step);
-    navigator.sendBeacon(COUNTER, new URLSearchParams({ tarjeta: data.from ? 'regalada' : card.dataset.slug ?? 'general', paso: step }));
+  type Step = 'visita' | 'caja' | 'pinata' | 'final' | 'abrazo' | 'nueva';
+  const counted = new Set<string>();
+  // Clave al azar de esta visita, para saber en qué parte se quedó. No se guarda en
+  // el navegador: si alguien regresa, es otra visita.
+  const VISIT = Array.from({ length: 12 }, () => ((Math.random() * 16) | 0).toString(16)).join('');
+  // Clave de una tarjeta creada. Sale de su contenido, así que quien la crea y quien
+  // la abre llegan a la misma sin mandar el texto ni alargar el enlace.
+  const cardId = (c: Omit<Card, 'preview'>) => {
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (const ch of [c.to, c.from, c.msg, boxCode(c.box)].join('\n')) {
+      const n = ch.codePointAt(0)!;
+      a = Math.imul(a ^ n, 2654435761);
+      b = Math.imul(b ^ n, 1597334677);
+    }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return `r-${[a, b].map(n => (n >>> 0).toString(16).padStart(8, '0')).join('')}`;
+  };
+  const SELF = data.preview ? query.get('origen') || 'general' : data.from ? cardId(data) : card.dataset.slug ?? 'general';
+  function count(step: Step, made?: Omit<Card, 'preview'>) {
+    const extra: Record<string, string> = made ? { creada: cardId(made), diseno: boxCode(made.box) } : data.from ? { diseno: boxCode(data.box) } : {};
+    const once = step + (extra.creada ?? '');
+    if (!location.hostname.endsWith('staytruemx.com') || counted.has(once) || query.has('prueba') || query.has('vista') || (data.preview && step !== 'nueva')) return;
+    counted.add(once);
+    if (!data.preview) extra.clave = VISIT;
+    navigator.sendBeacon(COUNTER, new URLSearchParams({ tarjeta: SELF, paso: step, ...extra }));
   }
   count('visita');
   $('#replies a').addEventListener('click', () => count('abrazo'));
@@ -564,17 +625,17 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     const { to, from, msg } = data;
     const lead = $('#lead');
     const studio = lead.dataset.studio!;
-    $('#to').textContent = `${to},`;
+    $('#to').textContent = to + (!from && /^\P{L}*\p{Lu}/u.test(studio) ? ':' : ',');
     $('#to').hidden = !to;
-    lead.textContent = from ? msg : to ? studio : studio[0].toUpperCase() + studio.slice(1);
-    lead.classList.toggle('is-long', !!from && msg.length > 70);
+    lead.textContent = from ? msg : to ? studio : studio.replace(/\p{L}/u, c => c.toUpperCase());
+    lead.classList.toggle('is-long', (from ? msg : studio).length > 70);
     $('#body').hidden = $('#replies').hidden = !!from;
     if (from) {
       $('#from span').textContent = 'De parte de';
       $('#from b').textContent = from;
     }
     $('#make span').textContent = data.preview ? 'Editar o enviar' : 'Crea una para alguien';
-    $('#links').classList.toggle('is-gift', !!from);
+    $('#links').classList.toggle('is-gift', !!from || !project);
     fitPanel();
   }
   // Los nombres van en un renglón y, sobre la caja, el bloque deja ver el regalo.
@@ -582,11 +643,16 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     const panel = $('#final'), css = getComputedStyle(panel);
     const wide = panel.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
     const tall = !html.classList.contains('is-3d') ? Infinity : innerWidth >= innerHeight ? innerHeight - 24 : innerHeight * 0.68;
+    const names = [$('#to'), $('#from b')];
     for (let k = 1; k > 0.55; k -= 0.05) {
       panel.style.setProperty('--k', k.toFixed(2));
+      for (const e of names) { // un nombre largo se encoge solo, sin llevarse el mensaje
+        e.style.setProperty('--n', '1');
+        if (e.offsetWidth > wide) e.style.setProperty('--n', (Math.floor((99 * wide) / e.offsetWidth) / 100).toString());
+      }
       const rows = [...panel.children].map(e => e.getBoundingClientRect()).filter(r => r.height);
       const height = Math.max(...rows.map(r => r.bottom)) - Math.min(...rows.map(r => r.top));
-      if (height <= tall && $('#to').offsetWidth <= wide && $('#from b').offsetWidth <= wide) break;
+      if (height <= tall) break;
     }
   }
   writeTexts();
@@ -625,6 +691,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
   }
 
   // ── Formulario: una tarjeta para alguien más ───────────────
+  const stage: { show?: (b: Box) => void } = {}; // la caja 3D en vivo, cuando ya cargó
   {
     const sheet = $<HTMLDialogElement>('#sheet');
     const form  = $<HTMLFormElement>('#sheet-form');
@@ -639,10 +706,11 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       return `<svg viewBox="-125 -112 250 224"><polygon points="${pts.map(([x, y]) => `${(x * 100).toFixed()},${(-y * 100).toFixed()}`).join(' ')}" /></svg>`;
     };
     $('#f-forma').innerHTML = radios('form', Object.entries(SHAPES).map(([id, f]) => [id, f.name, mini(id)]));
-    $('#f-colores').innerHTML = ([['left', 'Izquierda'], ['right', 'Derecha'], ['key', 'Cuña y moño']] as const).map(([part, label]) =>
-      `<div role="radiogroup" aria-label="${label}" class="flex items-center"><span class="w-[92px] flex-none text-[14px] text-fg/75">${label}</span>${
+    $('#f-colores').innerHTML = ([['left', 'Izquierda'], ['right', 'Derecha'], ['key', 'Moño']] as const).map(([part, label]) =>
+      `<div role="radiogroup" aria-label="${label}" class="flex items-center"><span class="w-[68px] flex-none text-[14px] text-fg/75">${label}</span>${
         radios(part, Object.entries(COLORS).map(([id, c]) => [id, c.name, `<i style="background:${c.base}"></i>`]))}</div>`).join('');
-    const showBox = () => { $('#f-box').innerHTML = drawBox(box, (x, y) => `${x * 88},${-y * 88}`); };
+    $('#f-textura').innerHTML = radios('finish', Object.entries(FINISHES).map(([id, label]) => [id, label, `<span>${label}</span>`]));
+    const showBox = () => { $('#f-box').innerHTML = drawBox(box, (x, y) => `${x * 88},${-y * 88}`); stage.show?.(box); };
     showBox();
     $('#f-caja').addEventListener('change', e => {
       const { name, value } = e.target as HTMLInputElement;
@@ -665,6 +733,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       letters();
       sheet.showModal();
       sheet.scrollTop = 0;
+      showBox();
       // En el celular no se abre el teclado de golpe: taparía la caja.
       if (matchMedia('(pointer: coarse)').matches) $('#sheet-title').focus();
       else (from.value ? to : from).focus();
@@ -674,7 +743,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       const c = read();
       if (!c) return;
       // Se abre como la verá quien la reciba; al final, "Editar o enviar" regresa aquí.
-      const q = new URLSearchParams({ para: c.to, de: c.from, msg: c.msg, caja: boxCode(c.box), previa: '1' });
+      const q = new URLSearchParams({ para: c.to, de: c.from, msg: c.msg, caja: boxCode(c.box), previa: '1', origen: SELF });
       if (query.has('prueba')) q.set('prueba', '');
       location.href = `/fiestas/?${q}`;
     });
@@ -695,7 +764,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       $('#s-ok').textContent = '';
       $('#f-make').hidden = true;
       $('#f-share').hidden = false;
-      count('nueva');
+      count('nueva', c);
     });
     // Si cambian algo después de crear el enlace, hay que volver a crearlo
     form.addEventListener('input', () => {
@@ -708,12 +777,12 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       try { await navigator.clipboard.writeText(link); ok = true; } catch {
         const t = document.createElement('textarea');
         t.value = link;
-        document.body.append(t);
+        sheet.append(t); // fuera de la ventana abierta no se puede seleccionar
         t.select();
         ok = document.execCommand('copy');
         t.remove();
       }
-      $('#s-ok').textContent = ok ? 'Link copiado.' : 'No se pudo copiar; cópialo a mano desde la barra del navegador.';
+      $('#s-ok').textContent = ok ? 'Link copiado.' : `Cópialo de aquí: ${link}`;
     });
   }
 
@@ -897,7 +966,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     const COARSE = matchMedia('(pointer: coarse)').matches;
 
     // Lo que eligieron: forma y colores
-    const FORM = SHAPES[data.box.form], LEFT = COLORS[data.box.left], RIGHT = COLORS[data.box.right], CUNA = COLORS[data.box.key];
+    const FORM = SHAPES[data.box.form], LEFT = COLORS[data.box.left], RIGHT = COLORS[data.box.right];
     const HW = Math.max(...FORM.half.map(p => p[0])), TOP = Math.max(...FORM.half.map(p => p[1])), LOW = Math.min(...FORM.half.map(p => p[1]));
     const AXIS_T = FORM.half[0][1], AXIS_B = FORM.half.at(-1)![1]; // la unión de las puertas
 
@@ -943,10 +1012,60 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       // Dos franjas detrás de la cámara: su reflejo recorre la laca al inclinar la caja.
       softbox(0.2, 9, 1.3, 1, 6.5, '#fff6e6', 5);
       softbox(0.1, 9, 1.75, 1, 6.4, '#fff6e6', 4);
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(studio, 0.03).texture;
+      const pmrem = new THREE.PMREMGenerator(renderer), baked = pmrem.fromScene(studio, 0.03);
+      scene.environment = mirror(baked.texture);
       scene.environmentIntensity = 0.62;
       pmrem.dispose();
+    }
+
+    // Three lee los reflejos con una fórmula larga, tres veces por pixel: era casi la
+    // mitad de cada cuadro. Aquí se pasan una sola vez a un cubo con sus niveles
+    // borrosos, que la tarjeta lee directo, y se ve igual.
+    function mirror(from: THREE.Texture) {
+      const SIZE = 256, LAST = 5, tall = (from.image as { height: number }).height; // el nivel 5 es lo más áspero
+      const cube = new THREE.WebGLCubeRenderTarget(SIZE, { type: THREE.HalfFloatType, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: false, depthBuffer: false });
+      const levels = Math.log2(SIZE) + 1, eye = new THREE.Camera(), set = new THREE.Scene();
+      cube.texture.mipmaps = Array.from({ length: levels }, () => ({})) as never;
+      const paint = new THREE.ShaderMaterial({
+        depthTest: false, depthWrite: false, toneMapped: false,
+        defines: { ENVMAP_TYPE_CUBE_UV: 1, CUBEUV_TEXEL_WIDTH: (1 / (3 * Math.max(tall / 4, 112))).toString(), CUBEUV_TEXEL_HEIGHT: (1 / tall).toString(), CUBEUV_MAX_MIP: (Math.log2(tall) - 2).toFixed(1) },
+        uniforms: { uEnv: { value: from }, uFace: { value: 0 }, uRough: { value: 0 } },
+        vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0., 1.); }',
+        fragmentShader: `
+          varying vec2 vP; uniform sampler2D uEnv; uniform int uFace; uniform float uRough;
+          #include <cube_uv_reflection_fragment>
+          void main(){
+            vec3 d = uFace == 0 ? vec3(1., -vP.y, -vP.x) : uFace == 1 ? vec3(-1., -vP.y, vP.x) : uFace == 2 ? vec3(vP.x, 1., vP.y)
+                   : uFace == 3 ? vec3(vP.x, -1., -vP.y) : uFace == 4 ? vec3(vP.x, -vP.y, 1.) : vec3(-vP.x, -vP.y, -1.);
+            gl_FragColor = vec4(textureCubeUV(uEnv, normalize(d), uRough).rgb, 1.);
+          }`,
+      });
+      const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), paint);
+      quad.frustumCulled = false;
+      set.add(quad);
+      for (let level = 0; level < levels; level++) {
+        paint.uniforms.uRough.value = Math.min(1, (level / LAST) ** 2);
+        const side = SIZE >> level;
+        cube.viewport.set(0, 0, side, side);
+        cube.scissor.set(0, 0, side, side);
+        for (let face = 0; face < 6; face++) {
+          paint.uniforms.uFace.value = face;
+          renderer.setRenderTarget(cube, face, level);
+          renderer.render(set, eye);
+        }
+      }
+      renderer.setRenderTarget(null);
+      quad.geometry.dispose();
+      paint.dispose();
+      const chunk = THREE.ShaderChunk as Record<string, string>;
+      chunk.envmap_common_pars_fragment = chunk.envmap_common_pars_fragment.replace('uniform sampler2D envMap', 'uniform samplerCube envMap');
+      chunk.cube_uv_reflection_fragment = `
+        #ifdef ENVMAP_TYPE_CUBE_UV
+          vec4 textureCubeUV(samplerCube envMap, vec3 dir, float roughness) { return vec4(textureLod(envMap, dir, sqrt(roughness) * ${LAST}.).rgb, 1.); }
+        #endif`;
+      cube.texture.mapping = THREE.CubeUVReflectionMapping;
+      Object.assign(cube.texture.image, { height: SIZE * 8 }); // three pide la altura para nombrar el programa
+      return cube.texture;
     }
 
     const SUN = 3;
@@ -970,7 +1089,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     const sky = new THREE.Mesh(
       new THREE.PlaneGeometry(2, 2),
       new THREE.ShaderMaterial({
-        depthTest: false, depthWrite: false, toneMapped: false,
+        depthWrite: false, toneMapped: false,
         uniforms: { uAspect: { value: 1 }, uWarm: { value: 0 }, uL: { value: air(LEFT.base, 0.37) }, uR: { value: air(RIGHT.base, 0.28) } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1., 1.); }',
         fragmentShader: `
@@ -987,7 +1106,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       }),
     );
     sky.frustumCulled = false;
-    sky.renderOrder = -10;
+    sky.renderOrder = 10; // al último: solo pinta lo que la caja no tapa
     scene.add(sky);
 
     // ── Materiales ───────────────────────────────────────────
@@ -1017,12 +1136,111 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       return t;
     }
     const grainV = grain(true), grainH = grain(false);
-    const lacquer = (color: string, map: THREE.Texture) => new THREE.MeshPhysicalMaterial({
-      color, roughness: 0.86, roughnessMap: map, bumpMap: map, bumpScale: 1.1, clearcoat: 0.85, clearcoatRoughness: 0.13,
-    });
-    const lacL = lacquer(LEFT.base, grainV), lacR = lacquer(RIGHT.base, grainV), bone = lacquer(CUNA.base, grainH);
-    bone.clearcoat = 0.35; // madera sin barnizar: menos brillo, y no centellea cuando la llave es chica
-    bone.clearcoatRoughness = 0.4;
+    // Papel de regalo: estrellas, copos y puntos, en azulejo que se repite sin corte
+    function giftWrap(c: typeof COLORS[Color]) {
+      const s = 512, cv = document.createElement('canvas');
+      cv.width = cv.height = s;
+      const g = cv.getContext('2d')!, pale = c === COLORS.hueso, ink = pale ? '#b98a2c' : c.lit[1], soft = pale ? '#d3bf8c' : c.vivid;
+      g.fillStyle = c.base;
+      g.fillRect(0, 0, s, s);
+      g.lineCap = 'round';
+      const star = (x: number, y: number, r: number) => {
+        g.beginPath();
+        for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, k = i % 2 ? r * 0.44 : r; g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); }
+        g.fill();
+      };
+      const flake = (x: number, y: number, r: number) => {
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3, [dx, dy] = [Math.cos(a), Math.sin(a)];
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx * r, y + dy * r);
+          for (const t of [-0.7, 0.7]) { g.moveTo(x + dx * r * 0.58, y + dy * r * 0.58); g.lineTo(x + dx * r * 0.58 + Math.cos(a + t) * r * 0.36, y + dy * r * 0.58 + Math.sin(a + t) * r * 0.36); }
+          g.stroke();
+        }
+      };
+      g.fillStyle = g.strokeStyle = ink;
+      g.lineWidth = 8;
+      star(128, 128, 62); star(384, 384, 62);
+      flake(384, 128, 62); flake(128, 384, 62);
+      g.fillStyle = soft;
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) { g.beginPath(); g.arc(i * 128, j * 128, 13, 0, 7); g.fill(); if (!i) { g.beginPath(); g.arc(s, j * 128, 13, 0, 7); g.fill(); } if (!j) { g.beginPath(); g.arc(i * 128, s, 13, 0, 7); g.fill(); } if (!i && !j) { g.beginPath(); g.arc(s, s, 13, 0, 7); g.fill(); } }
+      const t = new THREE.CanvasTexture(cv);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(1.5, 1.5);
+      t.anisotropy = 8;
+      return t;
+    }
+    // Diamantina: cada hojuela mira a otro lado y tiene otro brillo
+    const flakes = () => {
+      const s = 256, make = (px: (d: Uint8ClampedArray, i: number, a: number, r: number) => void) => {
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = s;
+        const g = cv.getContext('2d')!, d = g.createImageData(s, s);
+        for (let y = 0; y < s; y += 2) for (let x = 0; x < s; x += 2) {
+          const a = rand(0, 6.283), r = Math.random();
+          for (const o of [0, 1, s, s + 1]) { const i = (y * s + x + o) * 4; px(d.data, i, a, r); d.data[i + 3] = 255; }
+        }
+        g.putImageData(d, 0, 0);
+        const t = new THREE.CanvasTexture(cv);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(1.6, 1.6);
+        return t;
+      };
+      return {
+        normalMap: make((d, i, a, r) => { const m = 0.62 * Math.sqrt(r); d[i] = 128 + 127 * m * Math.cos(a); d[i + 1] = 128 + 127 * m * Math.sin(a); d[i + 2] = 128 + 127 * Math.sqrt(1 - m * m); }),
+        map: make((d, i, _, r) => { d[i] = d[i + 1] = d[i + 2] = 120 + 135 * r; }),
+      };
+    };
+    let glitz: ReturnType<typeof flakes> | undefined;
+    // Terciopelo: el pelo peinado para distintos lados deja manchas claras y oscuras
+    const nap = () => {
+      const s = 512, cv = document.createElement('canvas');
+      cv.width = cv.height = s;
+      const g = cv.getContext('2d')!;
+      g.fillStyle = '#9a9a9a';
+      g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 90; i++) {
+        const x = rand(0, s), y = rand(0, s), r = rand(35, 110), v = i % 2 ? 255 : 0, a = rand(0.1, 0.26), turn = rand(-0.9, 0.3);
+        for (const dx of [-s, 0, s]) for (const dy of [-s, 0, s]) { // sin corte al repetirse
+          g.save();
+          g.translate(x + dx, y + dy);
+          g.rotate(turn);
+          g.scale(1, 0.42);
+          const d = g.createRadialGradient(0, 0, 0, 0, 0, r);
+          d.addColorStop(0, `rgba(${v},${v},${v},${a})`);
+          d.addColorStop(1, `rgba(${v},${v},${v},0)`);
+          g.fillStyle = d;
+          g.fillRect(-r, -r, r * 2, r * 2);
+          g.restore();
+        }
+      }
+      for (let i = 0; i < 26000; i++) { const v = Math.random() < 0.5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},.1)`; g.fillRect(rand(0, s), rand(0, s), 1.5, 3); }
+      const t = new THREE.CanvasTexture(cv);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(0.8, 0.8);
+      t.anisotropy = 8;
+      return t;
+    };
+    let plush: THREE.Texture | undefined;
+    // Un material por color y textura; se guardan porque la vista en vivo los alterna
+    const pantry = new Map<string, THREE.MeshPhysicalMaterial>();
+    function skin(id: Color, finish: Finish, wedge = false) {
+      if (wedge && finish === 'papel') finish = 'mate'; // sobre el papel, el moño va liso
+      const name = [id, finish, wedge].join(), c = COLORS[id], map = wedge ? grainH : grainV;
+      let m = pantry.get(name);
+      if (m) return m;
+      m = new THREE.MeshPhysicalMaterial({ color: c.base });
+      if (finish === 'brillosa') m.setValues({ roughness: 0.86, roughnessMap: map, bumpMap: map, bumpScale: 1.1, clearcoat: wedge ? 0.35 : 0.85, clearcoatRoughness: wedge ? 0.4 : 0.13 }); // la cuña, sin barnizar: no centellea cuando es chica
+      if (finish === 'mate') m.setValues({ color: new THREE.Color(c.base).lerp(new THREE.Color('#f4f1de'), 0.07), roughness: 1, bumpMap: map, bumpScale: 0.5, envMapIntensity: 0.55 });
+      if (finish === 'papel') m.setValues({ color: '#ffffff', map: giftWrap(c), roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.3 });
+      if (finish === 'terciopelo') m.setValues({ color: new THREE.Color(c.base).multiplyScalar(1.5), map: (plush ??= nap()), roughness: 1, sheen: 1, sheenRoughness: 0.42, sheenColor: new THREE.Color(c.lit[0]), envMapIntensity: 0.8 });
+      if (finish === 'diamantina') m.setValues({ ...(glitz ??= flakes()), color: new THREE.Color(c.base).lerp(new THREE.Color(c.vivid), 0.5), metalness: 0.6, roughness: 0.3, envMapIntensity: 2.2 });
+      pantry.set(name, m);
+      return m;
+    }
+    const FINISH = data.box.finish;
+    const lacL = skin(data.box.left, FINISH), lacR = skin(data.box.right, FINISH), bone = skin(data.box.key, FINISH, true), VEIN = bone.bumpScale;
 
     // ── La caja: el símbolo de Stay True con volumen ─────────
     // 1 unidad = 88 del símbolo de 176; las tablas miden 2 × 2.
@@ -1049,11 +1267,11 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     const HALF = FORM.half, INNER = inset(HALF, WALL).map(([x, y]): Pt => [Math.max(0, x), y]);
     const CURVED = HALF.length > 4;
     const shape = (pts: Pt[], flip = 1) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(flip * x, y)));
-    const board = (s: THREE.Shape, depth: number, bevel: number, gap: number) => {
+    const board = (s: THREE.Shape, depth: number, bevel: number, gap: number, curved = CURVED) => {
       const g = new THREE.ExtrudeGeometry(s, {
         depth: depth - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel - gap, bevelSegments: 4,
       }).translate(0, 0, bevel);
-      return CURVED ? toCreasedNormals(g, 0.4) : g; // que el canto curvo no se vea facetado
+      return curved ? toCreasedNormals(g, 0.4) : g; // que el canto curvo no se vea facetado
     };
     const solid = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const o = new THREE.Mesh(g, m);
@@ -1063,24 +1281,28 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 
     const box = new THREE.Group();
     scene.add(box);
+    // La laca es lo más caro de pintar, así que va de adelante hacia atrás y lo
+    // tapado no cuesta. Con las puertas cerradas, lo que hay adentro ni se dibuja.
+    const within: THREE.Object3D[] = [];
+    const layer = <T extends THREE.Object3D>(o: T, order: number) => { o.renderOrder = order; return o; };
 
     const NOTCH: Pt[] = [[0, -0.1818], [0.5, -0.3636], [0.5, 0.3636], [0, 0.1818]]; // hueco de la llave
     const doorL = new THREE.Group(), doorR = new THREE.Group();
     doorL.position.set(-HW, 0, -T);
     doorR.position.set(HW, 0, -T);
-    doorL.add(solid(board(shape([...HALF, ...NOTCH], -1), T, 0.014, 0.002).translate(HW, 0, 0), lacL));
-    doorR.add(solid(board(shape([...HALF, ...NOTCH]), T, 0.014, 0.002).translate(-HW, 0, 0), lacR));
+    doorL.add(layer(solid(board(shape([...HALF, ...NOTCH], -1), T, 0.014, 0.002).translate(HW, 0, 0), lacL), -1));
+    doorR.add(layer(solid(board(shape([...HALF, ...NOTCH]), T, 0.014, 0.002).translate(-HW, 0, 0), lacR), -1));
     box.add(doorL, doorR);
 
-    const key = solid(board(shape(KEY), 0.2, 0.026, 0.004), bone);
+    const key = layer(solid(board(shape(KEY), 0.2, 0.026, 0.004), bone), -2);
     key.geometry.translate(0, 0, -T);
     box.add(key);
 
     // El cuerpo: un aro por mitad, el fondo y las bisagras
     const deep = -T - BACK + 0.05;
     for (const [f, m] of [[-1, lacL], [1, lacR]] as const) {
-      box.add(solid(board(shape([...HALF, ...[...INNER].reverse()], f), deep, 0.012, 0).translate(0, 0, -T - deep), m));
-      box.add(solid(board(shape(HALF, f), 0.05, 0.012, 0).translate(0, 0, BACK - 0.055), m));
+      box.add(layer(solid(board(shape([...HALF, ...[...INNER].reverse()], f), deep, 0.012, 0).translate(0, 0, -T - deep), m), 3));
+      box.add(layer(solid(board(shape(HALF, f), 0.05, 0.012, 0).translate(0, 0, BACK - 0.055), m), 4));
       const side = HALF.reduce((a, b) => (b[0] > a[0] + 1e-6 ? b : a));
       const hinge = solid(new THREE.CylinderGeometry(0.021, 0.021, FORM.hinge, 10), m);
       hinge.position.set(f * (HW - 0.018), CURVED ? side[1] : 0, -T);
@@ -1134,6 +1356,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
           #endif
           vec3 dif = vec3(uAmb), spec = vec3(0.);
           for (int i = 0; i < COUNT; i++) {
+            if (uF[i].w < .002) continue; // apagado
             vec3 l = uF[i].xyz - vP;
             float r2 = dot(l, l);
             l *= inversesqrt(r2);
@@ -1183,7 +1406,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       inside.setAttribute('aTint', new THREE.Float32BufferAttribute(tint, 3));
       const shell = new THREE.Mesh(inside, litMaterial({ colors: true }));
       shell.material.side = THREE.DoubleSide;
-      box.add(shell);
+      box.add(layer(shell, 2));
     }
 
     // ── El cuadro ────────────────────────────────────────────
@@ -1194,11 +1417,13 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     picture.position.set(0, NAIL_Y, PIC_Z * (1 - ART)); // al encoger, sigue pegado a la pared
     picture.scale.setScalar(ART);
     box.add(picture);
+    within.push(picture);
     const gold = litMaterial({ tint: '#c8963f' }), goldDark = litMaterial({ tint: '#7d5522' }), twine = litMaterial({ tint: '#d9c79c' });
     {
       const nail = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), gold);
       nail.position.set(0, NAIL_Y, PIC_Z + 0.02);
       box.add(nail);
+      within.push(nail);
     }
     function hang(map: THREE.Texture, aspect: number) {
       picture.clear();
@@ -1347,18 +1572,20 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       foil.receiveShadow = true;
       doorL.add(foil);
 
-      // Placa: latón cepillado, letra grabada con su filo de luz
-      const w = 1536, h = 288, c = document.createElement('canvas');
+      // Placa: bronce oscuro con la letra en dorado claro. Se lee de lejos y con pocas luces.
+      const w = 1536, h = 264, c = document.createElement('canvas');
       c.width = w;
       c.height = h;
       const g = c.getContext('2d')!, metal = g.createLinearGradient(0, 0, w, h);
-      metal.addColorStop(0, '#c99a45');
-      metal.addColorStop(0.35, '#f3d48c');
-      metal.addColorStop(0.6, '#d3a651');
-      metal.addColorStop(1, '#b58636');
+      metal.addColorStop(0, '#2a160b');
+      metal.addColorStop(0.4, '#46280f');
+      metal.addColorStop(1, '#241208');
       g.fillStyle = metal;
       g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 620; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '70,40,5' : '255,245,210'},${rand(0.02, 0.08)})`; g.fillRect(0, Math.random() * h, w, 1); }
+      for (let i = 0; i < 420; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '10,4,0' : '255,214,140'},${rand(0.01, 0.04)})`; g.fillRect(0, Math.random() * h, w, 1); }
+      g.strokeStyle = '#d9a850';
+      g.lineWidth = 5;
+      g.strokeRect(11, 11, w - 22, h - 22);
       const stamp = (ink: number[]) => {
         const o = document.createElement('canvas');
         o.width = iw;
@@ -1371,39 +1598,35 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
         return o;
       };
       // A la izquierda su logo, a la derecha la frase
-      const z = Math.min(430 / iw, (h - 70) / ih), lw = iw * z, lh = ih * z, split = 90 + lw + 50;
+      const z = Math.min(350 / iw, (h - 96) / ih), lw = iw * z, lh = ih * z, split = 74 + lw + 38, room = w - 74 - split - 38;
+      const lines = ['Este año construimos', 'algo grandioso'];
       g.imageSmoothingQuality = 'high';
-      g.font = `400 104px ${SERIF}`;
       g.textBaseline = 'middle';
-      const lines = ['Este año construimos', 'algo grandioso'], room = w - 100 - split - 50, tw = Math.max(...lines.map(l => g.measureText(l).width));
-      const size = Math.min(1, room / tw), gap = Math.max(0, (room - tw * size) / 2);
-      g.font = `400 ${104 * size}px ${SERIF}`;
-      for (const [ink, rgb, d] of [['#fff4cd', [255, 244, 205], 3], ['#422408', [66, 36, 8], 0]] as [string, number[], number][]) {
-        g.drawImage(stamp(rgb), 90 + gap * 0.6 + d * 0.7, (h - lh) / 2 + d, lw, lh);
-        g.fillStyle = ink;
-        g.fillRect(split + gap * 0.6 - 1.5 + d, 58, 3, h - 116);
-        lines.forEach((l, i) => g.fillText(l, split + 50 + gap * 0.6 + d * 0.7, h / 2 + (i - 0.5) * 112 * size + d));
-      }
-      for (const sx of [40, w - 40]) { // tornillos
-        g.fillStyle = '#7a531c';
-        g.beginPath(); g.arc(sx, h / 2, 13, 0, 7); g.fill();
-        g.strokeStyle = '#f6dc9c';
-        g.lineWidth = 2.5;
-        g.beginPath(); g.moveTo(sx - 8, h / 2 - 6); g.lineTo(sx + 8, h / 2 + 6); g.stroke();
-      }
+      g.lineJoin = 'round';
+      g.font = `400 100px ${SERIF}`;
+      const size = Math.min(112, (100 * room) / Math.max(...lines.map(l => g.measureText(l).width)));
+      const gap = Math.max(0, room - (Math.max(...lines.map(l => g.measureText(l).width)) * size) / 100) / 2;
+      g.font = `400 ${size}px ${SERIF}`;
+      g.drawImage(stamp([255, 226, 158]), 74 + gap, (h - lh) / 2, lw, lh);
+      g.fillStyle = g.strokeStyle = '#ffe9b4';
+      g.fillRect(split + gap - 2, 52, 4, h - 104);
+      g.lineWidth = size * 0.03; // engorda los trazos finos, que a este tamaño se perdían
+      lines.forEach((l, i) => { const at = [split + 38 + gap, h / 2 + (i - 0.5) * size * 0.98 + 2] as const; g.strokeText(l, ...at); g.fillText(l, ...at); });
       // Tan ancha como el cuadro, o lo que dejen las paredes en una caja curva
-      const top = NAIL_Y - 1.03 * ART - 0.03, wide = (y: number) => {
+      const top = NAIL_Y - 1.03 * ART - 0.024, wide = (y: number) => {
         const i = INNER.findLastIndex(p => p[1] >= y), [a, b] = [INNER[i], INNER[i + 1] ?? INNER[i]];
         return a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1] || 1);
       };
-      const pw = Math.min(1.12 * ART, 2 * wide(top - 0.2 * ART) - 0.16), ph = (pw * h) / w, plate = new THREE.Group();
+      const pw = Math.min(1.3 * ART, 2 * wide(top - 0.2 * ART) - 0.16), ph = (pw * h) / w, plate = new THREE.Group();
       const face = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), litMaterial({ map: texture(c), exact: true }));
       face.position.z = 0.0135;
       plate.add(new THREE.Mesh(new RoundedBoxGeometry(pw + 0.014, ph + 0.014, 0.026, 2, 0.006), goldDark), face);
       plate.position.set(0, top - ph / 2, BACK + 0.016);
       box.add(plate);
+      within.push(plate);
     }
     await Promise.all([setPicture(), !data.from && card.dataset.logo ? brand(card.dataset.logo) : null]);
+    within.forEach(g => g.traverse(o => { if (o instanceof THREE.Mesh && !o.renderOrder && !o.material.transparent) o.renderOrder = 1; }));
 
     // ── Física: cuerdas verlet a paso fijo, en coordenadas de mundo ──
     class Rope {
@@ -1527,7 +1750,8 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     const ribbonB = new Rope(8, 0.062);
     const rootA = new THREE.Vector3(), rootB = new THREE.Vector3(), tagFace = new THREE.Vector3(0, 0, 1);
 
-    const satin = new THREE.MeshPhysicalMaterial({ color: data.box.key === 'hueso' ? '#ecdcb9' : new THREE.Color(CUNA.base).lerp(new THREE.Color(CUNA.lit[1]), 0.3), roughness: 0.4, sheen: 0.6, sheenRoughness: 0.35, sheenColor: CUNA.lit[0], side: THREE.DoubleSide });
+    const silk = (id: Color) => new THREE.MeshPhysicalMaterial({ color: id === 'hueso' ? '#ecdcb9' : new THREE.Color(COLORS[id].base).lerp(new THREE.Color(COLORS[id].lit[1]), 0.3), roughness: 0.4, sheen: 0.6, sheenRoughness: 0.35, sheenColor: COLORS[id].lit[0], side: THREE.DoubleSide });
+    const satin = silk(data.box.key);
     // Nudo: un cojín que abraza la cintura de la llave, con pliegues suaves
     const knot = (() => {
       const g = new THREE.PlaneGeometry(1, 1, 40, 40), p = g.attributes.position;
@@ -1608,8 +1832,10 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       const w = 1180, h = 600, { c, g } = paper(w, h);
       const to = data.to || (!data.from && project) || 'ti';
       const firm = !data.from && data.to ? project : undefined; // la empresa, abajo del nombre
-      const t = fitText(g, to, SCRIPT, 260, w - 150, firm ? 250 : 330, 0.92);
+      const fit = (s: string, h: number) => fitText(g, s, SCRIPT, 260, w - 150, h, 0.92);
+      let t = fit(to, firm ? 250 : 330);
       const two = t.lines.length > 1;
+      if (two) t = fit(to.split(/ (?=y )/).map(n => n.replace(/ /g, '\u00a0')).join(' '), firm ? 216 : 330); // dos personas, un renglón cada una
       // Línea fina que sigue el contorno: esquinas cortadas y vuelta por abajo del ojal
       const d = 26, cut = d + 150 - d * 0.586, r = 43, a = Math.asin((65 - d) / r);
       g.beginPath();
@@ -1626,7 +1852,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       g.fillText('Para', w / 2, two ? 154 : 186);
       g.fillStyle = RIGHT.ink;
       g.font = `400 ${t.size}px ${SCRIPT}`;
-      const top = (two ? 400 : 384) - (firm ? 34 : 0) - ((t.lines.length - 1) * t.step) / 2;
+      const top = (two ? 400 : 384) - (firm ? (two ? 50 : 34) : 0) - ((t.lines.length - 1) * t.step) / 2;
       t.lines.forEach((l, i) => g.fillText(l, w / 2, top + i * t.step));
       if (firm) {
         g.fillStyle = LEFT.ink;
@@ -1699,6 +1925,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
         pos.set([p.x, p.y, p.z], k);
         vel.set([vx, vy, vz], k);
         col.set([tone.r, tone.g, tone.b], k);
+        points.visible = true;
         life[i] = 1; fade[i] = f; grav[i] = gr; size[i] = s; seed[i] = Math.random() * 7; held[i] = 0;
         return i;
       }
@@ -1725,10 +1952,13 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
           }
         },
         update(dt: number, time: number) {
+          if (!points.visible) return;
           const slow = Math.exp(-2.1 * dt);
+          let alive = false;
           for (let i = 0; i < MAX; i++) {
             const k = i * 3, s = i * 2;
             if (life[i] <= 0) { sa[s + 1] = 0; continue; }
+            alive = true;
             if (held[i]) {
               wait[i] -= dt;
               if (wait[i] < 0) for (let c = k; c < k + 3; c++) vel[c] += ((goal[c] - pos[c]) * 42 - vel[c] * 11.5) * dt;
@@ -1741,6 +1971,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
             sa[s] = size[i] * (0.55 + 0.45 * Math.max(0, life[i]));
             sa[s + 1] = Math.min(1, Math.max(0, life[i]) * 1.6) * (0.78 + 0.22 * Math.sin(time * 9 + seed[i] * 5));
           }
+          points.visible = alive; // sin chispas no hay nada que mandar a la tarjeta
           for (const a of Object.values(g.attributes)) a.needsUpdate = true;
         },
         resize(w: number, h: number) { mat.uniforms.uRes.value.set(w, h); },
@@ -2353,6 +2584,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 
     function startPinata() {
       setState('pinata');
+      count('pinata');
       frame('pinata', 1.6);
       lastTouch = now;
       gsap.to(lit.uFull, { value: 1, duration: 1.3, ease: 'power2.inOut' });
@@ -2942,6 +3174,8 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
       const ajar = Math.max(tensionShown, SHOT ? 0.22 : 0) * 0.2;
       doorL.rotation.y = -(ajar + look.door * (OPEN - ajar));
       doorR.rotation.y = -doorL.rotation.y;
+      const shutTight = ajar + look.door < 1e-4;
+      within.forEach(o => { o.visible = !shutTight; });
       if (state === 'closed') {
         // La llave cede hacia el dedo antes de soltarse
         const k = tensionShown;
@@ -2951,7 +3185,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
         key.position.set((v1.x / l) * k * 0.07 + rand(-shake, shake), (v1.y / l) * k * 0.07 + rand(-shake, shake), k * 0.16);
         key.rotation.set(0, 0, rand(-shake, shake) * 1.5);
       }
-      bone.bumpScale = 1.1 * key.scale.x ** 2; // la veta se encoge junto con la llave
+      bone.bumpScale = VEIN * key.scale.x ** 2; // la veta se encoge junto con la llave
       box.updateMatrixWorld(true);
 
       acc = Math.min(acc + dt, 0.1);
@@ -3055,6 +3289,96 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
     }
     let acc = 0;
 
+    // ── Vista en vivo del formulario ─────────────────────────
+    // La caja cerrada con lo que van escogiendo. Se dibuja en una esquina del mismo
+    // lienzo y se copia; la escena se pinta encima en ese mismo cuadro.
+    const live = (() => {
+      const frame = $('#f-vista'), view = $<HTMLCanvasElement>('#f-live'), ctx = view.getContext('2d')!, sheet = $<HTMLDialogElement>('#sheet');
+      const set = new THREE.Scene(), eye = new THREE.PerspectiveCamera(24, 1, 0.1, 40), model = new THREE.Group(), warm = new THREE.Group();
+      const light = new THREE.DirectionalLight('#fff6e8', SUN), edge = new THREE.DirectionalLight('#b794f4', 0.7);
+      light.position.copy(sun.position);
+      edge.position.copy(rim.position);
+      set.environment = scene.environment;
+      set.environmentIntensity = 0.75;
+      // Un destello que barre la tapa al mecerse: así se nota cuál brilla y cuál no
+      const glint = new THREE.DirectionalLight('#fff6e8', 1.1);
+      glint.position.set(-0.65, -0.1, 0.75);
+      set.add(light, edge, glint, model, warm);
+      const bodies = new Map<Form, { group: THREE.Group; l: THREE.Mesh[]; r: THREE.Mesh[]; w: number; h: number; y: number }>();
+      const wedge = new THREE.Mesh(key.geometry, bone), bow = new THREE.Group(), cloth = new Map<Color, THREE.Material>();
+      bow.add(new THREE.Mesh(knot.geometry));
+      for (const [x, tilt, len] of [[-0.05, -0.42, 0.44], [0.05, 0.3, 0.5]]) { // las dos puntas del listón
+        const s = new THREE.Shape([[-0.045, 0], [0.045, 0], [0.062, -len], [0, -len + 0.06], [-0.062, -len]].map(([a, b]) => new THREE.Vector2(a, b)));
+        const tail = new THREE.Mesh(new THREE.ShapeGeometry(s));
+        tail.position.set(x * 0.6, KNOT_Y, 0.07 + x * 0.2);
+        tail.rotation.set(0.05, 0, tilt);
+        bow.add(tail);
+      }
+      model.add(wedge, bow);
+      const body = (form: Form) => {
+        let b = bodies.get(form);
+        if (b) return b;
+        const half = SHAPES[form].half, curved = half.length > 4, group = new THREE.Group(), ys = half.map(p => p[1]);
+        const side = (f: number) => [
+          board(shape([...half, ...NOTCH], f), T, 0.014, 0.002, curved).translate(0, 0, -T),
+          board(shape(half, f), -T - BACK, 0.012, 0, curved).translate(0, 0, BACK),
+        ].map(g => { const m = new THREE.Mesh(g); group.add(m); return m; });
+        b = { group, l: side(-1), r: side(1), w: Math.max(...half.map(p => p[0])) * 2, h: Math.max(...ys) - Math.min(...ys), y: (Math.max(...ys) + Math.min(...ys)) / 2 };
+        bodies.set(form, b);
+        model.add(group);
+        return b;
+      };
+      let ready = false, now = 0, size = { w: 2, h: 2, y: 0 }, grab = false;
+      const spin = { x: 0, y: 0 };
+      stage.show = (b: Box) => {
+        const now = body(b.form);
+        bodies.forEach(o => { o.group.visible = o === now; });
+        now.l.forEach(m => { m.material = skin(b.left, b.finish); });
+        now.r.forEach(m => { m.material = skin(b.right, b.finish); });
+        wedge.material = skin(b.key, b.finish, true);
+        if (!cloth.has(b.key)) cloth.set(b.key, silk(b.key));
+        bow.children.forEach(m => { (m as THREE.Mesh).material = cloth.get(b.key)!; });
+        size = now;
+        if (ready) { gsap.fromTo(model.scale, { x: 0.93, y: 0.93, z: 0.93 }, { x: 1, y: 1, z: 1, duration: 0.45, ease: 'back.out(2.4)', overwrite: true }); return; }
+        if (warm.children.length || !sheet.open) return;
+        // La primera vez prepara todas las texturas, para que al cambiarlas no haya tirón
+        for (const f of Object.keys(FINISHES) as Finish[]) for (const w of [false, true]) warm.add(new THREE.Mesh(key.geometry, skin(b.left, f, w)));
+        warm.visible = false;
+        void renderer.compileAsync(set, eye).then(() => { ready = true; frame.classList.add('is-live'); });
+      };
+      view.addEventListener('pointerdown', e => { grab = true; view.setPointerCapture(e.pointerId); });
+      view.addEventListener('pointermove', e => {
+        if (!grab) return;
+        spin.y = clamp(spin.y + e.movementX * 0.011, -0.9, 0.9);
+        spin.x = clamp(spin.x + e.movementY * 0.011, -0.5, 0.5);
+      });
+      for (const t of ['pointerup', 'pointercancel']) view.addEventListener(t, () => { grab = false; });
+      return (dt: number) => {
+        if (!ready || !sheet.open) return;
+        const w = Math.min(view.clientWidth, W), h = Math.min(view.clientHeight, H), pw = Math.floor(w * dpr), ph = Math.floor(h * dpr);
+        if (!pw || !ph) return;
+        if (view.width !== pw || view.height !== ph) { view.width = pw; view.height = ph; }
+        now += dt;
+        if (!grab) { const back = Math.exp(-dt * 0.7); spin.x *= back; spin.y *= back; }
+        model.rotation.set(0.12 + Math.sin(now * 0.7) * 0.06 + spin.x, -0.36 + Math.sin(now * 0.9) * 0.3 + spin.y, 0);
+        model.position.set(0, -size.y, 0.3);
+        const tan = Math.tan(degToRad(eye.fov / 2));
+        eye.aspect = w / h;
+        eye.position.z = 0.8 + Math.max((size.h * 1.12) / (2 * tan), (size.w * 1.15) / (2 * tan * eye.aspect));
+        eye.updateProjectionMatrix();
+        renderer.setViewport(0, 0, w, h);
+        renderer.setScissor(0, 0, w, h);
+        renderer.setScissorTest(true);
+        renderer.setClearColor(0x000000, 0);
+        renderer.render(set, eye);
+        ctx.clearRect(0, 0, pw, ph);
+        ctx.drawImage(canvas, 0, canvas.height - ph, pw, ph, 0, 0, pw, ph);
+        renderer.setScissorTest(false);
+        renderer.setViewport(0, 0, W, H);
+        renderer.setClearColor(0x000000, 1);
+      };
+    })();
+
     resize();
     box.updateMatrixWorld(true);
 
@@ -3078,18 +3402,34 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 
     // Si el equipo no da, baja la resolución antes que los cuadros. Mide por
     // bloques y descarta el arranque, que siempre trae tirones.
+    const BUDGET = 15; // ms por cuadro
     let frames = 0, spent = -1;
     const tick = (_: number, ms: number) => {
       const dt = Math.min(ms / 1000, 0.1);
       spent += dt;
       if (spent > 0) frames++;
       if (spent > 1) {
-        if (frames < 44 && dpr > 1) { dpr = Math.max(1, dpr * 0.78); sharpen(); }
+        if (frames < 44 && dpr > 1) { dpr = Math.max(1, dpr * clamp(Math.sqrt(frames / 56), 0.6, 0.85)); sharpen(); }
         frames = spent = 0;
       }
+      live(dt);
       render(dt);
     };
     render(1 / 60);
+    // Un cuadro escondido con lo de adentro: así ya está en la tarjeta de video al abrir
+    within.forEach(o => { o.visible = true; });
+    draw();
+    within.forEach(o => { o.visible = false; });
+    // Un celular modesto empieza ya con la resolución que aguanta, en vez de
+    // trabarse primero y bajar después. Cuenta el mejor de varios cuadros.
+    if (dpr > 1) {
+      const gl = renderer.getContext(), dot = new Uint8Array(4);
+      const time = () => { const t = performance.now(); draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); return performance.now() - t; };
+      time();
+      let best = time();
+      for (let i = 0; i < 4 && best > BUDGET; i++) best = Math.min(best, time());
+      if (best > BUDGET) { dpr = Math.max(1, dpr * Math.max(0.6, Math.sqrt(BUDGET / best))); sharpen(); render(1 / 60); }
+    }
     setState('closed'); // aparece sobre el símbolo
     gsap.ticker.add(tick);
     gsap.delayedCall(0.55, () => { dropRibbons(); lastTouch = now; });
@@ -3097,7 +3437,7 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 
     if (import.meta.env.DEV) (window as any).__card = {
       look, cam, pose, bulbs, string, ribbonA, lit, bokeh, open, celebrate, autoPull, pin, whack, sparks, bug, fall, bare, term,
-      picture, sway, turn, box, askAll: () => bulbs.forEach((_, i) => ask(i)),
+      picture, sway, turn, box, renderer, scene, camera, sun, doorGlow, askAll: () => bulbs.forEach((_, i) => ask(i)),
       draw: () => renderer.render(scene, camera),
       get state() { return state; }, get dpr() { return dpr; }, get tension() { return tensionShown; },
       unit: () => H / (2 * cam.d * TAN),

@@ -7,9 +7,9 @@ html { scroll-padding-top: 80px; }
   /* Tipografía: las dos voces del logo + Inter para lectura.
      Serif (DM Serif Display) = estructura, títulos.
      Script (Yellowtail)       = lo personal, una palabra de acento por bloque. */
-  --font-sans:   "Inter", system-ui, sans-serif;
-  --font-serif:  "DM Serif Display", Georgia, "Times New Roman", serif;
-  --font-script: "Yellowtail", "Brush Script MT", cursive;
+  --font-sans:   var(--astro-inter, "Inter"), system-ui, sans-serif;
+  --font-serif:  var(--astro-dm-serif, "DM Serif Display"), Georgia, "Times New Roman", serif;
+  --font-script: var(--astro-yellowtail, "Yellowtail"), "Brush Script MT", cursive;
 
   /* Fondos: tinta neutra con un toque violáceo (el uva del logo) */
   --color-canvas:       #0a090d;
@@ -258,8 +258,183 @@ html { scroll-padding-top: 80px; }
   transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   transform-origin: center top;
 }
-.cinema-panel:hover .shot,
-.grid-card:hover .shot { transform: scale(1.035); }
+.cinema-panel:hover .shot { transform: scale(1.035); }
+
+/* ─── Fichas intercambiables ─────────────────────────────────
+   Todas comparten celda, así el alto es siempre el de la más larga. */
+.swap { display: grid; }
+.swap-item {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+.swap-item.is-active {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+/* ─── Escritorio interactivo (apps del home) ───────────────── */
+.desk-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.25rem 1.25rem 6rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255,255,255,0.09);
+  background:
+    radial-gradient(ellipse 60% 90% at 12% 100%, rgba(90,11,153,0.75), transparent 70%),
+    radial-gradient(ellipse 60% 90% at 90% 0%, rgba(5,148,107,0.55), transparent 70%),
+    #0d0b14;
+}
+/* La llave del logo, en grande, como fondo de pantalla */
+.desk-mark {
+  position: absolute;
+  z-index: -1;
+  inset: 18% 24%;
+  clip-path: polygon(0 0, 50% 26%, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  background: linear-gradient(90deg, var(--color-uva-soft) 0 50%, var(--color-accent) 50% 100%);
+  opacity: 0.1;
+}
+.desk-win { display: none; }
+.desk-win.is-active { display: block; }
+.desk-shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  object-fit: contain;
+  border-radius: 0.625rem;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 24px 60px rgba(0,0,0,0.55);
+  user-select: none;
+}
+/* Notame son notas sueltas sobre fondo transparente, con su propia sombra */
+.desk-shot-loose { border-radius: 0; box-shadow: none; }
+.desk-bar {
+  position: absolute;
+  z-index: 1000;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(14,12,19,0.92);
+}
+.desk-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.desk-icon img { width: 2.25rem; height: 2.25rem; }
+.desk-icon:hover { color: var(--color-fg); background: rgba(255,255,255,0.06); }
+.desk-icon[aria-pressed="true"] { color: var(--color-fg); background: rgba(255,255,255,0.1); }
+.desk-icon::after {
+  content: '';
+  position: absolute;
+  bottom: 0.125rem;
+  left: 50%;
+  width: 1rem;
+  height: 3px;
+  margin-left: -0.5rem;
+  border-radius: 2px;
+  background: var(--color-accent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.desk-icon[aria-pressed="true"]::after { opacity: 1; }
+@media (min-width: 1024px) {
+  .desk-stage { padding: 0; aspect-ratio: 1232 / 660; }
+  .desk-win {
+    display: block;
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+  }
+  .desk-shot { filter: brightness(0.7); transition: filter 0.35s ease; }
+  .desk-win:hover .desk-shot { filter: brightness(0.85); }
+  .desk-win.is-active .desk-shot { filter: none; }
+  .desk-icon { padding-right: 0.875rem; }
+}
+
+/* ─── Juegos en la página ──────────────────────────────────── */
+.game-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255,255,255,0.09);
+  background: #060509;
+}
+.game-cover {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  border-radius: inherit;
+}
+.game-cover.is-active {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.game-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(6,5,9,0.85) 100%);
+}
+.game-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.game-cover:hover img { transform: scale(1.025); }
+.game-play {
+  position: absolute;
+  z-index: 1;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1.5rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  color: var(--color-canvas);
+  background: var(--color-accent);
+  transition: background-color 0.2s ease;
+}
+.game-cover:hover .game-play { background: var(--color-accent-bright); }
+.game-frame {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #060509;
+}
+@media (min-width: 1024px) {
+  .game-stage { aspect-ratio: 16 / 9; }
+  .game-play { left: 2rem; bottom: 2rem; }
+}
+.game-stage:fullscreen { aspect-ratio: auto; border: 0; border-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .swap-item.is-active, .desk-shot, .desk-icon, .game-cover.is-active, .game-cover img { transition: none; }
+}
 
 /* ─── FAQ disclosure ────────────────────────────────────────── */
 .faq-item summary { list-style: none; cursor: pointer; }
@@ -322,6 +497,7 @@ html { scroll-padding-top: 80px; }
   transform-style: preserve-3d;
   -webkit-user-drag: none;
 }
+.ring-item[hidden] { display: none; }
 .ring-face,
 .ring-back {
   position: absolute;
@@ -367,6 +543,21 @@ html { scroll-padding-top: 80px; }
   color: rgba(244,241,222,0.5);
 }
 .ring-info[hidden] { display: none; }
+.ring-filter {
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.1);
+  font-size: 0.8125rem;
+  color: var(--color-fg-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.ring-filter:hover { color: var(--color-fg); border-color: rgba(255,255,255,0.22); }
+.ring-filter[aria-pressed="true"] {
+  color: var(--color-fg);
+  border-color: rgba(16,185,129,0.55);
+  background: rgba(16,185,129,0.12);
+}
 .ring-index button[aria-current="true"] { color: var(--color-fg); }
 .ring-index button[aria-current="true"] .ring-index-num { color: var(--color-accent); }
 

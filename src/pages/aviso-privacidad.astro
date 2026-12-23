@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { WHATSAPP, EMAIL } from '../data/projects';
 
@@ -185,11 +186,9 @@ const URL   = "https://staytruemx.com/aviso-privacidad";
   <meta name="twitter:image:alt" content="Stay True — Aviso de privacidad" />
 
   <!-- ── Performance ──────────────────────────────────────────── -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Yellowtail&display=swap" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Yellowtail&display=swap" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Yellowtail&display=swap" /></noscript>
+  <Font cssVariable="--astro-inter" preload />
+  <Font cssVariable="--astro-dm-serif" preload />
+  <Font cssVariable="--astro-yellowtail" preload />
 
   <!-- ── Structured data (JSON-LD) ────────────────────────────── -->
   <script type="application/ld+json" set:html={JSON.stringify({
