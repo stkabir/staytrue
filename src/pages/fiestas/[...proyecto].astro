@@ -621,9 +621,9 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
   html.classList.remove('is-custom');
 
   // ── Cuántas veces se usa ───────────────────────────────────
-  // Avisa a Bibi Forms qué tarjeta y qué paso, una vez por visita y sin nombres ni
-  // mensajes. Se ve en forms.staytruemx.com/admin/tarjetas. No cuenta en local ni
-  // con ?prueba en el enlace.
+  // Avisa a Bibi Forms qué tarjeta y qué paso, una vez por visita. De las
+  // creadas manda también el "De", nunca el "Para" ni el mensaje. Se ve en
+  // forms.staytruemx.com/admin/tarjetas. No cuenta en local ni con ?prueba en el enlace.
   const COUNTER = 'https://forms.staytruemx.com/tarjetas/uso';
   type Step = 'visita' | 'caja' | 'pinata' | 'final' | 'abrazo' | 'nueva';
   const counted = new Set<string>();
@@ -645,7 +645,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
   };
   const SELF = data.preview ? query.get('origen') || 'general' : data.from ? cardId(data) : card.dataset.slug ?? 'general';
   function count(step: Step, made?: Omit<Card, 'preview'>) {
-    const extra: Record<string, string> = made ? { creada: cardId(made), diseno: boxCode(made.box) } : data.from ? { diseno: boxCode(data.box) } : {};
+    const extra: Record<string, string> = made ? { creada: cardId(made), diseno: boxCode(made.box), de: made.from } : data.from ? { diseno: boxCode(data.box), de: data.from } : {};
     const once = step + (extra.creada ?? '');
     if (!location.hostname.endsWith('staytruemx.com') || counted.has(once) || query.has('prueba') || query.has('vista') || (data.preview && step !== 'nueva')) return;
     counted.add(once);

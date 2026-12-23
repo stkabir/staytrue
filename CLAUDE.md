@@ -111,11 +111,12 @@ All animations managed via GSAP + ScrollTrigger. Key patterns:
 1. **Hero** — headline, location badge, CTA buttons (WhatsApp + portfolio), stats
 2. **Servicios** — Web Dev, Mobile Apps, Desktop Apps
 3. **Proyectos** — 12 real projects (see data array in index.astro)
-4. **Por Qué Stay True** — bento grid: 1 hardcoded main card (`#bento-main`) + 4 array items from `bentoFeatures`
-5. **Stack Tecnológico** — 12 tech badges
-6. **Proceso** — 4-step methodology
-7. **Contacto** — CTA section (WhatsApp + Email)
-8. **Footer** — nav links, contact, copyright
+4. **Cuadros de clientes** (`#cuadros`) — the paintings from the private `/fiestas/<slug>/` cards, hung on a wall. Links go to the client's site, never to the card
+5. **Por Qué Stay True** — bento grid: 1 hardcoded main card (`#bento-main`) + 4 array items from `bentoFeatures`
+6. **Stack Tecnológico** — 12 tech badges
+7. **Proceso** — 4-step methodology
+8. **Contacto** — CTA section (WhatsApp + Email)
+9. **Footer** — nav links, contact, copyright
 
 ---
 
@@ -127,6 +128,7 @@ All site content is defined as arrays near top of frontmatter:
 |---|---|
 | `services` | 3 service definitions |
 | `projects` | 12 project entries (name, url, desc, stack, active) |
+| `paintings` | 5 client paintings (slug = files in `public/fiestas/`; `name` must match `projects.ts` to get a link) |
 | `bentoFeatures` | 4 value propositions (rendered into bento grid alongside hardcoded main card) |
 | `techStack` | 12 tech badges |
 | `processSteps` | 4 process steps |

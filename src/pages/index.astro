@@ -59,6 +59,19 @@ const deskSpots = [
 const apps  = onHome.filter(p => p.category === 'escritorio' && p.appShot && p.icon);
 const games = onHome.filter(p => p.category === 'juegos') as (Project & { url: string })[];
 
+// Cuadros de clientes. Son los mismos que cuelgan en su tarjeta de /fiestas/, pero
+// aquí nunca se enlaza la tarjeta, que es privada: el enlace es a su sitio, si está
+// en projects.ts con ese nombre. Los pinta scripts/fiestas-cuadros.mjs.
+const paintings = [
+  { slug: "tierra-mistica", name: "Mezcal Tierra Mística", alt: "Agaves bajo la luna llena, con los cerros de Oaxaca al fondo", logo: [640, 273] },
+  { slug: "pierusa",        name: "Pierusa",               alt: "Planta industrial junto al agua al atardecer", logo: [557, 460] },
+  { slug: "maxxum",         name: "Grupo Maxxum",          alt: "Casa moderna iluminada de noche, reflejada en el agua", logo: [640, 369] },
+  { slug: "iscytec",        name: "ISCYTEC",               alt: "Edificio escolar con columnas y estudiantes que llegan de noche", logo: [460, 460] },
+  { slug: "cumbre-norte",   name: "Cumbre Norte",          alt: "El Cerro de la Silla nevado, con una cabaña al pie", logo: [640, 260] },
+].map(p => ({ ...p, url: projects.find(project => project.name === p.name)?.url }));
+
+const PAINTING_WHATSAPP = `${WHATSAPP.split('?')[0]}?text=${encodeURIComponent('Hola Stay True, quiero mi propio cuadro hecho con código')}`;
+
 // Names only — every one of these appears in the work above.
 const clients = [
   "Gobierno de Jalisco",
@@ -956,6 +969,70 @@ const navItems = [
   </section>
 
   <!-- ══════════════════════════════════════
+       CUADROS DE CLIENTES
+       Se mecen desde el clavo; la placa va fija en la pared.
+  ══════════════════════════════════════ -->
+  <section id="cuadros" class="relative pb-24 lg:pb-32">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="max-w-2xl mb-6 lg:mb-10 section-header">
+        <div class="eyebrow mb-6">
+          Nuestros clientes
+        </div>
+        <h2 class="text-4xl md:text-5xl font-semibold tracking-tight leading-tight mb-5 grad-heading">
+          Cada cliente,<br/>su cuadro.
+        </h2>
+        <p class="text-lg text-fg-muted leading-relaxed">
+          Este año les regalamos a nuestros clientes un cuadro hecho a partir de código.
+        </p>
+      </div>
+    </div>
+
+    <ul class="gallery max-w-7xl mx-auto">
+      {paintings.map(p => {
+        const Tag = p.url ? 'a' : 'div';
+        return (
+          <li class="gallery-item">
+            <Tag class="painting" {...(p.url && { href: p.url, target: "_blank", rel: "noopener noreferrer" })}>
+              <span class="painting-hang">
+                <svg class="painting-cord" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0 100 50 0l50 100" fill="none" stroke="#d9c79c" stroke-width="2" vector-effect="non-scaling-stroke" />
+                </svg>
+                <span class="painting-crest" aria-hidden="true"></span>
+                <span class="painting-frame">
+                  <img src={`/fiestas/cuadro-${p.slug}.webp`} alt={p.alt} width="768" height="512"
+                    loading="lazy" decoding="async" draggable="false" />
+                </span>
+              </span>
+              <span class="painting-nail" aria-hidden="true"></span>
+              <span class="painting-plate" aria-hidden="true">
+                <span class="painting-logo">
+                  <img src={`/fiestas/logo-${p.slug}.webp`} alt="" width={p.logo[0]} height={p.logo[1]} loading="lazy" decoding="async" draggable="false" />
+                </span>
+              </span>
+              <span class="painting-name">
+                {p.name}{p.url && <span aria-hidden="true"> ↗</span>}
+              </span>
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div id="cuadros-cta" class="px-6 pt-14 lg:pt-20 text-center">
+      <h3 class="font-serif text-3xl md:text-4xl text-fg mb-6">¿Quieres el tuyo propio?</h3>
+      <a href={PAINTING_WHATSAPP} target="_blank" rel="noopener noreferrer"
+        class="magnetic-btn inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-sm font-medium text-canvas bg-accent hover:bg-accent-bright transition-all duration-200 active:scale-[0.97]"
+        style="box-shadow: 0 0 0 1px rgba(16,185,129,0.5), 0 6px 28px rgba(16,185,129,0.3), inset 0 1px 0 rgba(255,255,255,0.14);">
+        Quiero mi cuadro
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+          stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
        5 · PROOF — NÚMEROS VERIFICABLES
   ══════════════════════════════════════ -->
   <section id="numeros" class="seam-y relative py-24 lg:py-28"
@@ -1456,8 +1533,37 @@ const navItems = [
     reveal('#nosotros .card-spotlight:not(#bento-main)', { opacity: 0, y: 44, rotateY: desktop ? 5 : 0 });
     reveal('#bento-main',                                { opacity: 0, y: 40, scale: 0.94 });
     reveal('#stack .grid > div',                         { opacity: 0, y: 28, scale: 0.9 }, 0.05);
+    reveal('#cuadros-cta',                               { opacity: 0, y: 32 });
     reveal('.metric-item',                               { opacity: 0, y: 32 }, 0.08);
     reveal('.faq-row',                                   { opacity: 0, y: 24 }, 0.06);
+
+    // ── Cuadros: cuelgan de su clavo y se mecen ────────────────
+    // El giro va en el cuadro y la entrada en la pieza completa, para que
+    // un tween no cancele al otro.
+    {
+      const pieces = gsap.utils.toArray<HTMLElement>('.painting');
+      const swing = (piece: HTMLElement, degrees: number) => gsap.to(piece.querySelector('.painting-hang'), {
+        keyframes: [
+          { rotation: degrees, duration: 0.28, ease: 'power2.out' },
+          { rotation: 0, duration: 2.6, ease: 'elastic.out(1.1, 0.22)' },
+        ],
+        overwrite: true,
+      });
+      gsap.set(pieces, { opacity: 0, y: 32 });
+      ScrollTrigger.create({
+        trigger: '.gallery', start: 'top 80%',
+        onEnter: (self) => {
+          retire(self);
+          gsap.to(pieces, { opacity: 1, y: 0, duration: 0.7, stagger: 0.09 });
+          pieces.forEach((piece, i) => gsap.delayedCall(i * 0.09, swing, [piece, i % 2 ? 4 : -4]));
+        },
+      });
+      // Se va hacia el lado contrario de donde llega el puntero o el dedo
+      pieces.forEach(piece => piece.addEventListener('pointerenter', (e) => {
+        const { left, width } = piece.getBoundingClientRect();
+        swing(piece, e.clientX < left + width / 2 ? -3.5 : 3.5);
+      }));
+    }
 
     // ── Proceso: reveal + sequential active glow ───────────────
     gsap.utils.toArray<HTMLElement>('.process-step').forEach((step, i) => {

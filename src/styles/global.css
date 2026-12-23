@@ -436,6 +436,141 @@ html { scroll-padding-top: 80px; }
   .swap-item.is-active, .desk-shot, .desk-icon, .game-cover.is-active, .game-cover img { transition: none; }
 }
 
+/* ─── Galería de cuadros ─────────────────────────────────────
+   Fila que se desliza en celular y tablet; en lg+, tres y dos.
+   El padding deja lugar al giro, que `overflow` recortaría. */
+.gallery {
+  display: flex;
+  gap: 2rem;
+  padding: 1.5rem 1.5rem 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.gallery::-webkit-scrollbar { display: none; }
+.gallery-item {
+  flex: 0 0 min(76vw, 360px);
+  scroll-snap-align: center;
+}
+.painting {
+  position: relative;
+  display: block;
+  -webkit-user-drag: none;
+}
+.painting:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 10px;
+  border-radius: 0.25rem;
+}
+.painting-hang {
+  position: relative;
+  display: block;
+  padding-top: 4.5rem;
+  transform-origin: 50% 0; /* el clavo */
+}
+.painting-cord {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  width: 72%;
+  height: 4.75rem;
+}
+.painting-nail {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe3a0, #c8963f 45%, #7d5522);
+  box-shadow: 0 3px 5px rgba(0,0,0,0.6);
+}
+/* Moldura: un tono por lado, y el navegador corta las esquinas a inglete */
+.painting-frame {
+  position: relative;
+  display: block;
+  border: 15px solid;
+  border-color: #dcae58 #b07f33 #93662a #c8963f;
+  outline: 2px solid #7d5522;
+  box-shadow: 0 24px 40px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.5);
+}
+.painting-frame::before { /* filo de luz a media moldura */
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border: 1px solid rgba(255,227,160,0.5);
+}
+.painting-frame::after { /* filete oscuro y la sombra del marco sobre el lienzo */
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px #5a3710, inset 0 6px 10px rgba(0,0,0,0.45);
+}
+.painting-frame img { display: block; width: 100%; height: auto; }
+.painting-crest {
+  position: absolute;
+  z-index: 1;
+  top: calc(4.5rem - 11px);
+  left: 50%;
+  width: 104px;
+  height: 28px;
+  margin-left: -52px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #dcae58, #b98835);
+  box-shadow: 0 0 0 2px #7d5522, 0 3px 6px rgba(0,0,0,0.4);
+}
+.painting-crest::before {
+  content: '';
+  position: absolute;
+  inset: 5px 12px;
+  background: #4a2c0b;
+  -webkit-mask: url(/fiestas/firma.svg) center / contain no-repeat;
+          mask: url(/fiestas/firma.svg) center / contain no-repeat;
+}
+.painting-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62%;
+  height: 6rem;
+  margin: 1.75rem auto 0;
+  isolation: isolate;
+  border-radius: 3px;
+  border: 1px solid #d9a850;
+  background: linear-gradient(115deg, #2a160b, #46280f 40%, #241208);
+  box-shadow: 0 0 0 3px #2a160b, 0 10px 20px rgba(0,0,0,0.5);
+}
+/* Los logos son blancos sobre negro, sin transparencia: `multiply` los pasa a
+   dorado y `screen` desaparece el negro sobre el bronce. */
+.painting-logo { position: relative; mix-blend-mode: screen; clip-path: inset(1px); } /* el tinte asomaba por la orilla */
+.painting-logo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #ffe29e;
+  mix-blend-mode: multiply;
+}
+.painting-logo img { display: block; width: auto; height: auto; max-width: 9.5rem; max-height: 4.5rem; }
+.painting-name {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-fg-muted);
+  transition: color 0.2s ease;
+}
+a.painting:hover .painting-name { color: var(--color-fg); }
+@media (min-width: 1024px) {
+  .gallery {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4.5rem 4rem;
+    overflow: visible;
+  }
+  .gallery-item { flex-basis: calc((100% - 8rem) / 3); }
+}
+
 /* ─── FAQ disclosure ────────────────────────────────────────── */
 .faq-item summary { list-style: none; cursor: pointer; }
 .faq-item summary::-webkit-details-marker { display: none; }
