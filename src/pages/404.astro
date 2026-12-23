@@ -1,0 +1,250 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+
+// Página de error. Astro la compila a /404.html y el Caddyfile la sirve con
+// código 404 en cualquier dirección que no exista.
+//
+// Usa la variante Canvas + lima del logo, que brand/README.md reserva para
+// piezas secundarias. Es la única página del sitio con esos colores.
+---
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="mask-icon" href="/favicon-mono.svg" color="#047857" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <title>Página no encontrada | Stay True</title>
+  <meta name="description" content="La página que buscas no existe o cambió de dirección." />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#0a1f12" />
+
+  <Font cssVariable="--astro-inter" preload />
+  <Font cssVariable="--astro-dm-serif" preload />
+
+  <style>
+    .page {
+      --bg:      #0a1f12;
+      --board-l: #15803d;
+      --board-r: #5ba677;
+      --lima:    #84cc16;
+      --hueso:   #f4f1de;
+      --ease:    cubic-bezier(0.16, 1, 0.3, 1);
+      min-height: 100dvh;
+      display: grid;
+      grid-template-rows: auto minmax(16rem, 1fr) auto;
+      background: var(--bg);
+      color: var(--hueso);
+    }
+    .brand { padding: 1.25rem 1.5rem; }
+    .copy  { padding: 2rem 1.5rem 2.5rem; }
+
+    /* ── Las tablas ──────────────────────────────────────────────
+       El cero de 404 es la caja vacía entre las dos. --k es el ancho de la
+       llave; las proporciones del moño salen del símbolo del logo. */
+    .stage {
+      --k: min(33cqw, 35cqh); /* por alto también, para que quepa suelta abajo */
+      --gap: 1.75cqw;
+      container-type: size;
+      position: relative;
+      overflow: hidden;
+    }
+    .board {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: min(44cqw, 62cqh);
+      line-height: 1;
+      color: var(--bg);
+      transition: transform 0.6s var(--ease);
+    }
+    .board-l {
+      left: calc(var(--gap) * -1);
+      right: 50%;
+      padding-right: calc(var(--k) / 2);
+      background: var(--board-l);
+      transform: translateX(calc(var(--gap) * -1));
+      clip-path: polygon(0 0, 100% 0,
+        100% calc(50% - var(--k) * 0.1818), calc(100% - var(--k) / 2) calc(50% - var(--k) * 0.3636),
+        calc(100% - var(--k) / 2) calc(50% + var(--k) * 0.3636), 100% calc(50% + var(--k) * 0.1818),
+        100% 100%, 0 100%);
+    }
+    .board-r {
+      left: 50%;
+      right: calc(var(--gap) * -1);
+      padding-left: calc(var(--k) / 2);
+      background: var(--board-r);
+      transform: translateX(var(--gap));
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%,
+        0 calc(50% + var(--k) * 0.1818), calc(var(--k) / 2) calc(50% + var(--k) * 0.3636),
+        calc(var(--k) / 2) calc(50% - var(--k) * 0.3636), 0 calc(50% - var(--k) * 0.1818));
+    }
+    .is-set .board { transform: none; }
+
+    /* ── La llave ── 0, 0, 0deg es su lugar; en reposo está suelta abajo. */
+    .key {
+      --x: -21cqw;
+      --y: 31.5cqh;
+      --r: -16deg;
+      position: absolute;
+      left: calc(50% - var(--k) / 2);
+      top: calc(50% - var(--k) * 0.3636);
+      width: var(--k);
+      height: calc(var(--k) * 0.7273);
+      transform: translate(var(--x), var(--y)) rotate(var(--r));
+      transition: transform 0.6s var(--ease), filter 0.3s ease;
+      filter: drop-shadow(0 1.1rem 1.1rem rgba(5, 24, 12, 0.55));
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .key span {
+      position: absolute;
+      inset: 0;
+      background: var(--lima);
+      clip-path: polygon(0 0, 50% 25%, 100% 0, 100% 100%, 50% 75%, 0 100%);
+    }
+    .key:focus-visible { outline: 2px solid var(--hueso); outline-offset: 6px; }
+    .key.is-dragging { --r: 0deg; cursor: grabbing; transition: none; }
+    .is-set .key { --x: 0px; --y: 0px; --r: 0deg; filter: none; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.875rem 1.5rem;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--hueso); outline-offset: 3px; }
+    .btn-main { background: var(--lima); color: var(--bg); }
+    .btn-main:hover { background: #98dc2f; }
+    .btn-line { border: 1px solid rgba(244, 241, 222, 0.28); }
+    .btn-line:hover { border-color: rgba(244, 241, 222, 0.6); }
+
+    @media (min-width: 1024px) {
+      .page {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        grid-template-rows: auto 1fr;
+      }
+      .brand, .copy { padding-left: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem)); }
+      .copy  { align-self: center; padding-block: 2rem 6rem; padding-right: 3rem; }
+      .stage { --k: min(31cqw, 35cqh); grid-column: 2; grid-row: 1 / -1; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .board-l { animation: from-top 0.8s var(--ease) backwards; }
+      .board-r { animation: from-bottom 0.8s var(--ease) 0.08s backwards; }
+      .key     { animation: drop 0.7s var(--ease) 0.55s backwards; }
+      .key:hover:not(.is-dragging) { --r: -9deg; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .board, .key, .btn { transition: none; }
+    }
+    @keyframes from-top    { from { transform: translateY(-100%); } }
+    @keyframes from-bottom { from { transform: translateY(100%); } }
+    @keyframes drop {
+      from { transform: translate(var(--x), calc(var(--y) - 24cqh)) rotate(8deg); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased overflow-x-hidden" style="background: #0a1f12;">
+  <main class="page">
+    <a href="/" class="brand" aria-label="Stay True, ir al inicio">
+      <img src="/img/logo-lima.svg" alt="Stay True" class="h-8 w-auto" width="138" height="32" />
+    </a>
+
+    <div id="stage" class="stage">
+      <span class="board board-l" aria-hidden="true">4</span>
+      <span class="board board-r" aria-hidden="true">4</span>
+      <!-- Es un enlace: sin JS, o con teclado, también lleva al inicio. -->
+      <a id="key" href="/" class="key" draggable="false" aria-label="Poner la pieza en su lugar e ir al inicio"><span></span></a>
+    </div>
+
+    <div class="copy">
+      <h1 class="font-serif text-[2.625rem] sm:text-5xl md:text-6xl xl:text-7xl leading-[1.05]">Falta una pieza</h1>
+      <p class="mt-5 text-base md:text-lg leading-relaxed max-w-[34ch]" style="color: rgba(244,241,222,0.78);">
+        Esta dirección no existe o cambió. Pon la pieza en su lugar y te llevamos al inicio.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/" class="btn btn-main">Ir al inicio</a>
+        <a href="/proyectos" class="btn btn-line">Ver proyectos</a>
+      </div>
+    </div>
+  </main>
+</body>
+
+<script>
+  const stage = document.getElementById('stage')!;
+  const key   = document.getElementById('key') as HTMLAnchorElement;
+  const calm  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let start: { x: number; y: number; dx: number; dy: number } | null = null;
+  let moved = false;
+
+  const release = () => {
+    key.classList.remove('is-dragging');
+    key.style.removeProperty('--x');
+    key.style.removeProperty('--y');
+  };
+  const place = () => {
+    release();
+    stage.classList.add('is-set');
+    setTimeout(() => { location.href = key.href; }, calm ? 0 : 850);
+  };
+  // Distancia entre el centro de la llave y el del hueco (el del escenario).
+  const offset = () => {
+    const k = key.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    return { x: k.x + k.width / 2 - s.x - s.width / 2, y: k.y + k.height / 2 - s.y - s.height / 2 };
+  };
+
+  key.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || stage.classList.contains('is-set')) return;
+    const o = offset();
+    start = { x: e.clientX, y: e.clientY, dx: o.x, dy: o.y };
+    moved = false;
+    key.setPointerCapture(e.pointerId);
+  });
+  key.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    const mx = e.clientX - start.x, my = e.clientY - start.y;
+    if (!moved && Math.hypot(mx, my) < 6) return;
+    moved = true;
+    key.style.animation = 'none';
+    key.classList.add('is-dragging');
+    key.style.setProperty('--x', `${start.dx + mx}px`);
+    key.style.setProperty('--y', `${start.dy + my}px`);
+  });
+  key.addEventListener('pointerup', () => {
+    if (!start) return;
+    start = null;
+    if (!moved) return; // fue un clic: lo atiende 'click'
+    const o = offset();
+    if (Math.hypot(o.x, o.y) < key.offsetWidth * 0.45) place();
+    else release();
+  });
+  key.addEventListener('pointercancel', () => { start = null; release(); });
+  key.addEventListener('dragstart', (e) => e.preventDefault());
+  key.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (!moved && !stage.classList.contains('is-set')) place();
+    moved = false;
+  });
+  // Al volver con "atrás", la pieza está suelta otra vez.
+  window.addEventListener('pageshow', (e) => { if (e.persisted) stage.classList.remove('is-set'); });
+</script>
+</html>
