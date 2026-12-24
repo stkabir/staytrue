@@ -1,4 +1,4 @@
-// Mide las visitas del sitio y las manda a Bibi Forms. Se ven en
+// Mide las visitas del sitio y las manda a Bibi Box. Se ven en
 // forms.staytruemx.com/admin/visitas. Lo importan el inicio, /proyectos y el aviso
 // de privacidad; las tarjetas de /fiestas tienen su propio conteo.
 //
@@ -6,7 +6,7 @@
 // navegador que uses. Con ?prueba=no vuelven a contar.
 //
 // Las páginas y las secciones deben existir también en app/Models/VistaSitio.php de
-// Bibi Forms (repo staytrue-forms): si llega una que no conoce, rechaza el aviso.
+// Bibi Box (repo staytrue-forms): si llega una que no conoce, rechaza el aviso.
 
 const COUNTER = 'https://forms.staytruemx.com/sitio/uso';
 const PAGES: Record<string, string> = { '': 'inicio', '/proyectos': 'proyectos', '/aviso-privacidad': 'privacidad' };

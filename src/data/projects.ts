@@ -280,14 +280,14 @@ export const projects: Project[] = [
   },
 
   {
-    name: "Bibi Forms",
+    name: "Bibi Box",
     category: 'sistemas',
-    kind: "Plataforma de cuestionarios",
+    kind: "Caja de herramientas para negocios",
     year: "2026",
-    img: shot("projects/bibi-forms.webp"),
+    img: shot("projects/bibi-box.webp"),
     url: "https://forms.staytruemx.com",
     description:
-      "Plataforma de cuestionarios y encuestas para varios negocios. Cada uno administra sus clientes y formularios, y comparte un enlace que se contesta sin crear cuenta. Las respuestas se guardan solas y se exportan a CSV o texto.",
+      "Caja de herramientas para varios negocios en un solo sistema. Hoy incluye cuestionarios y encuestas: cada negocio administra sus clientes y formularios, y comparte un enlace que se contesta sin crear cuenta. Las respuestas se guardan solas y se exportan a CSV o texto.",
     metric: "Se contesta con un enlace, sin crear cuenta",
     stack: ["Laravel", "Filament", "Tailwind CSS"],
     accent: "#f2b92e",

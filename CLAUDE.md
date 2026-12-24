@@ -158,7 +158,7 @@ To add/edit content → find these arrays, edit inline. No CMS, no external data
 - Tailwind v4 uses `@import "tailwindcss"` syntax (not v3 `@tailwind` directives)
 - GSAP ScrollTrigger registered via `gsap.registerPlugin(ScrollTrigger)`
 - Three.js particle scene is inside the same `<script>`, only runs if `prefers-reduced-motion: reduce` is NOT matched
-- `src/scripts/visitas.ts` sends visits, clicks and time on page to Bibi Forms (`forms.staytruemx.com/sitio/uso`, repo `staytrue-forms`), shown in `/admin/visitas`. When you add, rename or reorder a home section, update `SECCIONES` in its `app/Models/VistaSitio.php` too: it rejects unknown ids. Deploy Bibi Forms first. `?prueba` excludes that browser
+- `src/scripts/visitas.ts` sends visits, clicks and time on page to Bibi Box (`forms.staytruemx.com/sitio/uso`, repo `staytrue-forms`), shown in `/admin/visitas`. When you add, rename or reorder a home section, update `SECCIONES` in its `app/Models/VistaSitio.php` too: it rejects unknown ids. Deploy Bibi Box first. `?prueba` excludes that browser
 - Mobile menu toggle + card spotlight mouse-tracking are vanilla JS in the same inline script
 
 ---
