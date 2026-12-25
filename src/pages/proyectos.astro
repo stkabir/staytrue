@@ -12,9 +12,9 @@ const filters = [
   ...categories.map(c => ({ ...c, total: shots.filter(p => p.category === c.id).length })),
 ];
 
-// Split per letter for the entrance wave; spaces stay as nbsp so the
-// inline-block spans don't collapse them.
-const titleChars = 'Stay True'.split('').map(c => (c === ' ' ? ' ' : c));
+// Split per word for the entrance wave: buscadores y lectores de pantalla
+// leen palabras completas, no letras sueltas.
+const titleWords = 'Proyectos de desarrollo web y apps'.split(' ');
 
 const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
@@ -43,7 +43,7 @@ const URL   = "https://staytruemx.com/proyectos";
       document.documentElement.classList.add('pf-anim');
   </script>
   <style is:inline>
-    .pf-anim .pf-char, .pf-anim .pf-sub { opacity: 0; }
+    .pf-anim .pf-word, .pf-anim .pf-sub { opacity: 0; }
   </style>
 
   <!-- ── Primary SEO ──────────────────────────────────────────── -->
@@ -157,13 +157,13 @@ const URL   = "https://staytruemx.com/proyectos";
         style="background: radial-gradient(ellipse at 40% 50%, rgba(90,11,153,0.22) 0%, transparent 60%), radial-gradient(ellipse at 65% 50%, rgba(5,148,107,0.10) 0%, transparent 60%); filter: blur(60px);"></div>
     </div>
     <div class="relative max-w-7xl mx-auto px-6">
-      <!-- overflow-hidden on the h1 masks the letters rising from below -->
-      <h1 class="overflow-hidden text-5xl md:text-7xl font-semibold tracking-tight leading-[1.1] pb-1" aria-label="Stay True — portafolio de proyectos">
-        {titleChars.map(c => (
-          <span class="pf-char inline-block grad-heading" aria-hidden="true">{c}</span>
+      <!-- Each word sits in its own overflow-hidden mask and rises from below -->
+      <h1 class="text-balance text-4xl md:text-6xl font-semibold tracking-tight leading-[1.1]">
+        {titleWords.map((w, i) => (
+          <>{i > 0 && ' '}<span class="inline-block overflow-hidden align-bottom pb-[0.16em] -mb-[0.16em]"><span class="pf-word inline-block grad-heading pb-[0.16em] -mb-[0.16em]">{w}</span></span></>
         ))}
       </h1>
-      <p class="pf-sub mt-2 text-xs font-mono tracking-[0.3em] uppercase text-accent">portafolio</p>
+      <p class="pf-sub mt-4 text-xs font-mono tracking-[0.3em] uppercase text-accent">portafolio</p>
     </div>
   </header>
 
@@ -177,7 +177,7 @@ const URL   = "https://staytruemx.com/proyectos";
     <div class="relative z-10 max-w-7xl mx-auto px-6 pt-8 flex flex-wrap gap-2" role="group" aria-label="Filtrar proyectos por tipo">
       {filters.map(f => (
         <button type="button" class="ring-filter" data-filter={f.id} aria-pressed={f.id === 'todos' ? 'true' : 'false'}>
-          {f.label} <span class="font-mono text-[10px] tabular-nums opacity-60">{f.total}</span>
+          {f.label} <span class="font-mono text-[10px] tabular-nums">{f.total}</span>
         </button>
       ))}
     </div>
@@ -215,7 +215,7 @@ const URL   = "https://staytruemx.com/proyectos";
 
     <div class="max-w-5xl mx-auto px-6">
       <!-- Controles -->
-      <div class="flex items-center justify-center gap-6 -mt-2 mb-10">
+      <div class="flex items-center justify-center gap-6 relative z-10 mt-3 mb-10">
         <button id="ring-prev" type="button" aria-label="Proyecto anterior"
           class="w-11 h-11 rounded-full flex items-center justify-center text-fg-muted hover:text-fg hover:bg-white/[0.05] transition-colors"
           style="box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);">
@@ -277,7 +277,7 @@ const URL   = "https://staytruemx.com/proyectos";
             <li>
               <button type="button" data-goto={i} aria-current={i === 0 ? 'true' : 'false'}
                 class="w-full flex items-baseline gap-3 py-2 text-left text-sm text-fg-muted hover:text-fg transition-colors">
-                <span class="ring-index-num font-mono text-[11px] tabular-nums text-fg-muted/60">{String(i + 1).padStart(2, '0')}</span>
+                <span class="ring-index-num font-mono text-[11px] tabular-nums text-fg-muted">{String(i + 1).padStart(2, '0')}</span>
                 <span class="truncate">{p.name}</span>
               </button>
             </li>
@@ -417,11 +417,11 @@ const URL   = "https://staytruemx.com/proyectos";
       scrollTrigger: { start: 'top top', end: 'max', scrub: true },
     });
 
-    // ── Title: letters rise out of the h1's overflow mask ────
+    // ── Title: words rise out of their overflow masks ────────
     // fromTo, not from: the `pf-anim` class already holds them at opacity 0.
-    gsap.fromTo('.pf-char',
+    gsap.fromTo('.pf-word',
       { yPercent: 110, opacity: 0 },
-      { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.04, clearProps: 'transform' });
+      { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.07, clearProps: 'transform' });
     gsap.fromTo('.pf-sub', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.45 });
 
     gsap.from('.pf-cta', {

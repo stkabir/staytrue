@@ -15,6 +15,19 @@
 	}
 }
 
+# Se usa en las páginas y en la 404. HSTS va sin includeSubDomains: así no
+# obliga a los subdominios, que tienen su propio despliegue.
+(seguridad) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+}
+
 :{$PORT:80} {
 	log {
 		format json
@@ -24,10 +37,7 @@
 
 	root * /app/dist
 
-	header {
-		X-Content-Type-Options "nosniff"
-		-Server
-	}
+	import seguridad
 
 	# ── Caché ──
 	# /_astro lleva un hash en el nombre: si el archivo cambia, cambia su URL.
@@ -60,11 +70,8 @@
 	try_files {path} {path}.html {path}/index.html
 
 	handle_errors 404 {
-		header {
-			Cache-Control "no-cache"
-			X-Content-Type-Options "nosniff"
-			-Server
-		}
+		import seguridad
+		header Cache-Control "no-cache"
 		encode gzip zstd
 		rewrite * /404.html
 		file_server

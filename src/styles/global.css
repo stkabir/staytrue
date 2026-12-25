@@ -601,7 +601,7 @@ a.painting:hover .painting-name { color: var(--color-fg); }
   --w: min(440px, 68vw);
   --h: calc(var(--w) * 0.69);
   position: relative;
-  height: calc(var(--h) * 1.75);
+  height: calc(var(--h) * 1.82);
   perspective: 2200px;
   perspective-origin: 50% 30%;
   overflow: hidden;
@@ -616,7 +616,9 @@ a.painting:hover .painting-name { color: var(--color-fg); }
 .ring {
   position: absolute;
   left: 50%;
-  top: 46%;
+  /* Más arriba del centro: la inclinación baja la carta del frente, y con
+     más de 38 % se corta con el borde. */
+  top: 38%;
   width: 0;
   height: 0;
   transform-style: preserve-3d;
@@ -697,5 +699,5 @@ a.painting:hover .painting-name { color: var(--color-fg); }
 .ring-index button[aria-current="true"] .ring-index-num { color: var(--color-accent); }
 
 @media (max-width: 640px) {
-  .ring-viewport { perspective: 1300px; height: calc(var(--h) * 1.75); }
+  .ring-viewport { perspective: 1300px; }
 }

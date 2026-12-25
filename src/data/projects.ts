@@ -255,8 +255,8 @@ export const projects: Project[] = [
     appShot: shot("apps/veeet.webp"),
     icon: "/img/apps/veeet-icon.webp",
     description:
-      "Visualizador de audio para Windows hecho en Rust. Sigue lo que suena en el PC, de Spotify a YouTube, y lo dibuja con ocho escenas que recuerdan a Windows Media Player. Un solo .exe que abre al instante.",
-    metric: "Un solo .exe de 18 MB",
+      "Visualizador de audio para Windows hecho en Rust. Sigue lo que suena en el PC, de Spotify a YouTube, y lo dibuja con 21 escenas, varias inspiradas en las de Windows Media Player. Un solo .exe que abre al instante.",
+    metric: "Un solo .exe de 19 MB",
     stack: ["Rust", "WASAPI", "Astro.js"],
     accent: "#22d3ee",
     home: 'featured',

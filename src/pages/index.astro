@@ -175,6 +175,10 @@ const processSteps = [
 
 const faqs = [
   {
+    q: "¿Qué es Stay True?",
+    a: "Stay True Digital Studio es un estudio mexicano de desarrollo de software con bases en Cancún, Quintana Roo, y Xalapa, Veracruz. Desde 2018 hacemos sitios web, apps móviles y software de escritorio a medida para empresas de todo México. También creamos productos propios, como Zenin para facturar y Novara para inmobiliarias.",
+  },
+  {
     q: "¿Cuánto cuesta un proyecto?",
     a: "Depende del alcance. Trabajamos con presupuesto cerrado: después de la sesión de descubrimiento te entregamos una cotización con precio y fecha en firme. No cobramos por hora y no aparecen cargos extra a mitad del proyecto.",
   },
@@ -199,6 +203,23 @@ const faqs = [
     a: "Incluimos un periodo de garantía para corregir cualquier defecto sin costo. Después puedes contratar soporte y evolución continua, o llevarlo con tu propio equipo; para eso te entregamos el código documentado.",
   },
 ];
+
+// Productos propios, solo para los datos estructurados (JSON-LD). La dirección y la
+// descarga salen de projects.ts. `id` es el @id que su landing ya declara; sin él,
+// la landing no tiene uno. `free` = gratis y de código abierto.
+const products = [
+  { name: "Zenin",        category: "BusinessApplication",   os: "Web", desc: "Software en línea para cotizar, facturar CFDI 4.0 y dar seguimiento a la cobranza en un solo lugar, para negocios, profesionistas y contadores en México." },
+  { name: "Novara",       category: "BusinessApplication",   os: "Web", id: "#software", desc: "Plataforma para inmobiliarias que une el sitio de catálogo con la marca de cada agencia y un CRM para dar seguimiento a sus leads." },
+  { name: "Bibi Box",     category: "BusinessApplication",   os: "Web", desc: "Caja de herramientas en línea para negocios. Hoy incluye formularios para encuestas, briefs y onboarding de clientes." },
+  { name: "Notame",       category: "UtilitiesApplication",  os: "Windows 10, Windows 11", id: "#app", desc: "App de notas adhesivas para Windows que mantiene tus notas visibles encima de las demás ventanas." },
+  { name: "El Buscador",  category: "UtilitiesApplication",  os: "Windows 10, Windows 11", free: true, desc: "Analizador de disco gratuito y de código abierto para Windows. Muestra qué ocupa más espacio y explica qué puedes borrar con seguridad." },
+  { name: "Veeet",        category: "MultimediaApplication", os: "Windows 10, Windows 11", id: "#app", free: true, desc: "Visualizador de audio gratuito para Windows. Dibuja en vivo, con 21 escenas, el sonido que ya suena en tu PC." },
+  { name: "Rust'n'Roll",  category: "MultimediaApplication", os: "Windows", free: true, desc: "Reproductor de música gratuito para Windows que junta tus archivos y Spotify en una sola cola." },
+].map(p => {
+  const project = projects.find(x => x.name === p.name);
+  if (!project?.url) throw new Error(`Falta "${p.name}" en projects.ts`);
+  return { ...p, url: `${project.url}/`, app: project.app };
+});
 
 const navItems = [
   ["Servicios",  "servicios"],
@@ -334,6 +355,30 @@ const navItems = [
     "alternateName": "Stay True",
     "inLanguage": "es-MX",
     "publisher": { "@id": "https://staytruemx.com/#studio" }
+  })} />
+
+  <!-- Productos propios, ligados al estudio -->
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": "https://staytruemx.com/#productos",
+    "name": "Productos de Stay True Digital Studio",
+    "itemListElement": products.map((p, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "item": {
+        "@type": "SoftwareApplication",
+        ...(p.id && { "@id": `${p.url}${p.id}` }),
+        "name": p.name,
+        "description": p.desc,
+        "url": p.url,
+        "applicationCategory": p.category,
+        "operatingSystem": p.os,
+        ...(p.app && { "downloadUrl": p.app }),
+        ...(p.free && { "isAccessibleForFree": true, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "MXN" } }),
+        "creator": { "@id": "https://staytruemx.com/#studio" }
+      }
+    }))
   })} />
 
   <!-- FAQ rich results -->
@@ -618,7 +663,7 @@ const navItems = [
         {[0, 1].map(() => (
           <div class="flex items-center shrink-0">
             {clients.map(name => (
-              <span class="px-8 text-lg md:text-xl font-medium text-fg-muted/70 whitespace-nowrap">
+              <span class="px-8 text-lg md:text-xl font-medium text-fg-muted/85 whitespace-nowrap">
                 {name}
                 <span class="bowtie ml-8 opacity-50 align-middle" aria-hidden="true"></span>
               </span>
