@@ -73,8 +73,8 @@ const sections: Section[] = [
     id: "cookies",
     title: "Cookies y tecnologías de rastreo",
     blocks: [
-      { p: "El sitio guarda en su navegador una clave al azar para medir de forma estadística las visitas: páginas y secciones vistas, tiempo de permanencia, enlaces abiertos, origen de la visita y tipo de dispositivo. Nos permite saber si alguien ya nos había visitado, pero no contiene su nombre ni sus datos de contacto. La medición es propia y no se comparte con redes de publicidad." },
-      { p: "Usted puede deshabilitar o eliminar las cookies desde la configuración de su navegador. La clave de medición se elimina al borrar los datos de este sitio en el navegador. Algunas funciones del sitio podrían dejar de comportarse como se espera si lo hace." },
+      { p: "Este sitio y los de nuestros productos (subdominios de staytruemx.com) guardan en su navegador una clave al azar para medir de forma estadística las visitas: páginas y secciones vistas, tiempo de permanencia, botones y enlaces usados, origen de la visita, tipo de dispositivo, país aproximado según la zona horaria del equipo, velocidad de carga y errores de la página. Cada sitio usa su propia clave, que nos permite saber si alguien ya lo había visitado, pero no contiene su nombre ni sus datos de contacto. La medición es propia y no se comparte con redes de publicidad." },
+      { p: "Usted puede deshabilitar o eliminar las cookies desde la configuración de su navegador. La clave de medición se elimina al borrar los datos de cada sitio en el navegador. Algunas funciones del sitio podrían dejar de comportarse como se espera si lo hace." },
     ],
   },
   {
@@ -477,12 +477,13 @@ const URL   = "https://staytruemx.com/aviso-privacidad";
     </div>
   </footer>
 
+{/* Counts visits in Bibi Box (/admin/visitas). If you change a home section id or a route, change it in its app/Enums/Proyecto.php too. */}
+<script is:inline async src="https://panel.bibi.staytruemx.com/sitio.js"></script>
 </body>
 
 <script>
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  import '../scripts/visitas';
 
   gsap.registerPlugin(ScrollTrigger);
   gsap.defaults({ ease: 'power3.out' });

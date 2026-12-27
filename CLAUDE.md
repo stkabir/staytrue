@@ -39,8 +39,6 @@ pnpm preview    # preview dist/
 src/
   pages/
     index.astro       # ENTIRE SITE — ~1,260 lines, monolithic
-  scripts/
-    visitas.ts        # Visit counter, shared by index, proyectos and aviso-privacidad
   styles/
     global.css        # Tailwind import + custom theme vars + keyframes
 public/
@@ -158,7 +156,7 @@ To add/edit content → find these arrays, edit inline. No CMS, no external data
 - Tailwind v4 uses `@import "tailwindcss"` syntax (not v3 `@tailwind` directives)
 - GSAP ScrollTrigger registered via `gsap.registerPlugin(ScrollTrigger)`
 - Three.js particle scene is inside the same `<script>`, only runs if `prefers-reduced-motion: reduce` is NOT matched
-- `src/scripts/visitas.ts` sends visits, clicks and time on page to Bibi Box (`forms.staytruemx.com/sitio/uso`, repo `staytrue-forms`), shown in `/admin/visitas`. When you add, rename or reorder a home section, update `SECCIONES` in its `app/Models/VistaSitio.php` too: it rejects unknown ids. Deploy Bibi Box first. `?prueba` excludes that browser
+- `https://panel.bibi.staytruemx.com/sitio.js` (repo `staytrue-forms`, `resources/js/sitio.js`) measures visits, clicks, sections, speed and errors on index, proyectos and aviso-privacidad; shown in `/admin/visitas`. The tag goes at the end of `<body>` in each page. When you add, rename or reorder a home section, or change one of those routes, update its `app/Enums/Proyecto.php` too: unknown ids are rejected. Deploy Bibi Box first. `?prueba` excludes that browser on every product site
 - Mobile menu toggle + card spotlight mouse-tracking are vanilla JS in the same inline script
 
 ---

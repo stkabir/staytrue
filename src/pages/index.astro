@@ -1384,6 +1384,8 @@ const navItems = [
     </div>
   </footer>
 
+{/* Counts visits in Bibi Box (/admin/visitas). If you change a home section id or a route, change it in its app/Enums/Proyecto.php too. */}
+<script is:inline async src="https://panel.bibi.staytruemx.com/sitio.js"></script>
 </body>
 
 <script>
@@ -1391,7 +1393,6 @@ const navItems = [
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { Draggable } from 'gsap/Draggable';
   import Lenis from 'lenis';
-  import '../scripts/visitas';
 
   gsap.registerPlugin(ScrollTrigger, Draggable);
   gsap.defaults({ ease: 'power3.out', overwrite: 'auto' });
