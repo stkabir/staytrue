@@ -211,10 +211,10 @@ const products = [
   { name: "Zenin",        category: "BusinessApplication",   os: "Web", desc: "Software en línea para cotizar, facturar CFDI 4.0 y dar seguimiento a la cobranza en un solo lugar, para negocios, profesionistas y contadores en México." },
   { name: "Novara",       category: "BusinessApplication",   os: "Web", id: "#software", desc: "Plataforma para inmobiliarias que une el sitio de catálogo con la marca de cada agencia y un CRM para dar seguimiento a sus leads." },
   { name: "Bibi Box",     category: "BusinessApplication",   os: "Web", desc: "Caja de herramientas en línea para negocios. Hoy incluye formularios para encuestas, briefs y onboarding de clientes." },
-  { name: "Notame",       category: "UtilitiesApplication",  os: "Windows 10, Windows 11", id: "#app", desc: "App de notas adhesivas para Windows que mantiene tus notas visibles encima de las demás ventanas." },
-  { name: "El Buscador",  category: "UtilitiesApplication",  os: "Windows 10, Windows 11", free: true, desc: "Analizador de disco gratuito y de código abierto para Windows. Muestra qué ocupa más espacio y explica qué puedes borrar con seguridad." },
-  { name: "Veeet",        category: "MultimediaApplication", os: "Windows 10, Windows 11", id: "#app", free: true, desc: "Visualizador de audio gratuito para Windows. Dibuja en vivo, con 21 escenas, el sonido que ya suena en tu PC." },
-  { name: "Rust'n'Roll",  category: "MultimediaApplication", os: "Windows", free: true, desc: "Reproductor de música gratuito para Windows que junta tus archivos y Spotify en una sola cola." },
+  { name: "Notame",       category: "UtilitiesApplication",  os: "Windows 10, Windows 11, macOS 11, Linux", id: "#app", desc: "App de notas adhesivas para Windows, Mac y Linux que mantiene tus notas visibles encima de las demás ventanas." },
+  { name: "El Buscador",  category: "UtilitiesApplication",  os: "Windows 10, Windows 11, macOS 12, Linux", free: true, desc: "Analizador de disco gratuito y de código abierto para Windows, Mac y Linux. Muestra qué ocupa más espacio y explica qué puedes borrar con seguridad." },
+  { name: "Veeet",        category: "MultimediaApplication", os: "Windows 10, Windows 11, macOS 14.6, Linux", id: "#app", free: true, desc: "Visualizador de audio gratuito para Windows, Mac y Linux. Dibuja en vivo, con 48 escenas, el sonido que ya suena en tu computadora." },
+  { name: "Rust'n'Roll",  category: "MultimediaApplication", os: "Windows, macOS 14.6, Linux", free: true, desc: "Reproductor de música gratuito para Windows, Mac y Linux que junta tus archivos y Spotify en una sola cola." },
 ].map(p => {
   const project = projects.find(x => x.name === p.name);
   if (!project?.url) throw new Error(`Falta "${p.name}" en projects.ts`);
@@ -867,9 +867,9 @@ const navItems = [
          frente; con mouse (lg+) también se arrastran. -->
     <div id="escritorio" class="max-w-7xl mx-auto px-6 pt-24 lg:pt-32">
       <div class="max-w-2xl mb-10 section-header">
-        <h2 class="text-4xl md:text-5xl font-semibold tracking-tight leading-tight mb-4 grad-heading">Programas para Windows.</h2>
+        <h2 class="text-4xl md:text-5xl font-semibold tracking-tight leading-tight mb-4 grad-heading">Programas para tu computadora.</h2>
         <p class="text-lg text-fg-muted leading-relaxed">
-          Corren en tu equipo, fuera del navegador. Puedes descargarlos y probarlos hoy.
+          Corren en tu equipo, fuera del navegador. Descárgalos hoy para Windows; las betas de Mac y Linux están en el sitio de cada uno.
         </p>
       </div>
 
@@ -911,7 +911,7 @@ const navItems = [
               <div class="flex flex-wrap gap-3">
                 <a href={p.app} aria-label={`Descargar ${p.name} para Windows`}
                   class="inline-flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-canvas bg-accent hover:bg-accent-bright transition-colors active:scale-[0.97]">
-                  Descargar app
+                  Descargar para Windows
                 </a>
                 {p.url && (
                   <a href={p.url} target="_blank" rel="noopener noreferrer"

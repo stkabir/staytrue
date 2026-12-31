@@ -113,7 +113,7 @@ export const projects: Project[] = [
   {
     name: "Notame",
     category: 'escritorio',
-    kind: "App de escritorio · Windows",
+    kind: "App de escritorio · Windows, Mac y Linux",
     year: "2026",
     img: shot("projects/notame.webp"),
     url: "https://notame.staytruemx.com",
@@ -122,7 +122,7 @@ export const projects: Project[] = [
     icon: "/img/apps/notame-icon.svg",
     description:
       "App de notas adhesivas que flotan sobre cualquier ventana. Varias notas con listas de tareas, modo libreta, modo fantasma semitransparente, anclaje a bordes, envío cifrado entre PCs y guardado automático, todo local y sin cuenta.",
-    metric: "Instalador para Windows 10/11",
+    metric: "Windows 10/11 · Mac y Linux en beta",
     stack: ["Tauri", "Rust", "TypeScript"], // TODO: confirmar
     accent: "#facc15",
     home: 'featured',
@@ -230,7 +230,7 @@ export const projects: Project[] = [
   {
     name: "El Buscador",
     category: 'escritorio',
-    kind: "App de escritorio · Windows",
+    kind: "App de escritorio · Windows, Mac y Linux",
     year: "2026",
     img: shot("projects/el-buscador.webp"),
     url: "https://el-buscador.staytruemx.com",
@@ -238,8 +238,8 @@ export const projects: Project[] = [
     appShot: shot("apps/el-buscador.webp"),
     icon: "/img/apps/el-buscador-icon.svg",
     description:
-      "Analizador de disco para Windows, gratis y open source. Escanea el disco, muestra lo que más pesa en un mapa visual y explica qué se puede borrar con seguridad, con interfaz en español e inglés.",
-    metric: "Open source · Windows 10/11",
+      "Analizador de disco para Windows, y en beta para Mac y Linux, gratis y open source. Escanea el disco, muestra lo que más pesa en un mapa visual y explica qué se puede borrar con seguridad, con interfaz en español e inglés.",
+    metric: "Open source · Mac y Linux en beta",
     stack: ["Go", "Wails", "Astro.js"], // TODO: confirmar
     accent: "#34d399",
     home: 'featured',
@@ -247,7 +247,7 @@ export const projects: Project[] = [
   {
     name: "Veeet",
     category: 'escritorio',
-    kind: "App de escritorio · Windows",
+    kind: "App de escritorio · Windows, Mac y Linux",
     year: "2026",
     img: shot("projects/veeet.webp"),
     url: "https://veeet.staytruemx.com",
@@ -255,8 +255,8 @@ export const projects: Project[] = [
     appShot: shot("apps/veeet.webp"),
     icon: "/img/apps/veeet-icon.webp",
     description:
-      "Visualizador de audio para Windows hecho en Rust. Sigue lo que suena en el PC, de Spotify a YouTube, y lo dibuja con 21 escenas, varias inspiradas en las de Windows Media Player. Un solo .exe que abre al instante.",
-    metric: "Un solo .exe de 19 MB",
+      "Visualizador de audio para Windows, y en beta para Mac y Linux, hecho en Rust. Dibuja lo que suena en la computadora, de Spotify a YouTube, con 48 escenas, varias inspiradas en las de Windows Media Player. Abre al instante.",
+    metric: "48 escenas que siguen tu música",
     stack: ["Rust", "WASAPI", "Astro.js"],
     accent: "#22d3ee",
     home: 'featured',
@@ -264,7 +264,7 @@ export const projects: Project[] = [
   {
     name: "Rust'n'Roll",
     category: 'escritorio',
-    kind: "App de escritorio · Windows",
+    kind: "App de escritorio · Windows, Mac y Linux",
     year: "2026",
     img: shot("projects/rust-n-roll.webp"),
     url: "https://rust-n-roll.staytruemx.com",
@@ -272,7 +272,7 @@ export const projects: Project[] = [
     appShot: shot("apps/rust-n-roll.webp"),
     icon: "/img/apps/rust-n-roll-icon.svg",
     description:
-      "Reproductor de música para Windows con las 21 escenas de Veeet. Junta tu biblioteca local y Spotify en una misma cola, con letras sincronizadas, ecualizador de 10 bandas, editor de etiquetas y 25 temas.",
+      "Reproductor de música para Windows, y en beta para Mac y Linux, con escenas de Veeet. Junta tu biblioteca local y Spotify en una misma cola, con letras sincronizadas, ecualizador de 10 bandas, editor de etiquetas y 25 temas.",
     metric: "Biblioteca local y Spotify en una cola",
     stack: ["Rust", "egui", "SQLite"],
     accent: "#fb7185",
