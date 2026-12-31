@@ -122,7 +122,7 @@ export const projects: Project[] = [
     icon: "/img/apps/notame-icon.svg",
     description:
       "App de notas adhesivas que flotan sobre cualquier ventana. Varias notas con listas de tareas, modo libreta, modo fantasma semitransparente, anclaje a bordes, envío cifrado entre PCs y guardado automático, todo local y sin cuenta.",
-    metric: "Windows 10/11 · Mac y Linux en beta",
+    metric: "Windows 10/11, Mac y Linux",
     stack: ["Tauri", "Rust", "TypeScript"], // TODO: confirmar
     accent: "#facc15",
     home: 'featured',
@@ -238,8 +238,8 @@ export const projects: Project[] = [
     appShot: shot("apps/el-buscador.webp"),
     icon: "/img/apps/el-buscador-icon.svg",
     description:
-      "Analizador de disco para Windows, y en beta para Mac y Linux, gratis y open source. Escanea el disco, muestra lo que más pesa en un mapa visual y explica qué se puede borrar con seguridad, con interfaz en español e inglés.",
-    metric: "Open source · Mac y Linux en beta",
+      "Analizador de disco para Windows, Mac y Linux, gratis y open source. Escanea el disco, muestra lo que más pesa en un mapa visual y explica qué se puede borrar con seguridad, con interfaz en español e inglés.",
+    metric: "Open source, para Windows, Mac y Linux",
     stack: ["Go", "Wails", "Astro.js"], // TODO: confirmar
     accent: "#34d399",
     home: 'featured',
@@ -255,7 +255,7 @@ export const projects: Project[] = [
     appShot: shot("apps/veeet.webp"),
     icon: "/img/apps/veeet-icon.webp",
     description:
-      "Visualizador de audio para Windows, y en beta para Mac y Linux, hecho en Rust. Dibuja lo que suena en la computadora, de Spotify a YouTube, con 48 escenas, varias inspiradas en las de Windows Media Player. Abre al instante.",
+      "Visualizador de audio para Windows, Mac y Linux, hecho en Rust. Dibuja lo que suena en la computadora, de Spotify a YouTube, con 48 escenas, varias inspiradas en las de Windows Media Player. Abre al instante.",
     metric: "48 escenas que siguen tu música",
     stack: ["Rust", "WASAPI", "Astro.js"],
     accent: "#22d3ee",
@@ -272,7 +272,7 @@ export const projects: Project[] = [
     appShot: shot("apps/rust-n-roll.webp"),
     icon: "/img/apps/rust-n-roll-icon.svg",
     description:
-      "Reproductor de música para Windows, y en beta para Mac y Linux, con escenas de Veeet. Junta tu biblioteca local y Spotify en una misma cola, con letras sincronizadas, ecualizador de 10 bandas, editor de etiquetas y 25 temas.",
+      "Reproductor de música para Windows, Mac y Linux, con escenas de Veeet. Junta tu biblioteca local y Spotify en una misma cola, con letras sincronizadas, ecualizador de 10 bandas, editor de etiquetas y 25 temas.",
     metric: "Biblioteca local y Spotify en una cola",
     stack: ["Rust", "egui", "SQLite"],
     accent: "#fb7185",
