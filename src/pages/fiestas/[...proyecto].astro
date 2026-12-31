@@ -12,18 +12,23 @@ import { WHATSAPP } from '../../data/projects';
 //   /fiestas/?crear                        abre de una vez el formulario
 //   …&caja=corazon-rojo-rosa-hueso-papel   forma, tabla izquierda, tabla derecha, cuña y textura
 //
+// La de año nuevo es otra edición de la misma: /fiestas/2027/, con los mismos datos más
+// …&cuadro=fuegos|brindis|uvas, mensajes de hasta 600 letras y su propio conteo. Lo que
+// cambia entre las dos sale de `edition`.
+//
 // El nombre de la persona va en el enlace y no aquí: el repo es público.
 // Al agregar un cliente, pinta su cuadro y genera su vista previa:
 //   node scripts/fiestas-cuadros.mjs   y luego   node scripts/fiestas-vistas.mjs
 // Su logo va en public/fiestas/logo-<slug>.webp, en blanco sobre negro y recortado
 // al ras. Sale en hoja dorada sobre la tapa y grabado en la placa del cuadro; si
 // no hay archivo, la caja va sin logo. Las tarjetas que regalan no lo llevan.
-interface Props { name?: string; lead?: string; body?: string }
+interface Props { name?: string; lead?: string; body?: string; edition?: string }
 
 export function getStaticPaths() {
   // `lead` va después del nombre: "Ana, …", o "Ana: …" si empieza con mayúscula. En `body`, un salto de
   // línea separa párrafos; en el celular el texto se recorre dentro de su ventana.
   const cards: Record<string, Props> = {
+    '2027': { edition: '2027' },
     'tierra-mistica': {
       name: 'Mezcal Tierra Mística',
       lead: '¡gracias por elegirnos!',
@@ -59,19 +64,20 @@ export function getStaticPaths() {
 // Es una felicitación: aquí no se ofrece ni se pide trabajo.
 const {
   name,
+  edition,
   lead = 'qué gusto coincidir contigo.',
   body = 'Gracias por este año. Que descanses, que la pases rico con tu gente y que en 2027 se te cumpla lo que pidas.',
 } = Astro.props;
 const { proyecto } = Astro.params;
 
-const CUADRO = `/fiestas/cuadro-${proyecto ?? 'nochebuena'}.webp`;
+const CUADRO = `/fiestas/cuadro-${edition ? 'fuegos' : proyecto ?? 'nochebuena'}.webp`;
 const TITLE = name ? `Un regalo para ${name}` : 'Un regalo para ti';
 const DESC  = 'Jala el moño para abrirlo.';
 const URL   = `https://staytruemx.com/fiestas/${proyecto ? `${proyecto}/` : ''}`;
 const IMAGE = `https://staytruemx.com/fiestas/vista${proyecto ? `-${proyecto}` : ''}.jpg`;
 
 const wa = (text: string) => `${WHATSAPP.split('?')[0]}?text=${encodeURIComponent(text)}`;
-const hug = wa('¡Felices fiestas, Andrea! Un abrazo de vuelta.');
+const hug = wa(`¡${edition ? 'Feliz año nuevo' : 'Felices fiestas'}, Andrea! Un abrazo de vuelta.`);
 
 const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
 ---
@@ -103,7 +109,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
 
   <link rel="preload" as="font" type="font/woff2" href="/fiestas/dm-serif.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/fiestas/yellowtail.woff2" crossorigin />
-  <link rel="preload" as="image" href={CUADRO} />
+  {!edition && <link rel="preload" as="image" href={CUADRO} />}
 
   <!-- La versión plana (cuadro, mensaje y respuestas) es la que trae el HTML.
        Si hay JS y no piden movimiento reducido, arranca la caja 3D. -->
@@ -159,6 +165,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
       font: 400 calc(clamp(23px, 6.3vmin, 38px) * var(--k, 1))/1.16 var(--font-serif);
       max-width: 17em;
       margin-inline: auto;
+      white-space: pre-line;
       text-wrap: balance;
       overflow-wrap: anywhere;
     }
@@ -214,7 +221,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
       padding-inline: 0.12em;
       white-space: nowrap;
     }
-    #to[hidden], #body[hidden], #replies[hidden] { display: none; }
+    #to[hidden], #lead[hidden], #body[hidden], #replies[hidden] { display: none; }
     html:not(.is-3d) #again { display: none; }
     /* En las que se regalan, "Crea una para alguien" toma el lugar del abrazo */
     #links { align-items: center; gap: 4px 2px; margin-top: 10px; }
@@ -409,6 +416,14 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
     .is-shot #scene, .is-shot #symbol { transition: none !important; }
     .is-shot #symbol { --side: 424px !important; top: calc(44svh - var(--side) / 2) !important; }
 
+    /* ── Formulario: el cuadro, en la de año nuevo ── */
+    #f-cuadro label { position: relative; display: block; text-align: center; font-size: 14px; color: rgba(244, 241, 222, 0.75); cursor: pointer; }
+    #f-cuadro input { position: absolute; opacity: 0; pointer-events: none; }
+    #f-cuadro img { display: block; width: 100%; aspect-ratio: 3/2; margin-bottom: 8px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px rgba(244, 241, 222, 0.28); transition: box-shadow 0.18s; }
+    #f-cuadro input:checked + img { box-shadow: 0 0 0 3px var(--color-canvas-raised), 0 0 0 5.5px var(--color-fg); }
+    #f-cuadro label:has(input:checked) { color: var(--color-fg); font-weight: 600; }
+    #f-cuadro input:focus-visible + img { outline: 2px solid var(--color-accent-bright); outline-offset: 7px; }
+
     /* ── Formulario: forma y colores de la caja ── */
     #f-caja label { display: grid; place-items: center; flex: 1; min-width: 0; height: 44px; cursor: pointer; }
     #f-caja input { position: absolute; opacity: 0; pointer-events: none; }
@@ -443,7 +458,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
 </head>
 
 <body class="bg-canvas text-fg font-sans antialiased">
-  <main id="card" data-slug={proyecto} data-name={name} data-cuadro={CUADRO} data-logo={proyecto && `/fiestas/logo-${proyecto}.webp`}>
+  <main id="card" data-slug={proyecto} data-name={name} data-cuadro={CUADRO} data-logo={name && `/fiestas/logo-${proyecto}.webp`} data-edition={edition}>
     <canvas id="scene" aria-hidden="true"></canvas>
 
     <!-- El símbolo se ve al instante; la caja 3D aparece encima, alineada a él. -->
@@ -462,7 +477,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
 
     <section id="final">
       <div id="flat">
-        <img src={CUADRO} alt="" width="768" height="512" class="w-full h-auto border-[10px] border-[#a9803f]" />
+        <img src={CUADRO} alt="" width="768" height="512" loading={edition && 'lazy'} class="w-full h-auto border-[10px] border-[#a9803f]" />
       </div>
 
       <h1 tabindex="-1">
@@ -515,8 +530,12 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
       </label>
       </div>
       <label class="text-[15px] font-semibold">Tu mensaje <small id="f-count" class="float-right text-[14px] font-normal text-fg/70"></small>
-        <textarea id="f-msg" maxlength="160" required class="mt-1.5 block w-full h-[92px] resize-none rounded-lg bg-canvas border border-fg/25 px-3.5 py-3 text-[17px] leading-snug font-normal"></textarea>
+        <textarea id="f-msg" maxlength={edition ? 600 : 160} required class:list={[edition ? 'h-[160px]' : 'h-[92px]', 'mt-1.5 block w-full resize-none rounded-lg bg-canvas border border-fg/25 px-3.5 py-3 text-[17px] leading-snug font-normal']}></textarea>
       </label>
+      {edition && <div id="f-cuadro" role="radiogroup" aria-labelledby="f-cuadro-t" class="text-[15px]">
+        <p id="f-cuadro-t" class="font-semibold">El cuadro que va adentro</p>
+        <div class="mt-2 grid grid-cols-3 gap-3"></div>
+      </div>}
       <div id="f-caja" class="text-[15px]">
         <p class="font-semibold">Tu caja</p>
         <div id="f-vista" aria-hidden="true">
@@ -555,6 +574,9 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
   const html  = document.documentElement;
   const card  = $('#card');
   const query = new URLSearchParams(location.search);
+  // La edición de año nuevo ('2027'); la navideña no lleva
+  const EDITION = card.dataset.edition;
+  const HOME = EDITION ? `/fiestas/${EDITION}/` : '/fiestas/';
 
   // ── Datos del enlace ───────────────────────────────────────
   // Cualquiera puede armar un enlace con nuestro dominio: se quitan <>,
@@ -563,8 +585,21 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
   const clean = (s: string | null, max: number) =>
     Array.from((s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(LINKS, '').replace(/\s+/g, ' ').trim())
       .slice(0, max).join('').trim();
+  // El mensaje de año nuevo es más largo y conserva sus párrafos.
+  const SHORT = 160, MSG_MAX = EDITION ? 600 : SHORT;
+  const cleanMsg = (s: string | null) => !EDITION ? clean(s, MSG_MAX)
+    : Array.from((s ?? '').split(/\r\n?|\n/).map(line => clean(line, MSG_MAX)).join('\n').replace(/\n{3,}/g, '\n\n').trim())
+      .slice(0, MSG_MAX).join('').trim();
 
-  const DEFAULT_MSG = 'Te deseo unas felices fiestas decembrinas, llenas de luz y de buenos momentos con tu gente.';
+  const DEFAULT_MSG = EDITION
+    ? 'Te deseo un feliz año nuevo, lleno de luz y de buenos momentos con tu gente.'
+    : 'Te deseo unas felices fiestas decembrinas, llenas de luz y de buenos momentos con tu gente.';
+
+  // Los cuadros que se pueden elegir en la de año nuevo; el primero es el de siempre
+  const PAINTINGS = { fuegos: 'Fuegos', brindis: 'Brindis', uvas: 'Doce uvas' };
+  type Painting = keyof typeof PAINTINGS;
+  const readPainting = (v: string | null) => (v && Object.hasOwn(PAINTINGS, v) ? v : 'fuegos') as Painting;
+  const paintingSrc = (p: string) => `/fiestas/cuadro-${p}.webp`;
 
   // ── La caja se puede armar: 4 formas, 7 colores y 5 texturas
   // En el enlace va como caja=<forma>-<izquierda>-<derecha>-<cuña>-<textura>; sin
@@ -614,9 +649,9 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
     return poly(side(-1), b.left) + poly(side(1), b.right) + poly(KEY.map(([x, y]) => at(x, y)).join(' '), b.key);
   };
 
-  type Card = { to: string; from: string; msg: string; box: Box; preview?: boolean };
+  type Card = { to: string; from: string; msg: string; box: Box; painting: Painting; preview?: boolean };
   // `msg` solo cuenta si alguien firma: una tarjeta de Stay True nunca muestra texto ajeno.
-  const data: Card = { to: clean(query.get('para'), 32), from: clean(query.get('de'), 24), msg: clean(query.get('msg'), 160) || DEFAULT_MSG, box: readBox(query.get('caja')), preview: query.has('previa') };
+  const data: Card = { to: clean(query.get('para'), 32), from: clean(query.get('de'), 24), msg: cleanMsg(query.get('msg')) || DEFAULT_MSG, box: readBox(query.get('caja')), painting: readPainting(query.get('cuadro')), preview: query.has('previa') };
   const project = card.dataset.name;
   if (boxCode(data.box) !== boxCode(PLAIN)) {
     html.style.setProperty('--izq', COLORS[data.box.left].text);
@@ -625,11 +660,12 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
     $('#symbol').setAttribute('overflow', 'visible');
   }
   html.classList.remove('is-custom');
+  if (EDITION) $<HTMLImageElement>('#flat img').src = paintingSrc(data.painting);
 
   // ── Cuántas veces se usa ───────────────────────────────────
   // Avisa a Bibi Box qué tarjeta y qué paso, una vez por visita. De las
   // creadas manda también el "De", nunca el "Para" ni el mensaje. Se ve en
-  // forms.staytruemx.com/admin/tarjetas. No cuenta en local ni con ?prueba en el enlace.
+  // forms.staytruemx.com/admin/tarjetas, o en /admin/tarjetas-2027 la de año nuevo. No cuenta en local ni con ?prueba en el enlace.
   const COUNTER = 'https://forms.staytruemx.com/tarjetas/uso';
   type Step = 'visita' | 'caja' | 'pinata' | 'final' | 'abrazo' | 'nueva';
   const counted = new Set<string>();
@@ -640,7 +676,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
   // la abre llegan a la misma sin mandar el texto ni alargar el enlace.
   const cardId = (c: Omit<Card, 'preview'>) => {
     let a = 0xdeadbeef, b = 0x41c6ce57;
-    for (const ch of [c.to, c.from, c.msg, boxCode(c.box)].join('\n')) {
+    for (const ch of [c.to, c.from, c.msg, boxCode(c.box), ...(EDITION ? [EDITION, c.painting] : [])].join('\n')) {
       const n = ch.codePointAt(0)!;
       a = Math.imul(a ^ n, 2654435761);
       b = Math.imul(b ^ n, 1597334677);
@@ -649,9 +685,13 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
     b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
     return `r-${[a, b].map(n => (n >>> 0).toString(16).padStart(8, '0')).join('')}`;
   };
-  const SELF = data.preview ? query.get('origen') || 'general' : data.from ? cardId(data) : card.dataset.slug ?? 'general';
+  const SELF = data.preview ? query.get('origen') || EDITION || 'general' : data.from ? cardId(data) : card.dataset.slug ?? 'general';
   function count(step: Step, made?: Omit<Card, 'preview'>) {
     const extra: Record<string, string> = made ? { creada: cardId(made), diseno: boxCode(made.box), de: made.from } : data.from ? { diseno: boxCode(data.box), de: data.from } : {};
+    if (EDITION) {
+      extra.edicion = EDITION;
+      if (made || data.from) extra.cuadro = (made ?? data).painting;
+    }
     const once = step + (extra.creada ?? '');
     if (!location.hostname.endsWith('staytruemx.com') || counted.has(once) || query.has('prueba') || query.has('vista') || (data.preview && step !== 'nueva')) return;
     counted.add(once);
@@ -669,7 +709,15 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
     $('#to').hidden = !to;
     lead.textContent = from ? msg : to ? studio : studio.replace(/\p{L}/u, c => c.toUpperCase());
     lead.classList.toggle('is-long', (from ? msg : studio).length > 70);
-    $('#body').hidden = $('#replies').hidden = !!from;
+    // Un mensaje largo va en letra de carta, en la ventana que se desliza en el celular
+    const long = !!from && msg.length > SHORT;
+    lead.hidden = long;
+    $('#body').hidden = !!from && !long;
+    $('#replies').hidden = !!from;
+    if (long) {
+      $('#body').style.whiteSpace = 'pre-line';
+      $('#body').textContent = msg;
+    }
     if (from) {
       $('#from span').textContent = 'De parte de';
       $('#from b').textContent = from;
@@ -756,20 +804,21 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
     const sheet = $<HTMLDialogElement>('#sheet');
     const form  = $<HTMLFormElement>('#sheet-form');
     const to = $<HTMLInputElement>('#f-to'), from = $<HTMLInputElement>('#f-from'), msg = $<HTMLTextAreaElement>('#f-msg');
-    const letters = () => { $('#f-count').textContent = `${msg.value.length} de 160`; };
+    const letters = () => { $('#f-count').textContent = `${msg.value.length} de ${MSG_MAX}`; };
     // Forma y colores
     let box = { ...data.box };
-    const radios = (name: keyof Box, options: [string, string, string][]) => options.map(([value, label, face]) =>
-      `<label title="${label}"><input type="radio" name="caja-${name}" value="${value}" aria-label="${label}"${box[name] === value ? ' checked' : ''} />${face}</label>`).join('');
+    let painting = data.painting;
+    const radios = (name: string, now: string, options: [string, string, string][]) => options.map(([value, label, face]) =>
+      `<label title="${label}"><input type="radio" name="caja-${name}" value="${value}" aria-label="${label}"${now === value ? ' checked' : ''} />${face}</label>`).join('');
     const mini = (form: string) => { // el puro contorno
       const half = SHAPES[form as Form].half, pts = [...half, ...half.map(([x, y]) => [-x, y]).reverse()];
       return `<svg viewBox="-125 -112 250 224"><polygon points="${pts.map(([x, y]) => `${(x * 100).toFixed()},${(-y * 100).toFixed()}`).join(' ')}" /></svg>`;
     };
-    $('#f-forma').innerHTML = radios('form', Object.entries(SHAPES).map(([id, f]) => [id, f.name, mini(id)]));
+    $('#f-forma').innerHTML = radios('form', box.form, Object.entries(SHAPES).map(([id, f]) => [id, f.name, mini(id)]));
     $('#f-colores').innerHTML = ([['left', 'Izquierda'], ['right', 'Derecha'], ['key', 'Moño']] as const).map(([part, label]) =>
       `<div role="radiogroup" aria-label="${label}" class="flex items-center"><span class="w-[68px] flex-none text-[14px] text-fg/75">${label}</span>${
-        radios(part, Object.entries(COLORS).map(([id, c]) => [id, c.name, `<i style="background:${c.base}"></i>`]))}</div>`).join('');
-    $('#f-textura').innerHTML = radios('finish', Object.entries(FINISHES).map(([id, label]) => [id, label, `<span>${label}</span>`]));
+        radios(part, box[part], Object.entries(COLORS).map(([id, c]) => [id, c.name, `<i style="background:${c.base}"></i>`]))}</div>`).join('');
+    $('#f-textura').innerHTML = radios('finish', box.finish, Object.entries(FINISHES).map(([id, label]) => [id, label, `<span>${label}</span>`]));
     const showBox = () => { $('#f-box').innerHTML = drawBox(box, (x, y) => `${x * 88},${-y * 88}`); stage.show?.(box); };
     showBox();
     $('#f-caja').addEventListener('change', e => {
@@ -777,8 +826,13 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
       box = { ...box, [name.replace('caja-', '')]: value };
       showBox();
     });
+    if (EDITION) {
+      $('#f-cuadro > div').innerHTML = radios('cuadro', painting, Object.entries(PAINTINGS).map(([id, label]) =>
+        [id, label, `<img src="${paintingSrc(id)}" alt="" width="768" height="512" loading="lazy" />${label}`]));
+      $('#f-cuadro').addEventListener('change', e => { painting = (e.target as HTMLInputElement).value as Painting; });
+    }
     const read = (): Omit<Card, 'preview'> | null => {
-      const c = { box, to: clean(to.value, 24), from: clean(from.value, 24), msg: clean(msg.value, 160) };
+      const c = { box, painting, to: clean(to.value, 24), from: clean(from.value, 24), msg: cleanMsg(msg.value) };
       to.setCustomValidity(c.to ? '' : 'Escribe un nombre.');
       from.setCustomValidity(c.from ? '' : 'Escribe quién la envía.');
       msg.setCustomValidity(c.msg ? '' : 'Escribe un mensaje.');
@@ -804,21 +858,23 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
       if (!c) return;
       // Se abre como la verá quien la reciba; al final, "Editar o enviar" regresa aquí.
       const q = new URLSearchParams({ para: c.to, de: c.from, msg: c.msg, caja: boxCode(c.box), previa: '1', origen: SELF });
+      if (EDITION) q.set('cuadro', c.painting);
       if (query.has('prueba')) q.set('prueba', '');
-      location.href = `/fiestas/?${q}`;
+      location.href = `${HOME}?${q}`;
     });
     form.addEventListener('submit', e => {
       e.preventDefault();
       const c = read();
       if (!c) return;
-      const link = new URL('https://staytruemx.com/fiestas/');
+      const link = new URL(HOME, 'https://staytruemx.com');
       link.searchParams.set('para', c.to);
       link.searchParams.set('de', c.from);
       if (c.msg !== DEFAULT_MSG) link.searchParams.set('msg', c.msg);
       if (boxCode(c.box) !== boxCode(PLAIN)) link.searchParams.set('caja', boxCode(c.box));
+      if (EDITION && c.painting !== 'fuegos') link.searchParams.set('cuadro', c.painting);
       const href = link.href.replace(/\.$/, '%2E'); // WhatsApp deja fuera de la liga un punto final
       // Instagram no tiene enlace para compartir en la web: ahí solo se copia el link
-      $<HTMLAnchorElement>('#s-wa').href = `https://wa.me/?text=${encodeURIComponent(`${c.to}, esto es para ti. ¡Felices fiestas! ${href}`)}`;
+      $<HTMLAnchorElement>('#s-wa').href = `https://wa.me/?text=${encodeURIComponent(`${c.to}, esto es para ti. ¡${EDITION ? 'Feliz año nuevo' : 'Felices fiestas'}! ${href}`)}`;
       $<HTMLAnchorElement>('#s-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(href)}`;
       $<HTMLButtonElement>('#s-copy').dataset.link = href;
       $('#s-ok').textContent = '';
@@ -1571,12 +1627,12 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
       const { c, g } = paper(1440, 900);
       g.fillStyle = RIGHT.ink;
       g.font = `400 330px ${SCRIPT}`;
-      g.fillText('Felices', 720, 290);
-      g.fillText('fiestas', 720, 627);
+      g.fillText(EDITION ? 'Feliz' : 'Felices', 720, 290);
+      g.fillText(EDITION ?? 'fiestas', 720, 627);
       return texture(c);
     }
     async function setPicture() {
-      const src = data.from ? '/fiestas/cuadro-nochebuena.webp' : card.dataset.cuadro!;
+      const src = EDITION ? paintingSrc(data.painting) : data.from ? '/fiestas/cuadro-nochebuena.webp' : card.dataset.cuadro!;
       const map = await new THREE.TextureLoader().loadAsync(src).catch(() => null);
       if (map) {
         map.colorSpace = THREE.SRGBColorSpace;
@@ -2849,7 +2905,7 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
         ['cmd', '$ pnpm add dulces', 0.4],
         ['good', '+ dulces 2027.0.0', 0.15],
         ['', '+ paciencia (opcional, no se instaló)', 0.9],
-        ['cmd', '$ reiniciar navidad', 0.7],
+        ['cmd', `$ reiniciar ${EDITION ?? 'navidad'}`, 0.7],
       ];
       glitch(false);
       out.textContent = '';

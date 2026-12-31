@@ -5,7 +5,8 @@
 //   node scripts/fiestas-cuadros.mjs              todos
 //   node scripts/fiestas-cuadros.mjs pierusa      solo ese
 //
-// Para un cliente nuevo, agrega su escena en ESCENAS con el mismo slug.
+// Para un cliente nuevo, agrega su escena en ESCENAS con el mismo slug. Los de año
+// nuevo (fuegos, brindis y uvas) se eligen en el formulario de /fiestas/2027/.
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -134,6 +135,87 @@ function taller() {
       flor(340, 330, 112); flor(622, 318, 118); flor(400, 190, 98); flor(560, 172, 96); flor(480, 290, 138);
       caja(g, '#f6ecd0', 742, 372, 46, 150); caja(g, '#d9c69a', 776, 372, 12, 150); luz(g, 'rgba(255,200,100,1)', 765, 330, 170, 1); poli(g, '#ffe9a0', [765, 292], [780, 340], [765, 366], [750, 340]);
       for (const [x, y, c] of [[190, 540, '#e8892f'], [250, 560, '#f0a03c'], [216, 508, '#f5ae4a']]) { disco(g, c, x, y, 34); disco(g, '#ffd58a', x - 10, y - 12, 9); }
+    },
+    // ── Año nuevo: los tres que se pueden elegir en /fiestas/2027/ ──
+    // Fuegos artificiales sobre el mar, con la costa encendida
+    'fuegos'(g) {
+      fondo(g, [[0, '#0a0f35'], [0.55, '#2a1f66'], [1, '#7a3f7c']], 0, 430);
+      estrellas(g, 34, 230);
+      const cohete = (x, y, r, a, b) => {
+        luz(g, a, x, y, r * 1.5, 0.5);
+        g.lineCap = 'round';
+        for (let k = 0; k < 18; k++) {
+          const t = (k / 18) * 6.283 + r, l = r * (k % 2 ? 1 : 0.84), X = x + Math.cos(t) * l, Y = y + Math.sin(t) * l + r * 0.1;
+          g.strokeStyle = k % 2 ? a : b; g.lineWidth = r * 0.055;
+          g.beginPath(); g.moveTo(x + Math.cos(t) * r * 0.2, y + Math.sin(t) * r * 0.2); g.quadraticCurveTo(x + Math.cos(t) * l * 0.65, y + Math.sin(t) * l * 0.65 - r * 0.05, X, Y); g.stroke();
+          disco(g, '#fff6dc', X, Y, r * 0.05);
+        }
+        for (let k = 0; k < 10; k++) { const t = (k / 10) * 6.283 + 0.2; disco(g, b, x + Math.cos(t) * r * 0.48, y + Math.sin(t) * r * 0.48, r * 0.04); }
+        disco(g, '#fffbe8', x, y, r * 0.1);
+      };
+      const estela = (x, y, x1, c) => { g.strokeStyle = c; g.lineWidth = 4; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x1, 420); g.quadraticCurveTo(x1, y + 130, x, y + 20); g.stroke(); g.globalAlpha = 1; };
+      estela(500, 168, 520, '#ffd58a'); estela(250, 236, 290, '#ff9fc0'); estela(748, 226, 716, '#8ff0cd');
+      cohete(500, 168, 150, '#ffc04a', '#ffe9a8'); cohete(250, 226, 104, '#ff5f8a', '#ffb0c8'); cohete(748, 216, 116, '#34d8a0', '#b4ffe0'); cohete(886, 88, 62, '#a878ff', '#dcc4ff'); cohete(94, 92, 58, '#6fa8ff', '#c8e0ff');
+      // La zona hotelera, baja, sobre el horizonte
+      let x = 330; for (const [w, h] of [[46, 34], [38, 58], [58, 42], [30, 76], [52, 50], [40, 88], [60, 46], [36, 64], [56, 38], [44, 70], [62, 44], [40, 56], [70, 30]]) { caja(g, '#1c1440', x, 432 - h, w, h); for (let i = x + 7; i < x + w - 8; i += 12) for (let j = 432 - h + 8; j < 424; j += 13) if (R() < 0.68) caja(g, R() < 0.8 ? '#ffd27a' : '#fff3d0', i, j, 6, 7); x += w + 3; }
+      fondo(g, [[0, '#3a2a70'], [0.4, '#1d3a72'], [1, '#0f5a78']], 430, H);
+      const brillo = (x, w, c, n) => { for (let i = 0; i < n; i++) { const y = 438 + (i / n) * 165, s = 0.35 + (y - 430) / 170; g.globalAlpha = 0.9 - (i / n) * 0.45; caja(g, c[i % c.length], x + rand(-w, w) * s - 20 * s, y, rand(26, 74) * s, 5); } g.globalAlpha = 1; };
+      brillo(500, 74, ['#ffc04a', '#ffe9a8', '#ff9d4a'], 46); brillo(250, 56, ['#ff5f8a', '#ffb0c8'], 28); brillo(748, 62, ['#34d8a0', '#b4ffe0'], 32); brillo(884, 40, ['#a878ff', '#dcc4ff'], 16); brillo(100, 40, ['#6fa8ff', '#c8e0ff'], 14);
+      // Arena, espuma y una palmera
+      g.fillStyle = '#e9f4ee'; g.beginPath(); g.moveTo(0, 562); g.bezierCurveTo(240, 566, 420, 612, 640, 620); g.lineTo(700, H); g.lineTo(0, H); g.fill();
+      g.fillStyle = '#b98a68'; g.beginPath(); g.moveTo(0, 574); g.bezierCurveTo(230, 580, 400, 622, 600, 632); g.lineTo(620, H); g.lineTo(0, H); g.fill();
+      g.strokeStyle = '#2a1830'; g.lineWidth = 17; g.beginPath(); g.moveTo(58, 640); g.quadraticCurveTo(66, 480, 122, 356); g.stroke();
+      for (const [a, l] of [[-2.9, 118], [-2.35, 108], [-1.75, 92], [-1.1, 104], [-0.45, 126], [0.15, 120], [2.8, 108]]) { const X = 122 + Math.cos(a) * l, Y = 356 + Math.sin(a) * l * 0.6 + 40; g.strokeStyle = '#17382f'; g.lineWidth = 15; g.beginPath(); g.moveTo(122, 356); g.quadraticCurveTo(122 + Math.cos(a) * l * 0.6, 338 + Math.sin(a) * l * 0.95, X, Y); g.stroke(); g.strokeStyle = '#2f7a55'; g.lineWidth = 6; g.beginPath(); g.moveTo(122, 353); g.quadraticCurveTo(122 + Math.cos(a) * l * 0.6, 332 + Math.sin(a) * l * 0.95, X, Y - 4); g.stroke(); }
+      disco(g, '#5a3222', 114, 370, 11); disco(g, '#6f4028', 133, 372, 11);
+    },
+    // Dos copas que chocan a medianoche
+    'brindis'(g) {
+      fondo(g, [[0, '#1a1040'], [0.6, '#46246e'], [1, '#8a4a5c']], 0, 520);
+      for (let i = 0; i < 26; i++) { const x = rand(0, W), y = rand(20, 440), r = rand(16, 44), c = ['rgba(255,190,90,1)', 'rgba(90,220,170,1)', 'rgba(190,140,255,1)'][i % 3]; luz(g, c, x, y, r * 1.7, 0.3); g.globalAlpha = 0.28; disco(g, c, x, y, r); g.globalAlpha = 1; }
+      luz(g, 'rgba(255,205,120,1)', 480, 200, 330, 0.75);
+      fondo(g, [[0, '#6a3a2c'], [1, '#33182a']], 520, H);
+      for (let i = 0; i < 34; i++) { g.globalAlpha = 0.5; caja(g, i % 2 ? '#d88a4a' : '#9a5638', rand(240, 700), rand(528, 632), rand(30, 100), 5); g.globalAlpha = 1; }
+      const copa = (x, y, a, f) => {
+        g.save(); g.translate(x, y); g.rotate(a); g.scale(f, 1);
+        const vaso = t => { g.beginPath(); g.moveTo(-58, t); g.bezierCurveTo(-64, 90, -50, 178, -8, 208); g.lineTo(8, 208); g.bezierCurveTo(50, 178, 64, 90, 58, t); g.closePath(); };
+        caja(g, '#e8dcf4', -5, 204, 10, 150); caja(g, '#ffffff', -4, 204, 4, 150);
+        disco(g, '#cdbce4', 0, 358, 62, 12); disco(g, '#fff6ff', 0, 354, 50, 7);
+        g.globalAlpha = 0.42; g.fillStyle = '#e6d8ff'; vaso(-46); g.fill(); g.globalAlpha = 1;
+        const vino = g.createLinearGradient(0, 20, 0, 208); vino.addColorStop(0, '#ffe489'); vino.addColorStop(0.5, '#f9b93a'); vino.addColorStop(1, '#d9801e');
+        g.save(); vaso(-46); g.clip(); g.fillStyle = vino; g.save(); g.rotate(-a * f); g.fillRect(-140, 26, 280, 260); g.fillStyle = '#fff6cf'; g.fillRect(-140, 20, 280, 13); g.restore();
+        for (let i = 0; i < 26; i++) disco(g, '#fffbe0', rand(-40, 40), rand(46, 190), rand(2.5, 5.5));
+        g.globalAlpha = 0.75; g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.beginPath(); g.moveTo(-43, -24); g.bezierCurveTo(-47, 80, -38, 140, -20, 176); g.stroke(); g.globalAlpha = 1; g.restore();
+        g.strokeStyle = '#fbf3ff'; g.lineWidth = 5; vaso(-46); g.stroke();
+        g.restore();
+      };
+      copa(406, 186, 0.27, 1); copa(554, 186, -0.27, 1);
+      for (let i = 0; i < 15; i++) { const a = -Math.PI * (0.12 + (0.76 * i) / 14), r = rand(70, 165); disco(g, i % 3 ? '#ffd76a' : '#fff6d0', 480 + Math.cos(a) * r, 150 + Math.sin(a) * r * 0.85, rand(4, 9)); }
+      cruz(g, 480, 134, 46);
+      for (let i = 0; i < 70; i++) { const x = rand(20, 940), y = rand(16, 505); if (Math.abs(x - 480) < 215 && y > 105) continue; g.save(); g.translate(x, y); g.rotate(rand(0, 3)); caja(g, ['#ffd24a', '#34d8a0', '#c79bff', '#ff7d9a', '#fff3d6'][i % 5], -8, -4, 16, 8); g.restore(); }
+    },
+    // Las doce uvas, con el reloj a punto de dar las doce
+    'uvas'(g) {
+      fondo(g, [[0, '#0f3a40'], [0.65, '#14564f'], [1, '#1c4a44']], 0, 480);
+      luz(g, 'rgba(255,205,120,1)', 330, 220, 350, 0.55);
+      fondo(g, [[0, '#9a5c34'], [1, '#4a2620']], 480, H);
+      // Reloj
+      disco(g, '#0a2a2c', 336, 246, 196); disco(g, '#8a5a1c', 326, 234, 194); disco(g, '#e0a940', 326, 234, 186); disco(g, '#8a5a1c', 326, 234, 166); disco(g, '#fbf1d6', 326, 234, 158);
+      for (let k = 0; k < 12; k++) { const a = (k / 12) * 6.283; g.save(); g.translate(326, 234); g.rotate(a); caja(g, k % 3 ? '#7a5a3a' : '#3b1a55', k % 3 ? -4 : -8, -146, k % 3 ? 8 : 16, k % 3 ? 22 : 34); g.restore(); }
+      const mano = (a, l, w, c) => { g.save(); g.translate(326, 234); g.rotate(a); poli(g, c, [-w, 18], [-w * 0.7, -l * 0.8], [0, -l], [w * 0.7, -l * 0.8], [w, 18]); g.restore(); };
+      mano(-0.03, 84, 12, '#3b1a55'); mano(-0.36, 136, 8, '#3b1a55'); disco(g, '#c3202f', 326, 234, 15); disco(g, '#ffd27a', 322, 230, 5);
+      // Copa ancha con doce uvas
+      disco(g, '#3a1c1a', 694, 598, 150, 20);
+      caja(g, '#e2efe6', 681, 470, 16, 116); caja(g, '#ffffff', 684, 470, 5, 116); disco(g, '#c4dcd2', 689, 592, 84, 14); disco(g, '#f6fffa', 689, 587, 68, 8);
+      g.globalAlpha = 0.36; g.fillStyle = '#dff6ea'; g.beginPath(); g.moveTo(548, 282); g.bezierCurveTo(548, 420, 610, 478, 689, 478); g.bezierCurveTo(768, 478, 830, 420, 830, 282); g.fill(); g.globalAlpha = 1;
+      const uva = (x, y) => { disco(g, '#4f7a24', x + 2, y + 3, 34, 37); disco(g, '#8fbe3c', x, y, 32, 35); disco(g, '#b9dd62', x - 6, y - 8, 20, 22); disco(g, '#f4ffd0', x - 12, y - 15, 7, 9); };
+      for (const [x, y] of [[689, 432], [634, 398], [744, 398], [689, 372], [592, 342], [786, 342], [640, 330], [738, 330], [689, 304], [606, 276], [772, 276], [660, 252]]) uva(x, y);
+      g.strokeStyle = '#6a4a26'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(672, 222); g.quadraticCurveTo(684, 186, 716, 172); g.stroke();
+      poli(g, '#2f8a4c', [700, 196], [742, 150], [800, 152], [790, 200], [744, 216]); poli(g, '#58b866', [706, 194], [750, 168], [794, 158], [760, 188]);
+      g.strokeStyle = '#f2fff8'; g.lineWidth = 6; g.beginPath(); g.moveTo(548, 282); g.bezierCurveTo(548, 420, 610, 478, 689, 478); g.bezierCurveTo(768, 478, 830, 420, 830, 282); g.stroke();
+      g.globalAlpha = 0.7; g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.beginPath(); g.moveTo(566, 320); g.bezierCurveTo(572, 384, 596, 420, 624, 440); g.stroke(); g.globalAlpha = 1;
+      // Serpentina y confeti sobre la mesa
+      for (const [c, y, f] of [['#c79bff', 548, 0], ['#ffc24a', 584, 1.6]]) { g.strokeStyle = c; g.lineWidth = 9; g.beginPath(); for (let i = 0; i <= 60; i++) { const x = 40 + i * 7.6, Y = y + Math.sin(i * 0.42 + f) * 17; i ? g.lineTo(x, Y) : g.moveTo(x, Y); } g.stroke(); }
+      for (let i = 0; i < 26; i++) disco(g, ['#ffd24a', '#ff7d9a', '#7ff0c0', '#fff3d6'][i % 4], rand(30, 930), rand(506, 630), rand(5, 8), rand(3, 5));
     },
   };
 
