@@ -39,6 +39,10 @@ pnpm preview    # preview dist/
 src/
   pages/
     index.astro       # ENTIRE SITE — ~1,260 lines, monolithic
+    fiestas/          # Christmas and 2027 cards, one file (moves to src/tarjetas/ later)
+    tarjetas/         # index.astro = public page to pick a theme; [tema].astro = the card's HTML
+  tarjetas/           # the themed cards' engine, one file per part (see "Themed cards")
+    juegos/           # one minigame per file
   styles/
     global.css        # Tailwind import + custom theme vars + keyframes
 public/
@@ -49,7 +53,17 @@ astro.config.mjs      # Astro config (Tailwind via Vite plugin)
 tsconfig.json         # extends astro/tsconfigs/strict
 ```
 
-**Single file architecture.** Everything lives in `index.astro`. No components, no layouts, no utilities. This is intentional — keep it that way unless explicitly asked to refactor.
+**Single file architecture for the site.** Everything lives in `index.astro`. No components, no layouts, no utilities. This is intentional — keep it that way unless explicitly asked to refactor. The themed cards are the exception.
+
+### Themed cards (`/tarjetas/<tema>/`)
+
+- Anyone creates one for free from `/tarjetas/`. The content travels in the link; nothing is stored here
+- `src/tarjetas/temas.ts` holds everything that changes between themes: texts, packaging, paintings, melody, final figure, game. No other file has conditions per theme
+- Each file does one job; open the one you need: `enlace` (link), `conteo` (Bibi), `formulario`, `mensaje`, `sonido`, `escena` (camera, states, loop), `empaque`, `adornos`, `liston`, `luces`, `cuadro`, `particulas`, `muestra` (live preview in the form), `estudio` (light and background), `taller` (shared helpers), `diseno` (colors and shapes)
+- Every game is one object with the same functions: `empezar`, `tocar`, `actualizar`, `solo` (nobody touches) and `quitar` (the box closes). It cannot be lost and it advances alone
+- Keep it simple: no base classes, no plugin registry, no new dependencies. Split a file when it does two jobs, not because of its length
+- New theme: an entry in `temas.ts`, a file in `juegos/` (or reuse one), its paintings (`scripts/fiestas-cuadros.mjs`) and its WhatsApp preview (`node scripts/fiestas-vistas.mjs tarjetas/<tema>`). Also add it to `UsoTarjeta::TEMATICAS` and `CUADROS` in Bibi Box, and deploy Bibi Box first
+- Links already sent must keep working: do not rename a theme, a painting, a color or a URL parameter, and do not change `cardId()`
 
 ---
 
@@ -140,7 +154,7 @@ To add/edit content → find these arrays, edit inline. No CMS, no external data
 ## Key Conventions
 
 - **Spanish content** — all user-facing text is Spanish (Mexican market)
-- **No component splits** — don't extract to components unless asked
+- **No component splits** — don't extract to components unless asked (themed cards use `src/tarjetas/`)
 - **Tailwind classes** — prefer Tailwind over custom CSS
 - **GSAP for animation** — don't add CSS animations for scroll effects; use GSAP
 - **No adapters** — static site, no SSR, no API routes
@@ -152,11 +166,11 @@ To add/edit content → find these arrays, edit inline. No CMS, no external data
 
 - `dist/` is committed to repo (built output tracked)
 - All JS is inline in `<script>` tag at bottom of index.astro (~lines 887–1259)
-- No dynamic routing — single `index.astro` = entire site
+- Only the cards use dynamic routes (`fiestas/[...proyecto].astro`, `tarjetas/[tema].astro`)
 - Tailwind v4 uses `@import "tailwindcss"` syntax (not v3 `@tailwind` directives)
 - GSAP ScrollTrigger registered via `gsap.registerPlugin(ScrollTrigger)`
 - Three.js particle scene is inside the same `<script>`, only runs if `prefers-reduced-motion: reduce` is NOT matched
-- `https://panel.bibi.staytruemx.com/sitio.js` (repo `staytrue-forms`, `resources/js/sitio.js`) measures visits, clicks, sections, speed and errors on index, proyectos and aviso-privacidad; shown in `/admin/visitas`. The tag goes at the end of `<body>` in each page. When you add, rename or reorder a home section, or change one of those routes, update its `app/Enums/Proyecto.php` too: unknown ids are rejected. Deploy Bibi Box first. `?prueba` excludes that browser on every product site
+- `https://panel.bibi.staytruemx.com/sitio.js` (repo `staytrue-forms`, `resources/js/sitio.js`) measures visits, clicks, sections, speed and errors on index, proyectos, tarjetas (only the public page, not the cards) and aviso-privacidad; shown in `/admin/visitas`. The tag goes at the end of `<body>` in each page. When you add, rename or reorder a home section, or change one of those routes, update its `app/Enums/Proyecto.php` too: unknown ids are rejected. Deploy Bibi Box first. `?prueba` excludes that browser on every product site
 - Mobile menu toggle + card spotlight mouse-tracking are vanilla JS in the same inline script
 
 ---

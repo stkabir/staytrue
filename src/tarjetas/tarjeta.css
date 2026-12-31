@@ -1,0 +1,277 @@
+/* La tarjeta: versión plana, mensaje, caja 3D y formulario.
+   Las letras se comparten con /fiestas/. */
+@font-face { font-family: "DM Serif Display"; font-weight: 400; font-display: swap; src: url(/fiestas/dm-serif.woff2) format("woff2"); }
+@font-face { font-family: "Yellowtail"; font-weight: 400; font-display: swap; src: url(/fiestas/yellowtail.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url(/fiestas/inter-400.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url(/fiestas/inter-600.woff2) format("woff2"); }
+
+:focus-visible { outline: 2px solid var(--color-accent-bright); outline-offset: 3px; }
+h1:focus, #sheet-title:focus { outline: none; }
+
+/* ── Versión plana ── */
+#scene, #symbol, #hint, #sound { display: none; }
+#final {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px max(28px, env(safe-area-inset-bottom));
+}
+#flat { width: min(100%, 460px); margin-bottom: 28px; }
+
+/* ── Mensaje ──  --k encoge los textos largos y --n los nombres: ver fitPanel() */
+#to {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  font: 400 calc(clamp(42px, 12.5vmin, 78px) * var(--k, 1) * var(--n, 1))/1.22 var(--font-script);
+  color: var(--der, var(--color-accent));
+  padding-inline: 0.12em;
+  white-space: nowrap;
+}
+#lead {
+  display: block;
+  font: 400 calc(clamp(23px, 6.3vmin, 38px) * var(--k, 1))/1.16 var(--font-serif);
+  max-width: 17em;
+  margin-inline: auto;
+  white-space: pre-line;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#lead.is-long { font-size: calc(clamp(19px, 5.1vmin, 30px) * var(--k, 1)); line-height: 1.24; }
+#body {
+  font-size: max(13px, clamp(14.5px, 3.9vmin, 17px) * (0.4 + 0.6 * var(--k, 1)));
+  --lh: 1.5;
+  line-height: var(--lh);
+  max-width: 34em;
+  margin-top: 10px;
+  color: rgba(244, 241, 222, 0.78);
+  text-wrap: pretty;
+}
+/* En el celular el mensaje se recorre en una ventana, para que luzca la caja. Corta
+   a medio renglón y se desvanece, para que se note que sigue: ver readable() */
+#read { position: relative; border-radius: 4px; }
+#more { display: none; }
+@media (max-width: 640px), (max-height: 500px) {
+  .is-3d #body {
+    max-height: calc(4.5em * var(--lh));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .is-3d #body::-webkit-scrollbar { display: none; }
+  .is-3d #body.is-long {
+    pointer-events: auto;
+    touch-action: pan-y;
+    outline: none; /* la máscara lo taparía: va en #read */
+    --fade: linear-gradient(transparent, #000 var(--up, 0px), #000 calc(100% - var(--down, 0px)), transparent);
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+  }
+  .is-3d #read:has(#body:focus-visible) { outline: 2px solid var(--color-accent-bright); outline-offset: 0; }
+  .is-3d #body.is-long + #more {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    translate: -50% 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .is-3d #body.is-moved + #more { opacity: 0; }
+}
+#from { margin-top: 12px; font-size: 15px; color: rgba(244, 241, 222, 0.7); }
+#from b {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  font: 400 calc(clamp(36px, 10vmin, 60px) * var(--k, 1) * var(--n, 1))/1.15 var(--font-script);
+  color: var(--izq, var(--color-uva-soft));
+  padding-inline: 0.12em;
+  white-space: nowrap;
+}
+#to[hidden], #lead[hidden], #body[hidden] { display: none; }
+html:not(.is-3d) #again { display: none; }
+#links { align-items: center; gap: 4px 2px; margin-top: 18px; }
+#links #again { padding-inline: 8px; }
+#links #make {
+  min-height: 54px;
+  padding-inline: 26px;
+  gap: 10px;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-canvas);
+  background: var(--color-fg);
+  box-shadow: 0 0 0 5px rgba(244, 241, 222, 0.14), 0 10px 34px -6px rgba(244, 241, 222, 0.4);
+  transition: background-color 0.2s, scale 0.2s;
+}
+#links #make:hover { background: #fff; }
+#links #make:active { scale: 0.97; }
+#links #make span { background: none; }
+#links #make svg { width: 22px; height: 22px; }
+
+/* La puerta al sitio, para quien tenga curiosidad: sin invitar ni vender */
+#site { display: inline-flex; align-items: center; min-height: 26px; margin-bottom: -8px; padding-inline: 10px; font-size: 13px; color: rgba(244, 241, 222, 0.62); transition: color 0.2s; }
+#site:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── Los dos enlaces ──
+   Se mueven al tocarlos (.is-live, ver más abajo), con el cursor encima y,
+   por turnos, solos: en el celular no hay cursor que avise que responden. */
+#make, #again { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding-inline: 10px; }
+:is(#make, #again) svg { flex: none; overflow: visible; }
+:is(#make, #again) span {
+  padding-block: 3px;
+  background:
+    linear-gradient(90deg, var(--izq, var(--color-uva-soft)), var(--der, var(--color-accent-bright))) 0 100% / 0 1.5px no-repeat,
+    linear-gradient(rgba(244, 241, 222, 0.35) 0 0) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.4s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+:is(#make, #again).is-live span { background-size: 100% 1.5px, 100% 1px; }
+#make .lid { transform-origin: 18px 9.5px; }
+#make.is-live .lid { animation: tapa 0.7s ease-out; }
+#again.is-live svg { animation: vuelta 0.7s cubic-bezier(0.4, 0.1, 0.3, 1.2); }
+@media (hover: hover) {
+  :is(#make, #again):hover span { background-size: 100% 1.5px, 100% 1px; }
+  #make:hover .lid { animation: tapa 0.7s ease-out; }
+  #again:hover svg { animation: vuelta 0.7s cubic-bezier(0.4, 0.1, 0.3, 1.2); }
+}
+.is-3d[data-state="final"] {
+  #make:not(.is-live, :hover) .lid { animation: tapa-sola 9s 6s ease-in-out infinite; }
+  #again:not(.is-live, :hover) svg { animation: vuelta-sola 9s 9s ease-in-out infinite; }
+}
+@keyframes tapa { 30% { transform: translateY(-4px) rotate(16deg); } 62% { transform: translateY(0) rotate(0); } 78% { transform: translateY(-1.2px) rotate(3deg); } }
+@keyframes tapa-sola { 0%, 8%, 100% { transform: none; } 3% { transform: translateY(-3.5px) rotate(14deg); } }
+@keyframes vuelta { to { transform: rotate(-360deg); } }
+@keyframes vuelta-sola { 0% { transform: none; } 9%, 100% { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  :is(#make, #again), :is(#make, #again) * { animation: none !important; transition: none !important; }
+}
+
+/* ── Caja 3D ── */
+.is-3d, .is-3d body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.is-3d body { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.is-3d #flat { display: none; }
+.is-3d #scene {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.is-3d[data-state] #scene { opacity: 1; }
+/* De este rectángulo sale el encuadre de la caja cerrada */
+.is-3d #symbol {
+  --side: min(70vw, 50svh);
+  display: block;
+  position: fixed;
+  width: var(--side);
+  height: var(--side);
+  left: calc(50vw - var(--side) / 2);
+  top: calc(42svh - var(--side) / 2);
+  pointer-events: none;
+  transition: opacity 0.2s 0.5s;
+}
+.is-3d[data-state] #symbol { opacity: 0; }
+.is-custom #symbol { visibility: hidden; } /* hasta que se dibuja con su forma y colores */
+.is-3d #hint {
+  display: block;
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 3svh);
+  transform: translateX(-50%);
+  min-height: 48px;
+  padding: 0 20px;
+  font-weight: 600;
+  font-size: 17px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.is-3d #hint.is-on { opacity: 1; pointer-events: auto; }
+.is-3d #sound {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(10, 9, 13, 0.42);
+  color: rgba(244, 241, 222, 0.8);
+  transition: color 0.2s;
+}
+.is-3d #sound:hover { color: var(--color-fg); }
+#sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
+
+.is-3d #final {
+  position: fixed;
+  inset: auto 0 0;
+  min-height: 0;
+  padding: 0 20px max(14px, env(safe-area-inset-bottom));
+  visibility: hidden;
+  pointer-events: none; /* tocar entre los textos también lanza fuegos */
+}
+.is-3d #final :is(a, button) { pointer-events: auto; }
+.is-3d[data-state="final"] #final { visibility: visible; }
+@media (min-aspect-ratio: 1/1) {
+  .is-3d #final {
+    inset: 0 0 0 54%;
+    align-items: flex-start;
+    text-align: left;
+    padding: 16px clamp(20px, 5vw, 88px) 16px 0;
+  }
+  .is-3d #links { justify-content: flex-start; }
+  .is-3d :is(#to, #lead, #from b) { padding-inline-start: 0; margin-inline: 0; }
+}
+@media (max-height: 600px) {
+  .is-3d #body { margin-top: 6px; --lh: 1.42; }
+}
+
+/* Captura para la vista previa de WhatsApp (?vista) */
+.is-shot #hint, .is-shot #sound { display: none !important; }
+.is-shot #scene, .is-shot #symbol { transition: none !important; }
+.is-shot #symbol { --side: 392px !important; top: calc(51.5svh - var(--side) / 2) !important; }
+
+/* ── Formulario: el cuadro ── */
+#f-cuadro label { position: relative; display: block; text-align: center; font-size: 14px; color: rgba(244, 241, 222, 0.75); cursor: pointer; }
+#f-cuadro input { position: absolute; opacity: 0; pointer-events: none; }
+#f-cuadro img { display: block; width: 100%; aspect-ratio: 3/2; margin-bottom: 8px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px rgba(244, 241, 222, 0.28); transition: box-shadow 0.18s; }
+#f-cuadro input:checked + img { box-shadow: 0 0 0 3px var(--color-canvas-raised), 0 0 0 5.5px var(--color-fg); }
+#f-cuadro label:has(input:checked) { color: var(--color-fg); font-weight: 600; }
+#f-cuadro input:focus-visible + img { outline: 2px solid var(--color-accent-bright); outline-offset: 7px; }
+
+/* ── Formulario: colores y textura ── */
+#f-caja label { display: grid; place-items: center; flex: 1; min-width: 0; height: 44px; cursor: pointer; }
+#f-caja input { position: absolute; opacity: 0; pointer-events: none; }
+#f-caja i { display: block; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(244, 241, 222, 0.28); transition: scale 0.18s, box-shadow 0.18s; }
+#f-caja input:checked + i { scale: 0.8; box-shadow: 0 0 0 3px var(--color-canvas-raised), 0 0 0 5.5px var(--color-fg); }
+#f-caja input:focus-visible + * { outline: 2px solid var(--color-accent-bright); outline-offset: 5px; }
+#f-box path, #f-box polygon { transition: fill 0.25s; }
+/* La caja se queda a la vista mientras escogen */
+#f-vista {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: clamp(132px, 27svh, 200px);
+  margin-inline: -24px;
+  background: radial-gradient(closest-side, #2a2438, var(--color-canvas-raised)) var(--color-canvas-raised);
+  box-shadow: 0 10px 12px -8px var(--color-canvas-raised);
+}
+#f-vista > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+#f-box { padding-block: 14px; }
+#f-live { opacity: 0; cursor: grab; touch-action: pan-y; transition: opacity 0.25s; }
+#f-vista.is-live #f-live { opacity: 1; }
+#f-vista.is-live #f-box { visibility: hidden; }
+#f-caja #f-textura label { flex: none; height: 44px; }
+#f-textura span { padding: 6px 12px; border-radius: 8px; font-size: 14px; box-shadow: inset 0 0 0 1px rgba(244, 241, 222, 0.28); transition: background-color 0.18s, color 0.18s; }
+#f-textura input:checked + span { background: var(--color-fg); color: var(--color-canvas); font-weight: 600; }
+
+dialog::backdrop { background: rgba(6, 5, 9, 0.76); }
