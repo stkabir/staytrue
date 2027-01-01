@@ -354,8 +354,8 @@ export const projects: Project[] = [
     kind: "Juego web",
     img: shot("projects/stay-color.webp"),
     url: "https://color.staytruemx.com",
-    description: "Juego de lógica para ordenar bloques de color por columnas: más de 100 niveles por dificultad, modos por movimientos o tiempo, modo infinito y personalizado.",
-    stack: ["TypeScript", "Canvas"], // TODO: confirmar
+    description: "Juego de lógica para ordenar bloques de color por columnas: 1,000 niveles por movimientos o por tiempo, modos infinito y personalizado, y una clasificación en línea donde el servidor comprueba cada partida.",
+    stack: ["TypeScript", "Node.js", "PostgreSQL"],
     note: null,
     accent: "#facc15",
     home: 'featured',
