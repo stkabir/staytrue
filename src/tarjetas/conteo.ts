@@ -1,12 +1,12 @@
 // Cuántas veces se usa cada tarjeta. Avisa a Bibi Box qué tarjeta y qué paso, una vez
 // por visita. De las creadas manda también el "De", nunca el "Para", el mensaje ni el
-// dato extra. Se ve en forms.staytruemx.com/admin/tarjetas-tematicas. No cuenta en
+// dato extra. Se ve en panel.bibi.staytruemx.com/admin/tarjetas-tematicas. No cuenta en
 // local, en la vista previa ni con ?prueba en el enlace.
 import { boxCode } from './diseno';
 import { query } from './dom';
 import { TEMA, cardId, data, isPreview, type Card } from './enlace';
 
-const COUNTER = 'https://forms.staytruemx.com/tarjetas/uso';
+const COUNTER = 'https://panel.bibi.staytruemx.com/tarjetas/uso';
 // 'pinata' es el paso del juego: se llama así desde las tarjetas de Navidad.
 export type Step = 'visita' | 'caja' | 'pinata' | 'final' | 'nueva';
 

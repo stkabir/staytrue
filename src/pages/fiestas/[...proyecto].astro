@@ -665,8 +665,8 @@ const upper = (s: string) => s.replace(/\p{L}/u, c => c.toUpperCase());
   // ── Cuántas veces se usa ───────────────────────────────────
   // Avisa a Bibi Box qué tarjeta y qué paso, una vez por visita. De las
   // creadas manda también el "De", nunca el "Para" ni el mensaje. Se ve en
-  // forms.staytruemx.com/admin/tarjetas, o en /admin/tarjetas-2027 la de año nuevo. No cuenta en local ni con ?prueba en el enlace.
-  const COUNTER = 'https://forms.staytruemx.com/tarjetas/uso';
+  // panel.bibi.staytruemx.com/admin/tarjetas, o en /admin/tarjetas-2027 la de año nuevo. No cuenta en local ni con ?prueba en el enlace.
+  const COUNTER = 'https://panel.bibi.staytruemx.com/tarjetas/uso';
   type Step = 'visita' | 'caja' | 'pinata' | 'final' | 'abrazo' | 'nueva';
   const counted = new Set<string>();
   // Clave al azar de esta visita, para saber en qué parte se quedó. No se guarda en
