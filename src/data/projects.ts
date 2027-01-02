@@ -178,7 +178,7 @@ export const projects: Project[] = [
     url: "https://blasto.pro",
     store: "https://play.google.com/store/apps/details?id=pro.blasto.game&pcampaignid=web_share",
     description:
-      "Arcade de naves que se juega en el navegador y ya está publicado como app en Google Play. Power-ups, personalización de nave, tienda integrada, anuncios recompensados y marcador global de jugadores.",
+      "Arcade de naves que se juega en el navegador y ya está publicado como app en Google Play. Power-ups, personalización de nave, tienda en la web y marcador global de jugadores.",
     metric: "Publicado en Google Play · Ranking Top 100",
     stack: ["TypeScript", "Canvas", "Node.js"], // TODO: confirmar
     accent: "#22d3ee",
@@ -358,6 +358,18 @@ export const projects: Project[] = [
     stack: ["TypeScript", "Node.js", "PostgreSQL"],
     note: null,
     accent: "#facc15",
+    home: 'featured',
+  },
+  {
+    name: "Incaja",
+    category: 'juegos',
+    kind: "Juego web",
+    img: shot("projects/incaja.webp"),
+    url: "https://incaja.staytruemx.com",
+    description: "Juego de encajar piezas con dos modos: llenar una silueta sin dejar huecos, u ordenar una caja de objetos hasta que nada se encime. Se juega sin cuenta y tiene clasificación en línea por tiempo.",
+    stack: ["TypeScript", "Node.js", "PostgreSQL"],
+    note: null,
+    accent: "#c99a2e",
     home: 'featured',
   },
 ];
